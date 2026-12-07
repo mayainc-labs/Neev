@@ -5,19 +5,23 @@ Work package 1: company, GST registrations, financial years, periods, settings.
 
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Any
 
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
+    Index,
     Numeric,
     String,
     Text,
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
@@ -191,3 +195,55 @@ class ApprovalLimit(Audited, Base):
     role_id: Mapped[int] = mapped_column(ForeignKey("plat_roles.id", ondelete="CASCADE"))
     document_type: Mapped[str] = mapped_column(String(32))
     max_amount: Mapped[Decimal | None] = mapped_column(Numeric(18, 2))
+
+
+# --- Work package 3: audit trail, numbering, idempotency ---------------------------------------
+
+
+class AuditLog(Base):
+    """One row for each change to business data. Insert only: a database trigger refuses UPDATE and DELETE."""
+
+    __tablename__ = "plat_audit_log"
+    __table_args__ = (Index("ix_plat_audit_log_entity", "entity_type", "entity_id"),)
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), index=True)
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey("plat_users.id"), index=True)
+    actor_label: Mapped[str] = mapped_column(String(64))  # user email, "cli", or "clerk_webhook"
+    action: Mapped[str] = mapped_column(String(64))
+    entity_type: Mapped[str] = mapped_column(String(64))
+    entity_id: Mapped[str] = mapped_column(String(64))
+    before: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    after: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    reason: Mapped[str] = mapped_column(Text, default="")
+    request_id: Mapped[str] = mapped_column(String(64), default="")
+
+
+class NumberSeries(Base):
+    """The next number of one document type in one financial year: GRN/26-27/0001."""
+
+    __tablename__ = "plat_number_series"
+    __table_args__ = (
+        UniqueConstraint("document_type", "financial_year_id", name="uq_plat_number_series_type_year"),
+        CheckConstraint("next_number >= 1", name="next_number"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    document_type: Mapped[str] = mapped_column(String(32))
+    financial_year_id: Mapped[int] = mapped_column(ForeignKey("plat_financial_years.id"))
+    prefix: Mapped[str] = mapped_column(String(32))
+    next_number: Mapped[int] = mapped_column(default=1)
+    padding: Mapped[int] = mapped_column(default=4)
+
+
+class IdempotencyKey(Base):
+    """The saved answer to a create or submit request, by its Idempotency-Key header."""
+
+    __tablename__ = "plat_idempotency_keys"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("plat_users.id"), primary_key=True)
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    endpoint: Mapped[str] = mapped_column(String(128))
+    status_code: Mapped[int]
+    response: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

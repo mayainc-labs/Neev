@@ -7,6 +7,7 @@ start-up, so that this module does not import other modules (layer rule).
 """
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Annotated, Protocol
 
 from fastapi import Depends
@@ -26,6 +27,7 @@ SETTINGS_EDIT = "platform.settings.edit"
 USERS_MANAGE = "platform.users.manage"  # status, phone, and non-director roles of other users
 ROLES_MANAGE = "platform.roles.manage"  # director only
 APPROVAL_LIMITS_MANAGE = "platform.approval_limits.manage"  # director only
+AUDIT_VIEW = "platform.audit.view"
 
 ALL = {
     COMPANY_EDIT: "Change the company details and GST registrations",
@@ -36,17 +38,27 @@ ALL = {
     USERS_MANAGE: "Activate and disable users, and give them roles (not the director role)",
     ROLES_MANAGE: "Create roles and change their permissions (director only)",
     APPROVAL_LIMITS_MANAGE: "Set approval limits (director only)",
+    AUDIT_VIEW: "Read the audit trail",
 }
 
 # These codes come only with a role that has all permissions (the director). They cannot be given
 # to another role, so a non-director can never build a role with director power.
 DIRECTOR_ONLY = frozenset({PERIOD_REOPEN, ROLES_MANAGE, APPROVAL_LIMITS_MANAGE})
 
-# document type -> label. Modules register their types (for approval limits and the queue).
-DOCUMENT_TYPES: dict[str, str] = {}
+
+@dataclass(frozen=True)
+class DocumentType:
+    """A business document type, for example GRN. `prefix` starts its numbers: GRN/26-27/0001."""
+
+    label: str
+    prefix: str
 
 
-def register_document_types(types: dict[str, str]) -> None:
+# code -> DocumentType. Modules register their types (approval limits, numbering, the queue).
+DOCUMENT_TYPES: dict[str, DocumentType] = {}
+
+
+def register_document_types(types: dict[str, DocumentType]) -> None:
     DOCUMENT_TYPES.update(types)
 
 

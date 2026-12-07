@@ -11,7 +11,7 @@ from app.core.db import get_session
 from app.modules.platform import access
 from app.modules.platform.auth import CurrentUser, get_token_verifier
 from app.modules.platform.models import User
-from app.modules.platform.permissions import register_document_types
+from app.modules.platform.permissions import DocumentType, register_document_types
 from tests.fixtures import add_user
 
 API = "/api/v1/platform"
@@ -112,7 +112,7 @@ def test_role_permissions(api, db_session: Session, act_as) -> None:  # type: ig
     assert client.put(f"{API}/roles/director/permissions", json={"permissions": []}).json()["code"] == "director_role"
 
 
-register_document_types({"grn": "Goods receipt"})
+register_document_types({"grn": DocumentType("Goods receipt", "GRN")})
 
 
 def test_approval_limits_fail_closed(db_session: Session) -> None:
@@ -140,11 +140,20 @@ def test_approval_limits_fail_closed(db_session: Session) -> None:
 def test_approval_limit_endpoint(api, db_session: Session, act_as) -> None:  # type: ignore[no-untyped-def]
     client, _ = api
     act_as(add_user(db_session, "dir", ("director",)))
-    body = client.put(f"{API}/approval-limits/accountant/grn", json={"max_amount": "25000.50"}).json()
+    body = client.put(
+        f"{API}/approval-limits/accountant/grn", json={"max_amount": "25000.50", "reason": "Start limits"}
+    ).json()
     assert body == {"role": "accountant", "document_type": "grn", "max_amount": "25000.50"}
     assert client.get(f"{API}/approval-limits").json() == [body]
-    assert client.put(f"{API}/approval-limits/accountant/grn", json={"max_amount": "-1"}).status_code == 422
-    typo = client.put(f"{API}/approval-limits/accountant/GRN", json={"max_amount": "1"}).json()
+    assert (
+        client.put(
+            f"{API}/approval-limits/accountant/grn", json={"max_amount": "-1", "reason": "Start limits"}
+        ).status_code
+        == 422
+    )
+    typo = client.put(
+        f"{API}/approval-limits/accountant/GRN", json={"max_amount": "1", "reason": "Start limits"}
+    ).json()
     assert typo["code"] == "unknown_document_type"
 
 
@@ -155,7 +164,7 @@ def _user_admin(db_session: Session, name: str = "admin") -> CurrentUser:
     """A non-director with platform.users.manage (through a custom role)."""
     actor = add_user(db_session, "dir_seed", ("director",))
     access.create_role(db_session, actor, "user_admin", "User admin")
-    access.set_role_permissions(db_session, "user_admin", ["platform.users.manage"])
+    access.set_role_permissions(db_session, actor, "user_admin", ["platform.users.manage"])
     return add_user(db_session, name, ("user_admin",))
 
 
@@ -187,7 +196,12 @@ def test_user_admin_cannot_edit_roles_or_limits(api, db_session: Session, act_as
     assert client.post(f"{API}/roles", json={"code": "superuser", "name": "Super"}).status_code == 403
     perms = {"permissions": ["platform.users.manage", "platform.period.reopen"]}
     assert client.put(f"{API}/roles/user_admin/permissions", json=perms).status_code == 403
-    assert client.put(f"{API}/approval-limits/user_admin/grn", json={"max_amount": None}).status_code == 403
+    assert (
+        client.put(
+            f"{API}/approval-limits/user_admin/grn", json={"max_amount": None, "reason": "Give me no limit"}
+        ).status_code
+        == 403
+    )
 
 
 def test_director_only_codes_cannot_be_given(api, db_session: Session, act_as) -> None:  # type: ignore[no-untyped-def]

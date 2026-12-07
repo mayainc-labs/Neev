@@ -131,6 +131,7 @@ class PermissionOut(BaseModel):
 
 class ApprovalLimitIn(BaseModel):
     max_amount: Decimal | None = Field(default=None, ge=0, max_digits=18, decimal_places=2)
+    reason: str = Field(min_length=5, max_length=500, description="Why the limit changes. Stored in the audit trail")
 
 
 class ApprovalLimitOut(BaseModel):

@@ -297,6 +297,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Audit
+         * @description Newest first. Filter by entity, user, and dates (IST days are close enough to UTC for a filter).
+         */
+        get: operations["list_audit_api_v1_platform_audit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/me": {
         parameters: {
             query?: never;
@@ -339,6 +359,11 @@ export interface components {
         ApprovalLimitIn: {
             /** Max Amount */
             max_amount?: number | string | null;
+            /**
+             * Reason
+             * @description Why the limit changes. Stored in the audit trail
+             */
+            reason: string;
         };
         /** ApprovalLimitOut */
         ApprovalLimitOut: {
@@ -348,6 +373,38 @@ export interface components {
             document_type: string;
             /** Max Amount */
             max_amount: string | null;
+        };
+        /** AuditOut */
+        AuditOut: {
+            /** Id */
+            id: number;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Actor Id */
+            actor_id: number | null;
+            /** Actor Label */
+            actor_label: string;
+            /** Action */
+            action: string;
+            /** Entity Type */
+            entity_type: string;
+            /** Entity Id */
+            entity_id: string;
+            /** Before */
+            before: {
+                [key: string]: unknown;
+            } | null;
+            /** After */
+            after: {
+                [key: string]: unknown;
+            } | null;
+            /** Reason */
+            reason: string;
+            /** Request Id */
+            request_id: string;
         };
         /** CompanyIn */
         CompanyIn: {
@@ -716,7 +773,9 @@ export interface operations {
     add_gst_registration_api_v1_platform_gst_registrations_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -769,7 +828,9 @@ export interface operations {
     create_financial_year_api_v1_platform_financial_years_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -1200,6 +1261,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApprovalLimitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_audit_api_v1_platform_audit_get: {
+        parameters: {
+            query?: {
+                entity_type?: string | null;
+                entity_id?: string | null;
+                actor_id?: number | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                /** @description For the next page: the smallest id of this page */
+                before_id?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditOut"][];
                 };
             };
             /** @description Validation Error */

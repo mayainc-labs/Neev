@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError
 from app.core.gstin import gstin_problem
+from app.modules.platform import audit
 from app.modules.platform.auth import CurrentUser
 from app.modules.platform.models import Company, FinancialYear, GstRegistration, Period, Setting
 
@@ -40,6 +41,7 @@ def save_company(session: Session, user: CurrentUser, data: dict[str, str]) -> C
     if "default_costing_pool" in data and data["default_costing_pool"] not in COSTING_POOLS:
         raise BusinessRuleError("costing_pool", "The costing pool is 'per_location' or 'company_wide'")
     company = get_company(session)
+    before = audit.snapshot(company) if company else None
     if company is None:
         company = Company(id=1, created_by=user.id, **data)
         session.add(company)
@@ -47,6 +49,8 @@ def save_company(session: Session, user: CurrentUser, data: dict[str, str]) -> C
         for key, value in data.items():
             setattr(company, key, value)
     session.flush()
+    action = "company.update" if before else "company.create"
+    audit.record(session, user, action, "company", 1, before=before, after=audit.snapshot(company))
     return company
 
 
@@ -69,6 +73,7 @@ def add_gst_registration(
     )
     session.add(reg)
     session.flush()
+    audit.record(session, user, "gst_registration.create", "gst_registration", reg.id, after=audit.snapshot(reg))
     return reg
 
 
@@ -103,10 +108,11 @@ def create_financial_year(session: Session, user: CurrentUser, start_year: int) 
     year.periods = [Period(start_date=s, end_date=e, created_by=user.id) for s, e in zip(starts, ends, strict=True)]
     session.add(year)
     session.flush()
+    audit.record(session, user, "financial_year.create", "financial_year", year.id, after=audit.snapshot(year))
     return year
 
 
-def set_costing_pool(session: Session, year_id: int, pool: str) -> FinancialYear:
+def set_costing_pool(session: Session, user: CurrentUser, year_id: int, pool: str) -> FinancialYear:
     """Change the costing pool of a year. Not permitted after the first posting in that year (D1)."""
     if pool not in COSTING_POOLS:
         raise BusinessRuleError("costing_pool", "The costing pool is 'per_location' or 'company_wide'")
@@ -116,8 +122,18 @@ def set_costing_pool(session: Session, year_id: int, pool: str) -> FinancialYear
             "costing_pool_fixed",
             f"The year {year.code} has postings. Change the costing pool only before the first posting",
         )
+    before = {"costing_pool": year.costing_pool}
     year.costing_pool = pool
     session.flush()
+    audit.record(
+        session,
+        user,
+        "financial_year.costing_pool",
+        "financial_year",
+        year.id,
+        before=before,
+        after={"costing_pool": pool},
+    )
     return year
 
 
@@ -129,6 +145,9 @@ def close_period(session: Session, user: CurrentUser, period_id: int) -> Period:
     period.closed_by = user.id
     period.closed_at = _now()
     session.flush()
+    audit.record(
+        session, user, "period.close", "period", period.id, before={"status": "open"}, after={"status": "closed"}
+    )
     return period
 
 
@@ -145,6 +164,16 @@ def reopen_period(session: Session, user: CurrentUser, period_id: int, reason: s
     period.reopened_at = _now()
     period.reopen_reason = reason
     session.flush()
+    audit.record(
+        session,
+        user,
+        "period.reopen",
+        "period",
+        period.id,
+        before={"status": "closed"},
+        after={"status": "open"},
+        reason=reason,
+    )
     return period
 
 
@@ -204,6 +233,7 @@ def set_setting(session: Session, user: CurrentUser, key: str, value: str) -> st
         raise BusinessRuleError("unknown_setting", f"Unknown setting {key}")
     if key == "backdate_days_limit" and (not value.isdigit() or not 0 <= int(value) <= 365):
         raise BusinessRuleError("setting_value", "The back-dated days limit is a whole number from 0 to 365")
+    before = get_setting(session, key)
     row = session.get(Setting, key)
     if row is None:
         session.add(Setting(key=key, value=value, changed_by=user.id))
@@ -211,4 +241,5 @@ def set_setting(session: Session, user: CurrentUser, key: str, value: str) -> st
         row.value = value
         row.changed_by = user.id
     session.flush()
+    audit.record(session, user, "setting.change", "setting", key, before={"value": before}, after={"value": value})
     return value

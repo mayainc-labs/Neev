@@ -17,6 +17,7 @@ from sqlalchemy import delete, func, select, text
 from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError, PermissionDeniedError
+from app.modules.platform import audit
 from app.modules.platform.auth import CurrentUser
 from app.modules.platform.models import ApprovalLimit, Role, RolePermission, User, UserRole
 from app.modules.platform.permissions import ALL_CODES, DIRECTOR_ONLY, DOCUMENT_TYPES, REGISTRY, user_permissions
@@ -87,8 +88,10 @@ def set_user_status(session: Session, actor: CurrentUser, user_id: int, status: 
             raise BusinessRuleError("self_disable", "You cannot disable your own user")
         if is_director(session, user.id) and user.status == "active" and _active_directors(session) <= 1:
             raise BusinessRuleError("last_director", "There must be at least one active director")
+    before = {"status": user.status}
     user.status = status
     session.flush()
+    audit.record(session, actor, "user.status", "user", user.id, before=before, after={"status": status})
     return user
 
 
@@ -107,10 +110,13 @@ def set_user_roles(session: Session, actor: CurrentUser, user_id: int, codes: li
     if was_director and not becomes_director and user.status == "active" and _active_directors(session) <= 1:
         raise BusinessRuleError("last_director", "There must be at least one active director")
 
+    before = {"roles": role_codes(session, user.id)}
     session.execute(delete(UserRole).where(UserRole.user_id == user.id))
     session.add_all(UserRole(user_id=user.id, role_id=r.id) for r in roles)
     session.flush()
-    return role_codes(session, user.id)
+    after = {"roles": role_codes(session, user.id)}
+    audit.record(session, actor, "user.roles", "user", user.id, before=before, after=after)
+    return after["roles"]
 
 
 def create_role(session: Session, actor: CurrentUser, code: str, name: str) -> Role:
@@ -119,10 +125,11 @@ def create_role(session: Session, actor: CurrentUser, code: str, name: str) -> R
     role = Role(code=code, name=name, created_by=actor.id)
     session.add(role)
     session.flush()
+    audit.record(session, actor, "role.create", "role", role.code, after=audit.snapshot(role))
     return role
 
 
-def set_role_permissions(session: Session, code: str, permissions: list[str]) -> list[str]:
+def set_role_permissions(session: Session, actor: CurrentUser, code: str, permissions: list[str]) -> list[str]:
     role = get_role(session, code)
     if role.all_permissions:
         raise BusinessRuleError("director_role", "The director role always has every permission")
@@ -132,10 +139,13 @@ def set_role_permissions(session: Session, code: str, permissions: list[str]) ->
     reserved = sorted(set(permissions) & DIRECTOR_ONLY)
     if reserved:
         raise BusinessRuleError("director_only", f"Only the director has: {', '.join(reserved)}")
+    before = {"permissions": role_permissions(session, role)}
     session.execute(delete(RolePermission).where(RolePermission.role_id == role.id))
     session.add_all(RolePermission(role_id=role.id, code=c) for c in dict.fromkeys(permissions))
     session.flush()
-    return sorted(set(permissions))
+    after = {"permissions": sorted(set(permissions))}
+    audit.record(session, actor, "role.permissions", "role", role.code, before=before, after=after)
+    return after["permissions"]
 
 
 def role_permissions(session: Session, role: Role) -> list[str]:
@@ -145,7 +155,12 @@ def role_permissions(session: Session, role: Role) -> list[str]:
 
 
 def set_approval_limit(
-    session: Session, actor: CurrentUser, role_code: str, document_type: str, max_amount: Decimal | None
+    session: Session,
+    actor: CurrentUser,
+    role_code: str,
+    document_type: str,
+    max_amount: Decimal | None,
+    reason: str = "",
 ) -> ApprovalLimit:
     if document_type not in DOCUMENT_TYPES:
         raise BusinessRuleError("unknown_document_type", f"Unknown document type {document_type}")
@@ -155,11 +170,22 @@ def set_approval_limit(
     row = session.scalar(
         select(ApprovalLimit).where(ApprovalLimit.role_id == role.id, ApprovalLimit.document_type == document_type)
     )
+    before = {"max_amount": row.max_amount} if row else None
     if row is None:
         row = ApprovalLimit(role_id=role.id, document_type=document_type, created_by=actor.id)
         session.add(row)
     row.max_amount = max_amount
     session.flush()
+    audit.record(
+        session,
+        actor,
+        "approval_limit.set",
+        "approval_limit",
+        f"{role.code}/{document_type}",
+        before=before,
+        after={"max_amount": max_amount},
+        reason=reason,
+    )
     return row
 
 

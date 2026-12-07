@@ -13,6 +13,7 @@ from svix.webhooks import Webhook, WebhookVerificationError
 
 from app.core.config import get_settings
 from app.core.db import get_session
+from app.modules.platform import audit
 from app.modules.platform.models import User
 
 router = APIRouter(prefix="/webhooks", tags=["webhooks"])
@@ -44,6 +45,7 @@ async def clerk_webhook(request: Request, session: Annotated[Session, Depends(ge
     if not clerk_id:
         return
     user = session.scalar(select(User).where(User.clerk_user_id == clerk_id))
+    before = audit.snapshot(user) if user else None
 
     if kind in {"user.created", "user.updated"}:
         name = " ".join(p for p in (data.get("first_name"), data.get("last_name")) if p)
@@ -57,4 +59,9 @@ async def clerk_webhook(request: Request, session: Annotated[Session, Depends(ge
             user.status = "disabled"
     elif kind == "user.deleted" and user is not None:
         user.status = "disabled"
+    if user is not None:
+        session.flush()
+        after = audit.snapshot(user)
+        if after != before:
+            audit.record(session, "clerk_webhook", f"clerk.{kind}", "user", user.id, before=before, after=after)
     session.commit()

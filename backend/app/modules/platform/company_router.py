@@ -6,6 +6,7 @@ Routers are thin: check the permission, call the service, commit, return a schem
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import JSONResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -13,6 +14,7 @@ from app.core.db import get_session
 from app.modules.platform import permissions as perm
 from app.modules.platform import service
 from app.modules.platform.auth import CurrentUser, get_current_user
+from app.modules.platform.idempotency import IdempotencyHeader, run_once
 from app.modules.platform.models import FinancialYear, GstRegistration
 from app.modules.platform.permissions import require_permission
 from app.modules.platform.schemas import (
@@ -63,10 +65,13 @@ def add_gst_registration(
     body: GstRegistrationIn,
     user: Annotated[CurrentUser, Depends(require_permission(perm.COMPANY_EDIT))],
     session: SessionDep,
-) -> GstRegistrationOut:
-    reg = service.add_gst_registration(session, user, body.gstin, body.address, body.active_from)
-    session.commit()
-    return GstRegistrationOut.model_validate(reg)
+    idempotency_key: IdempotencyHeader = None,
+) -> GstRegistrationOut | JSONResponse:
+    def create() -> GstRegistrationOut:
+        reg = service.add_gst_registration(session, user, body.gstin, body.address, body.active_from)
+        return GstRegistrationOut.model_validate(reg)
+
+    return run_once(session, user, idempotency_key, "POST /platform/gst-registrations", 201, create)  # type: ignore[return-value]
 
 
 @router.get("/financial-years", response_model=list[FinancialYearOut])
@@ -80,20 +85,22 @@ def create_financial_year(
     body: FinancialYearIn,
     user: Annotated[CurrentUser, Depends(require_permission(perm.PERIOD_MANAGE))],
     session: SessionDep,
-) -> FinancialYearOut:
-    year = service.create_financial_year(session, user, body.start_year)
-    session.commit()
-    return FinancialYearOut.model_validate(year)
+    idempotency_key: IdempotencyHeader = None,
+) -> FinancialYearOut | JSONResponse:
+    def create() -> FinancialYearOut:
+        return FinancialYearOut.model_validate(service.create_financial_year(session, user, body.start_year))
+
+    return run_once(session, user, idempotency_key, "POST /platform/financial-years", 201, create)  # type: ignore[return-value]
 
 
 @router.put("/financial-years/{year_id}/costing-pool", response_model=FinancialYearOut)
 def set_costing_pool(
     year_id: int,
     body: CostingPoolIn,
-    _: Annotated[CurrentUser, Depends(require_permission(perm.COMPANY_EDIT))],
+    user: Annotated[CurrentUser, Depends(require_permission(perm.COMPANY_EDIT))],
     session: SessionDep,
 ) -> FinancialYearOut:
-    year = service.set_costing_pool(session, year_id, body.costing_pool)
+    year = service.set_costing_pool(session, user, year_id, body.costing_pool)
     session.commit()
     return FinancialYearOut.model_validate(year)
 

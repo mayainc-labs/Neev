@@ -13,6 +13,7 @@ import sys
 from sqlalchemy import func, select
 
 from app.core.db import SessionLocal
+from app.modules.platform import audit
 from app.modules.platform.models import Role, User, UserRole
 
 
@@ -37,9 +38,20 @@ def make_director(email: str, force: bool = False) -> str:
         if active_directors and not force:
             return "An active director exists. The director manages users in the ERP. Use --force only for recovery."
         user = users[0]
+        before = {"status": user.status}
         user.status = "active"
         if session.get(UserRole, (user.id, role.id)) is None:
             session.add(UserRole(user_id=user.id, role_id=role.id))
+        audit.record(
+            session,
+            "cli",
+            "user.make_director",
+            "user",
+            user.id,
+            before=before,
+            after={"status": "active", "role": "director"},
+            reason="--force" if force else "",
+        )
         session.commit()
         return f"{email} is now an active director."
 

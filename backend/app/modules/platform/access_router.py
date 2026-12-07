@@ -83,8 +83,8 @@ def create_role(body: RoleIn, actor: RoleAdmin, session: SessionDep) -> RoleOut:
 
 
 @router.put("/roles/{code}/permissions", response_model=RoleOut)
-def set_role_permissions(code: str, body: RolePermissionsIn, _: RoleAdmin, session: SessionDep) -> RoleOut:
-    access.set_role_permissions(session, code, body.permissions)
+def set_role_permissions(code: str, body: RolePermissionsIn, actor: RoleAdmin, session: SessionDep) -> RoleOut:
+    access.set_role_permissions(session, actor, code, body.permissions)
     session.commit()
     return _role_out(session, access.get_role(session, code))
 
@@ -108,6 +108,6 @@ def list_approval_limits(_: Manager, session: SessionDep) -> list[ApprovalLimitO
 def set_approval_limit(
     role: str, document_type: str, body: ApprovalLimitIn, actor: LimitAdmin, session: SessionDep
 ) -> ApprovalLimitOut:
-    row = access.set_approval_limit(session, actor, role, document_type, body.max_amount)
+    row = access.set_approval_limit(session, actor, role, document_type, body.max_amount, body.reason)
     session.commit()
     return ApprovalLimitOut(role=role, document_type=row.document_type, max_amount=row.max_amount)
