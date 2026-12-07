@@ -25,3 +25,25 @@ export function formatDate(isoDate: string): string {
   const [y, m, d] = isoDate.slice(0, 10).split("-");
   return `${d}-${m}-${y}`;
 }
+
+const ZERO = BigInt(0);
+const ONE = BigInt(1);
+const HUNDRED = BigInt(100);
+
+/** Exact sum of decimal money strings (2 places) without floating point. Returns "1234.50". */
+export function sumMoney(values: string[]): string {
+  const paise = values.reduce((acc, v) => {
+    const [r, p = ""] = v.split(".");
+    const sign = r.startsWith("-") ? -ONE : ONE;
+    return acc + sign * (BigInt(r.replace("-", "")) * HUNDRED + BigInt((p + "00").slice(0, 2)));
+  }, ZERO);
+  const neg = paise < ZERO;
+  const abs = neg ? -paise : paise;
+  return `${neg ? "-" : ""}${abs / HUNDRED}.${(abs % HUNDRED).toString().padStart(2, "0")}`;
+}
+
+/** Exact compare of two decimal money strings. Returns -1, 0, or 1. */
+export function compareMoney(a: string, b: string): number {
+  const diff = sumMoney([a, b.startsWith("-") ? b.slice(1) : `-${b}`]);
+  return diff === "0.00" ? 0 : diff.startsWith("-") ? -1 : 1;
+}

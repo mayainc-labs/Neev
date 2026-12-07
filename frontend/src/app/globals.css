@@ -1,3 +1,158 @@
 @import "tailwindcss";
 
-/* Design tokens come later from the impeccable design work. */
+/*
+ * BricksPrime design tokens — world: "Weight Is Value".
+ * Paper ground, ink shell, one ultramarine accent. Flat fills, hairline rules, radius ≤ 2px.
+ * Status colours appear only where they carry meaning, always with a text label.
+ */
+@theme {
+  --font-sans: var(--font-flex), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-roboto-mono), ui-monospace, monospace;
+
+  --color-paper: #faf9f6;
+  --color-leaf: #ffffff;
+  --color-ink: #111111;
+  --color-ink-2: #3a3833;
+  --color-muted: #625e56; /* 6.0:1 on paper */
+  --color-faint: #8a867d; /* labels ≥ 14px bold or decorative only */
+  --color-rule: #dad7cf;
+  --color-rule-soft: #e7e5df;
+  --color-rail: #111111;
+  --color-rail-text: #bdb9b0;
+  --color-rail-label: #8f8b82;
+  --color-rail-hover: #1f1e1b;
+  --color-rail-active: #2a2925;
+
+  --color-accent: #2b3ae0;
+  --color-accent-strong: #1f2bb8;
+  --color-accent-tint: #eceefd;
+
+  --color-critical: #b3261e;
+  --color-critical-tint: #fbeceb;
+  --color-caution: #8a5a00;
+  --color-caution-tint: #fbf3e2;
+  --color-done: #1d6b3a;
+
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+}
+
+@layer base {
+  html {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: #fff;
+  }
+  input,
+  textarea {
+    caret-color: var(--color-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-faint) transparent;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0ms !important;
+    }
+  }
+}
+
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 500;
+}
+
+/* Checkbox marks (see components/ui/checkbox.tsx): a white tick when checked, a dash when partly checked. */
+.erp-check:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E");
+}
+.erp-check:indeterminate {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8h8' stroke='white' stroke-width='2'/%3E%3C/svg%3E");
+}
+
+/* Phone menu curtain (features/shell/app-rail.tsx).
+   It opens as a circle that grows from the menu button at the top right and goes down over the page.
+   The end radius (150% of the panel's reference size) just covers the panel, so the sweep is visible to the end.
+   Close is shorter than open. Items come in one after another; on close they go out together. */
+.curtain {
+  clip-path: circle(0px at calc(100% - 36px) -24px);
+  visibility: hidden;
+  transition:
+    clip-path 420ms cubic-bezier(0.4, 0, 0.2, 1),
+    visibility 0s linear 420ms;
+}
+.curtain[data-open="true"] {
+  clip-path: circle(150% at calc(100% - 36px) -24px);
+  visibility: visible;
+  transition:
+    clip-path 640ms cubic-bezier(0.65, 0, 0.35, 1),
+    visibility 0s;
+}
+.curtain .curtain-item {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 140ms ease-in,
+    transform 140ms ease-in,
+    background-color 150ms,
+    color 150ms;
+}
+.curtain[data-open="true"] .curtain-item {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1) calc(160ms + var(--i, 0) * 32ms),
+    transform 460ms cubic-bezier(0.22, 1, 0.36, 1) calc(160ms + var(--i, 0) * 32ms),
+    background-color 150ms,
+    color 150ms;
+}
+
+/* Menu icon turns into the close icon. */
+.menu-toggle > svg {
+  transition:
+    opacity 220ms ease,
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.menu-toggle .menu-icon-close {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.6);
+}
+.menu-toggle[data-open="true"] .menu-icon-open {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.6);
+}
+.menu-toggle[data-open="true"] .menu-icon-close {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .curtain,
+  .curtain[data-open="true"],
+  .curtain .curtain-item,
+  .curtain[data-open="true"] .curtain-item {
+    transition: none;
+  }
+}

@@ -1,0 +1,546 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-07T20:14:41+00:00",
+  "title": "Design System: BricksPrime ERP",
+  "extensions": {
+    "colorMeta": {
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Paper",
+        "canonical": "oklch(98.2% 0.004 91.4)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#252524",
+          "#424240",
+          "#62615f",
+          "#838280",
+          "#a6a5a3",
+          "#c9c9c7",
+          "#efeeed"
+        ]
+      },
+      "leaf": {
+        "role": "neutral",
+        "displayName": "Leaf White",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(17.8% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Soft Ink",
+        "canonical": "oklch(34.1% 0.009 88.7)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262522",
+          "#43423e",
+          "#63615c",
+          "#84827d",
+          "#a7a5a0",
+          "#cac9c5",
+          "#efeeec"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Stone",
+        "canonical": "oklch(48.3% 0.014 84.6)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272521",
+          "#44423c",
+          "#646159",
+          "#86827a",
+          "#a8a59e",
+          "#cbc9c4",
+          "#f0eeeb"
+        ]
+      },
+      "faint": {
+        "role": "neutral",
+        "displayName": "Pale Stone",
+        "canonical": "oklch(62.1% 0.014 86.9)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272521",
+          "#44423c",
+          "#646159",
+          "#86827a",
+          "#a8a59e",
+          "#cbc9c3",
+          "#f0eeea"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(87.9% 0.011 89.7)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#262522",
+          "#44423d",
+          "#63615b",
+          "#85827b",
+          "#a7a59f",
+          "#cbc9c5",
+          "#efeeeb"
+        ]
+      },
+      "rule-soft": {
+        "role": "neutral",
+        "displayName": "Soft Hairline",
+        "canonical": "oklch(92.2% 0.008 91.5)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262523",
+          "#43423e",
+          "#63615c",
+          "#84827d",
+          "#a6a5a1",
+          "#cac9c6",
+          "#efeeec"
+        ]
+      },
+      "rail-text": {
+        "role": "neutral",
+        "displayName": "Rail Text",
+        "canonical": "oklch(78.6% 0.013 86.8)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272521",
+          "#44423c",
+          "#64615a",
+          "#85827a",
+          "#a8a59e",
+          "#cbc9c4",
+          "#f0eeeb"
+        ]
+      },
+      "rail-hover": {
+        "role": "neutral",
+        "displayName": "Rail Hover",
+        "canonical": "oklch(23.5% 0.006 91.6)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262523",
+          "#43423f",
+          "#62615e",
+          "#83827f",
+          "#a6a5a2",
+          "#cac9c7",
+          "#efeeed"
+        ]
+      },
+      "rail-active": {
+        "role": "neutral",
+        "displayName": "Rail Active",
+        "canonical": "oklch(28.1% 0.007 95.3)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262523",
+          "#43423f",
+          "#62615d",
+          "#83827e",
+          "#a6a5a1",
+          "#cac9c6",
+          "#efeeec"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Ultramarine",
+        "canonical": "oklch(46.9% 0.245 268.9)",
+        "tonalRamp": [
+          "#030231",
+          "#0e1665",
+          "#1f2f9f",
+          "#324add",
+          "#4e70ff",
+          "#779cff",
+          "#a5c5ff",
+          "#d5edff"
+        ]
+      },
+      "accent-strong": {
+        "role": "primary",
+        "displayName": "Deep Ultramarine",
+        "canonical": "oklch(39.9% 0.214 268.5)",
+        "tonalRamp": [
+          "#02042c",
+          "#0f1b5e",
+          "#213594",
+          "#3551ce",
+          "#5375f5",
+          "#7c9eff",
+          "#a9c6ff",
+          "#d8edff"
+        ]
+      },
+      "critical": {
+        "role": "signal",
+        "displayName": "Brick Red",
+        "canonical": "oklch(50.1% 0.178 28.7)",
+        "tonalRamp": [
+          "#200000",
+          "#4a0604",
+          "#791913",
+          "#aa2e25",
+          "#d25346",
+          "#ec8375",
+          "#ffb1a4",
+          "#ffded5"
+        ]
+      },
+      "critical-tint": {
+        "role": "signal",
+        "displayName": "Brick Wash",
+        "canonical": "oklch(95.5% 0.016 22.1)",
+        "tonalRamp": [
+          "#0e0a0a",
+          "#292323",
+          "#48403f",
+          "#6a5e5d",
+          "#8b7f7e",
+          "#aca2a2",
+          "#cfc7c6",
+          "#f3edec"
+        ]
+      },
+      "caution": {
+        "role": "signal",
+        "displayName": "Ochre",
+        "canonical": "oklch(50.8% 0.108 73.3)",
+        "tonalRamp": [
+          "#150800",
+          "#361f00",
+          "#5b3a02",
+          "#825710",
+          "#a67939",
+          "#c39e6d",
+          "#e1c49f",
+          "#ffebd1"
+        ]
+      },
+      "caution-tint": {
+        "role": "signal",
+        "displayName": "Ochre Wash",
+        "canonical": "oklch(96.6% 0.024 85.8)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#28251e",
+          "#464138",
+          "#676153",
+          "#888274",
+          "#aaa499",
+          "#cdc9c0",
+          "#f1eee8"
+        ]
+      },
+      "done": {
+        "role": "signal",
+        "displayName": "Ledger Green",
+        "canonical": "oklch(46.8% 0.108 151.7)",
+        "tonalRamp": [
+          "#001004",
+          "#082d15",
+          "#1b4e2c",
+          "#2e7144",
+          "#519364",
+          "#7fb48c",
+          "#add5b6",
+          "#dbf7e1"
+        ]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Rail Ink",
+        "canonical": "oklch(17.8% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display total",
+        "purpose": "The total amount that waits. 64px desktop, 40px phone. Weight from the fixed scale."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The sentence beside the total, in Stone. 24px desktop, 18px phone."
+      },
+      "amount": {
+        "displayName": "Amount",
+        "purpose": "Each amount in a list row. Weight from the fixed scale (320 to 900); 320 is the floor."
+      },
+      "title": {
+        "displayName": "Document number",
+        "purpose": "Document number at the top of the detail panel."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Text, facts, notes, messages."
+      },
+      "body-strong": {
+        "displayName": "Body strong",
+        "purpose": "Button text, empty-state and error headings."
+      },
+      "label": {
+        "displayName": "Mono label",
+        "purpose": "Column headings, rail groups, captions, wght readout, Sample data label. Uppercase."
+      },
+      "brand": {
+        "displayName": "Brand word",
+        "purpose": "The word BricksPrime in the rail. Text, not a logo."
+      }
+    },
+    "weightScale": {
+      "source": "frontend/src/lib/weight.ts",
+      "minRupees": "5000",
+      "maxRupees": "500000",
+      "minWeight": 320,
+      "maxWeight": 900,
+      "curve": "log10"
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "control-color",
+        "value": "150ms ease",
+        "purpose": "Button and nav color change."
+      },
+      {
+        "name": "row-focus",
+        "value": "200ms ease",
+        "purpose": "Open-row fill and the 70% dim of the other rows."
+      },
+      {
+        "name": "amount-weight",
+        "value": "300ms ease",
+        "purpose": "Font weight of an Amount when its value changes."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "0ms",
+        "purpose": "All transitions and animations when the user asks for reduced motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "768px",
+        "purpose": "Table replaces the stacked list; page padding 28px."
+      },
+      {
+        "name": "lg",
+        "value": "1024px",
+        "purpose": "Ink rail replaces the top bar."
+      },
+      {
+        "name": "xl",
+        "value": "1280px",
+        "purpose": "Detail panel beside the list; first document opens at load."
+      },
+      {
+        "name": "@2xl",
+        "value": "672px container",
+        "purpose": "Waiting column appears."
+      },
+      {
+        "name": "@4xl",
+        "value": "896px container",
+        "purpose": "Status column appears."
+      },
+      {
+        "name": "@5xl",
+        "value": "1024px container",
+        "purpose": "By column appears."
+      }
+    ],
+    "future": [
+      "A weight-axis ramp (wght 320 to 900) with a marker at the total.",
+      "Weight motion when an amount changes value.",
+      "Board-style vertical hairline columns in tables."
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one primary action in a group: Approve, Approve with override, bulk Approve.",
+      "html": "<button class=\"ds-btn ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M3.5 8.5l3 3 6-7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/></svg> Approve</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; padding:0 16px; border:1px solid; border-radius:2px; font-family: var(--font-sans, 'Roboto Flex', system-ui, sans-serif); font-size:14px; font-weight:650; cursor:pointer; transition: background-color 150ms, border-color 150ms; } .ds-btn:focus-visible { outline:2px solid var(--color-accent, #2b3ae0); outline-offset:2px; } .ds-btn:disabled { opacity:.45; cursor:not-allowed; } .ds-btn-primary { background:var(--color-accent, #2b3ae0); border-color:var(--color-accent, #2b3ae0); color:#fff; } .ds-btn-primary:hover { background:var(--color-accent-strong, #1f2bb8); border-color:var(--color-accent-strong, #1f2bb8); }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "A normal action beside the primary: Return, Try again.",
+      "html": "<button class=\"ds-btn ds-btn-secondary\">Return</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; padding:0 16px; border:1px solid; border-radius:2px; font-family: var(--font-sans, 'Roboto Flex', system-ui, sans-serif); font-size:14px; font-weight:650; cursor:pointer; transition: background-color 150ms, border-color 150ms; } .ds-btn:focus-visible { outline:2px solid var(--color-accent, #2b3ae0); outline-offset:2px; } .ds-btn:disabled { opacity:.45; cursor:not-allowed; } .ds-btn-secondary { background:var(--color-leaf, #fff); border-color:var(--color-ink, #111); color:var(--color-ink, #111); } .ds-btn-secondary:hover { background:var(--color-paper, #faf9f6); }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "A destructive decision: Reject.",
+      "html": "<button class=\"ds-btn ds-btn-danger\">Reject</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; padding:0 16px; border:1px solid; border-radius:2px; font-family: var(--font-sans, 'Roboto Flex', system-ui, sans-serif); font-size:14px; font-weight:650; cursor:pointer; transition: background-color 150ms, border-color 150ms; } .ds-btn:focus-visible { outline:2px solid var(--color-accent, #2b3ae0); outline-offset:2px; } .ds-btn:disabled { opacity:.45; cursor:not-allowed; } .ds-btn-danger { background:var(--color-leaf, #fff); border-color:var(--color-critical, #b3261e); color:var(--color-critical, #b3261e); } .ds-btn-danger:hover { background:var(--color-critical-tint, #fbeceb); }"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Cancel, Back to queue, Clear selection.",
+      "html": "<button class=\"ds-btn ds-btn-quiet\">Cancel</button>",
+      "css": ".ds-btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; height:40px; padding:0 16px; border:1px solid; border-radius:2px; font-family: var(--font-sans, 'Roboto Flex', system-ui, sans-serif); font-size:14px; font-weight:650; cursor:pointer; transition: background-color 150ms, border-color 150ms; } .ds-btn:focus-visible { outline:2px solid var(--color-accent, #2b3ae0); outline-offset:2px; } .ds-btn:disabled { opacity:.45; cursor:not-allowed; } .ds-btn-quiet { height:32px; padding:0 12px; font-size:13px; background:transparent; border-color:transparent; color:var(--color-ink, #111); } .ds-btn-quiet:hover { border-color:var(--color-rule, #dad7cf); }"
+    },
+    {
+      "name": "Status Mark",
+      "kind": "chip",
+      "refersTo": "status-mark",
+      "description": "Status as a word in a hairline box. A flag replaces the word in Brick Red. Posted is an ink fill.",
+      "html": "<span class=\"ds-status\">Approved</span> <span class=\"ds-status ds-status-flag\">Over credit limit</span> <span class=\"ds-status ds-status-returned\">Returned</span> <span class=\"ds-status ds-status-posted\">Posted</span>",
+      "css": ".ds-status { display:inline-flex; align-items:center; height:24px; padding:0 8px; border:1px solid var(--color-ink, #111); border-radius:1px; color:var(--color-ink, #111); font-family: var(--font-sans, 'Roboto Flex', system-ui, sans-serif); font-size:12px; font-weight:700; white-space:nowrap; } .ds-status-flag { border-color:var(--color-critical, #b3261e); color:var(--color-critical, #b3261e); } .ds-status-returned { border-color:var(--color-caution, #8a5a00); color:var(--color-caution, #8a5a00); } .ds-status-posted { background:var(--color-ink, #111); color:#fff; }"
+    },
+    {
+      "name": "Amount",
+      "kind": "custom",
+      "refersTo": "amount",
+      "description": "Weight is value: wght 320 at Rs 5,000 or less to 900 at Rs 5,00,000 or more on a fixed log scale.",
+      "html": "<div class=\"ds-amounts\"><span class=\"ds-amount\" style=\"font-weight:330\">₹5,400.00</span><span class=\"ds-amount\" style=\"font-weight:605\">₹48,200.00</span><span class=\"ds-amount\" style=\"font-weight:819\">₹2,62,500.00</span><span class=\"ds-total\" style=\"font-weight:900\">₹14,84,630.00</span></div>",
+      "css": ".ds-amounts { display:flex; flex-direction:column; align-items:flex-end; gap:6px; color:var(--color-ink, #111); font-family: var(--font-sans, 'Roboto Flex', system-ui, sans-serif); } .ds-amount { font-size:17px; font-stretch:90%; font-variant-numeric:tabular-nums; transition:font-weight 300ms; } .ds-total { font-size:64px; line-height:1; letter-spacing:-0.02em; font-stretch:80%; font-variation-settings:'opsz' 144; font-variant-numeric:tabular-nums; }"
+    },
+    {
+      "name": "Wait Bar",
+      "kind": "custom",
+      "refersTo": "wait-bar",
+      "description": "Time that a document waits: an ink bar of 3px for each hour, capped at 48 h with an end block.",
+      "html": "<span class=\"ds-wait\"><span class=\"ds-wait-bar\" style=\"width:18px\"></span>6 h</span><br><span class=\"ds-wait\"><span class=\"ds-wait-bar\" style=\"width:144px\"></span><span class=\"ds-wait-end\"></span>3 d 2 h</span>",
+      "css": ".ds-wait { display:inline-flex; align-items:center; gap:8px; font-family: var(--font-sans, 'Roboto Flex', system-ui, sans-serif); font-size:13px; color:var(--color-ink-2, #3a3833); } .ds-wait-bar { display:block; height:6px; background:var(--color-ink, #111); } .ds-wait-end { display:block; width:4px; height:6px; margin-left:-6px; background:var(--color-ink, #111); }"
+    },
+    {
+      "name": "Checkbox",
+      "kind": "input",
+      "refersTo": "checkbox",
+      "description": "Square, ink border, ultramarine when checked.",
+      "html": "<label class=\"ds-check-row\"><input type=\"checkbox\" class=\"ds-check\"> Select</label> <label class=\"ds-check-row\"><input type=\"checkbox\" class=\"ds-check\" checked> Selected</label>",
+      "css": ".ds-check-row { display:inline-flex; align-items:center; gap:8px; font-family: var(--font-sans, 'Roboto Flex', system-ui, sans-serif); font-size:14px; } .ds-check { appearance:none; width:16px; height:16px; margin:0; border:1px solid var(--color-ink-2, #3a3833); border-radius:1px; background:var(--color-leaf, #fff) center no-repeat; cursor:pointer; } .ds-check:checked { background-color:var(--color-accent, #2b3ae0); border-color:var(--color-accent, #2b3ae0); background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E\"); } .ds-check:focus-visible { outline:2px solid var(--color-accent, #2b3ae0); outline-offset:2px; }"
+    },
+    {
+      "name": "Reason Field",
+      "kind": "input",
+      "refersTo": "input-text",
+      "description": "Text input for return, reject, and override reasons.",
+      "html": "<textarea class=\"ds-input\" rows=\"3\" placeholder=\"Why do you return it?\"></textarea>",
+      "css": ".ds-input { width:280px; padding:8px 12px; border:1px solid var(--color-ink-2, #3a3833); border-radius:2px; background:var(--color-leaf, #fff); color:var(--color-ink, #111); font-family: var(--font-sans, 'Roboto Flex', system-ui, sans-serif); font-size:14px; caret-color:var(--color-accent, #2b3ae0); } .ds-input:focus-visible { outline:2px solid var(--color-accent, #2b3ae0); outline-offset:2px; } .ds-input[aria-invalid='true'] { border-color:var(--color-critical, #b3261e); }"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Ink shell rail. The active item fills the full row. No side stripe.",
+      "html": "<nav class=\"ds-rail\"><span class=\"ds-brand\">BricksPrime</span><a class=\"ds-nav\" href=\"#\">Dashboard</a><a class=\"ds-nav ds-nav-active\" href=\"#\" aria-current=\"page\"><span>Approvals</span><span class=\"ds-count\">7</span></a><p class=\"ds-group\">Trade</p><span class=\"ds-nav ds-nav-off\">Purchasing</span></nav>",
+      "css": ".ds-rail { display:flex; flex-direction:column; width:232px; padding:20px 0; background:var(--color-rail, #111); color:#fff; font-family: var(--font-sans, 'Roboto Flex', system-ui, sans-serif); } .ds-brand { padding:0 20px 24px; font-size:17px; font-weight:900; letter-spacing:-0.01em; font-stretch:115%; } .ds-nav { display:flex; align-items:center; justify-content:space-between; height:40px; padding:0 20px; font-size:14px; color:var(--color-rail-text, #bdb9b0); text-decoration:none; transition:background-color 150ms, color 150ms; } .ds-nav:hover { background:var(--color-rail-hover, #1f1e1b); color:#fff; } .ds-nav:focus-visible { outline:2px solid var(--color-accent, #2b3ae0); outline-offset:-2px; } .ds-nav-active { background:var(--color-rail-active, #2a2925); color:#fff; font-weight:750; } .ds-nav-off { opacity:.5; cursor:not-allowed; } .ds-count { padding:0 6px; border-radius:1px; background:#fff; color:var(--color-ink, #111); font-size:12px; font-weight:700; } .ds-group { margin:0; padding:20px 20px 6px; font-family: var(--font-mono, 'Roboto Mono', ui-monospace, monospace); font-size:11px; letter-spacing:.12em; text-transform:uppercase; font-weight:500; color:var(--color-faint, #8a867d); }"
+    },
+    {
+      "name": "Type Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Document type tabs. The active tab has a 2px ultramarine underline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">All <span>12</span></button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">GRN <span>4</span></button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Invoice <span>3</span></button></div>",
+      "css": ".ds-tabs { display:flex; gap:4px; border-bottom:1px solid var(--color-rule, #dad7cf); } .ds-tab { display:flex; align-items:center; gap:8px; height:40px; padding:0 12px; margin-bottom:-1px; border:0; border-bottom:2px solid transparent; background:none; font-family: var(--font-sans, 'Roboto Flex', system-ui, sans-serif); font-size:14px; font-weight:450; color:var(--color-ink-2, #3a3833); cursor:pointer; } .ds-tab span { font-weight:450; color:var(--color-muted, #625e56); } .ds-tab:hover { color:var(--color-ink, #111); } .ds-tab[aria-selected='true'] { border-bottom-color:var(--color-accent, #2b3ae0); font-weight:750; color:var(--color-ink, #111); } .ds-tab:focus-visible { outline:2px solid var(--color-accent, #2b3ae0); outline-offset:2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Weight Is Value",
+    "overview": "Each amount on the screen is a type specimen of money. One variable grotesk, Roboto Flex, sets every figure. The weight axis of the font is bound to the size of the amount on one fixed log scale. Thus the largest commitments find the eye before a badge or a color does. The world rejects the category default of equal-weight rows with colored status pills.\n\nThe ground is warm paper. The shell is an ink rail. One ultramarine accent marks selection and the primary action. Hairline rules (1px) divide the content. Corners are almost square (2px or less). Fills are flat. Labels are small tracked mono caps. Status is a word in a hairline box. Time that a document waits is an ink bar of exact length.\n\nThe density is high, because the director and the accountants use these screens many times each day. Rows are 52px. The detail panel opens beside the list on a wide screen and replaces the list on a phone.",
+    "keyCharacteristics": [
+      "Amount weight comes from amount value (wght 320 at ₹5,000 or less, wght 900 at ₹5,00,000 or more, log scale).",
+      "Paper ground, ink rail, one ultramarine accent.",
+      "Hairline rules, radius 2px or less, flat fills, no shadows.",
+      "Roboto Flex for all text that people read. Roboto Mono for labels, document numbers, and the wght readout.",
+      "Status is a boxed word. Color never carries status alone.",
+      "Indian number format (₹1,23,45,678.00) and DD-MM-YYYY dates."
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "Use ultramarine only for selection and for the primary action. Do not use it for links, icons, headings, or decoration.",
+        "section": "colors"
+      },
+      {
+        "name": "The Word First Rule",
+        "body": "A signal color always goes with a word. A colored dot, fill, or border without text is not a status.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight Is Value Rule",
+        "body": "Set every amount with the Amount component. It applies the fixed scale in `frontend/src/lib/weight.ts`. The display total is the one exception: it applies the same scale directly at display size. Do not set an amount weight by hand, and do not change the scale for one screen.",
+        "section": "typography"
+      },
+      {
+        "name": "The Mono Label Rule",
+        "body": "Labels are Roboto Mono caps at 11px. Do not put a label above a heading or a total as a kicker.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Paper Rule",
+        "body": "Do not use box shadows, drop shadows, or gradients. Show a raised item with leaf white, an ink outline, or a rule.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** set every amount with the Amount component, so that the same amount has the same weight on every screen.",
+      "**Do** format money in Indian groups (₹1,23,45,678.00) and dates as DD-MM-YYYY with the functions in `frontend/src/lib/format.ts`.",
+      "**Do** keep money as a decimal string. Add and compare money with `sumMoney` and `compareMoney`.",
+      "**Do** use ultramarine (#2b3ae0) only for selection and the primary action.",
+      "**Do** show status as a boxed word. Give each signal color a word.",
+      "**Do** divide content with 1px rules on paper and leaf white.",
+      "**Do** show the mono label \"Sample data\" on every screen that shows sample data.",
+      "**Do** set transitions to 0ms when the user asks for reduced motion."
+    ],
+    "donts": [
+      "**Don't** set an amount weight by hand or change the weight scale for one screen.",
+      "**Don't** convert money to a float for arithmetic.",
+      "**Don't** show status with color alone. Don't show the routine \"Pending\" word in a list of pending documents.",
+      "**Don't** use shadows or gradients.",
+      "**Don't** use a corner radius larger than 2px. Don't use pills.",
+      "**Don't** put a kicker (a small label above a heading or a total).",
+      "**Don't** put a colored stripe on one side of a row, card, notice, or nav item. Show an active nav item with a full-row fill.",
+      "**Don't** use ultramarine for links, icons, or decoration.",
+      "**Don't** add a hex value outside the token list."
+    ]
+  }
+}
