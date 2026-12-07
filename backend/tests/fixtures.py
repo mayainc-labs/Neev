@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine
+from sqlalchemy import Engine, create_engine, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
@@ -22,7 +22,7 @@ from alembic import command
 from app.core.db import get_session
 from app.main import app
 from app.modules.platform.auth import CurrentUser, get_current_user
-from app.modules.platform.models import User
+from app.modules.platform.models import Role, User, UserRole
 from app.modules.platform.permissions import get_permission_checker
 
 TEST_DATABASE_URL = os.environ.get(
@@ -66,12 +66,34 @@ def db_session(db_engine: Engine) -> Iterator[Session]:
             transaction.rollback()
 
 
+def add_user(session: Session, name: str, roles: tuple[str, ...] = (), status: str = "active") -> CurrentUser:
+    """Create a user with the given role codes (seeded roles: director, accountant, manager, ...)."""
+    user = User(clerk_user_id=f"user_{name}", email=f"{name}@example.test", full_name=name.title(), status=status)
+    session.add(user)
+    session.flush()
+    for code in roles:
+        role = session.scalar(select(Role).where(Role.code == code))
+        assert role is not None, code
+        session.add(UserRole(user_id=user.id, role_id=role.id))
+    session.flush()
+    return CurrentUser(user.id, user.clerk_user_id, user.email, user.full_name)
+
+
 @pytest.fixture
 def test_user(db_session: Session) -> CurrentUser:
-    user = User(clerk_user_id="user_test", email="tester@example.test", full_name="Test User")
-    db_session.add(user)
-    db_session.flush()
-    return CurrentUser(user.id, user.clerk_user_id, user.email, user.full_name)
+    """A user with no role. Use `grant` to give permissions, or `act_as` to sign in as another user."""
+    return add_user(db_session, "tester")
+
+
+@pytest.fixture
+def act_as() -> Callable[[CurrentUser], None]:
+    """Sign the `api` client in as another user. The real permission check applies."""
+
+    def switch(user: CurrentUser) -> None:
+        app.dependency_overrides[get_current_user] = lambda: user
+        app.dependency_overrides.pop(get_permission_checker, None)
+
+    return switch
 
 
 PermissionSetter = Callable[..., None]
@@ -82,7 +104,7 @@ def api(db_session: Session, test_user: CurrentUser) -> Iterator[tuple[TestClien
     """A signed-in client on the test transaction, and a function that sets the user's permissions.
 
     `grant("a", "b")` gives only those codes. `grant(all=True)` gives every code.
-    Without a call to `grant`, the real check runs (until work package 2 it refuses everything).
+    Without a call to `grant`, the real check runs: the test user has no role, so it gets HTTP 403.
     """
 
     def grant(*codes: str, all: bool = False) -> None:

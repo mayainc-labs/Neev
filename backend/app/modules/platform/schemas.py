@@ -1,4 +1,5 @@
 from datetime import date, datetime
+from decimal import Decimal
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -8,6 +9,8 @@ class MeOut(BaseModel):
     id: int
     email: str
     full_name: str
+    roles: list[str] = []
+    permissions: list[str] = Field(default=[], description='Permission codes. ["*"] means every permission')
 
 
 # --- Work package 1: company, years, periods, settings --------------------------------------
@@ -80,3 +83,57 @@ class ReasonIn(BaseModel):
 
 class SettingIn(BaseModel):
     value: str = Field(max_length=200)
+
+
+# --- Work package 2: users, roles, approval limits ------------------------------------------
+
+
+class UserOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    email: str
+    full_name: str
+    phone: str
+    status: Literal["active", "disabled"]
+    roles: list[str] = []
+
+
+class UserPatch(BaseModel):
+    status: Literal["active", "disabled"] | None = None
+    phone: str | None = Field(default=None, max_length=20)
+
+
+class UserRolesIn(BaseModel):
+    roles: list[str]
+
+
+class RoleIn(BaseModel):
+    code: str = Field(pattern=r"^[a-z][a-z0-9_]{1,31}$")
+    name: str = Field(min_length=2, max_length=100)
+
+
+class RoleOut(BaseModel):
+    code: str
+    name: str
+    all_permissions: bool
+    is_system: bool
+    permissions: list[str]
+
+
+class RolePermissionsIn(BaseModel):
+    permissions: list[str]
+
+
+class PermissionOut(BaseModel):
+    code: str
+    description: str
+
+
+class ApprovalLimitIn(BaseModel):
+    max_amount: Decimal | None = Field(default=None, ge=0, max_digits=18, decimal_places=2)
+
+
+class ApprovalLimitOut(BaseModel):
+    role: str
+    document_type: str
+    max_amount: Decimal | None

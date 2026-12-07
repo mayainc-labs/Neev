@@ -79,13 +79,18 @@ Rules:
 |---|---|
 | `plat_users` | exists. Add: phone, default location |
 | `plat_roles` | code, name. Seed: `director`, `accountant`, `manager`, `yard_staff`, `viewer` |
-| `plat_permissions` | code (`<module>.<action>`), description. Each module declares its codes in `permissions.py` |
 | `plat_role_permissions` | role, permission |
 | `plat_user_roles` | user, role, location (null = all locations) |
 | `plat_approval_limits` | role, document type, maximum amount. Null = no limit |
 
 Rules:
 
+- Permission codes are not a table. Each module declares its codes (`<module>.<action>`) in `permissions.py`, and `app/api.py` registers them at start-up. `GET /platform/permissions` lists them. (Changed during WP2: a table could drift from the code.)
+- Escalation rules (WP2 security review): only a director gives or removes the director role, or changes a director user. A non-director cannot change their own roles. `platform.period.reopen`, `platform.roles.manage`, and `platform.approval_limits.manage` belong only to the director and cannot be given to another role.
+- Approval limits fail closed: no limit row for a document type = the role cannot approve it. Document types are registered in code, like permission codes.
+- Read endpoints for the company, GST registrations, financial years, and settings are open to every active user: forms need the dates and periods. Write endpoints need a permission.
+- The location scope of a user role (`location`, null = all locations) is added in WP6, when locations exist.
+- The `director` role has every permission. A new user starts disabled. `uv run python -m app.cli make-director <email>` makes the first director.
 - Clerk only authenticates. The API reads roles and permissions from these tables (rule 5, ADR-0005).
 - Each endpoint checks one permission with one dependency: `require("purchasing.create")`.
 - A user with status `disabled` gets HTTP 403 on every endpoint.
@@ -100,6 +105,7 @@ Rules:
 
 Rules:
 
+- Audit these events (from the WP2 security review): user status change, user roles set, role created, role permissions set (before and after lists), approval limit set (old and new amount), `make-director` from the CLI, and user creation or disable by the Clerk webhook.
 - The database user of the application has no `UPDATE` or `DELETE` right on `plat_audit_log`.
 - A number is taken with `SELECT … FOR UPDATE` in the same transaction as the document. A number is never reused, also when the document is rejected.
 - Every create and submit endpoint accepts an `Idempotency-Key` header. A second request with the same key returns the first response (duplicate-submit protection).

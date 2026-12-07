@@ -42,7 +42,7 @@ def test_no_token_gives_401(client: TestClient) -> None:
     assert client.put(f"{API}/company", json=COMPANY).status_code == 401
 
 
-def test_write_fails_closed_before_roles_exist(api: Api) -> None:
+def test_user_without_role_gets_403(api: Api) -> None:
     client, _ = api
     response = client.put(f"{API}/company", json=COMPANY)
     assert response.status_code == 403

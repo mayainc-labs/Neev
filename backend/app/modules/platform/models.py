@@ -4,8 +4,20 @@ Work package 1: company, GST registrations, financial years, periods, settings.
 """
 
 from datetime import date, datetime
+from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, String, Text, UniqueConstraint, func
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
@@ -18,12 +30,15 @@ class User(Base):
     """
 
     __tablename__ = "plat_users"
+    __table_args__ = (CheckConstraint("status IN ('active', 'disabled')", name="status"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     clerk_user_id: Mapped[str] = mapped_column(String(64), unique=True, index=True)
     email: Mapped[str] = mapped_column(String(320))
     full_name: Mapped[str] = mapped_column(String(200), default="")
-    status: Mapped[str] = mapped_column(String(16), default="active")  # active | disabled
+    phone: Mapped[str] = mapped_column(String(20), default="")
+    # A new user is disabled until a director activates it.
+    status: Mapped[str] = mapped_column(String(16), default="disabled", server_default="disabled")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
@@ -129,3 +144,50 @@ class Setting(Base):
     changed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )
+
+
+# --- Work package 2: roles, permissions, approval limits --------------------------------------
+
+
+class Role(Audited, Base):
+    """A set of permissions. The `director` role has every permission (all_permissions = true)."""
+
+    __tablename__ = "plat_roles"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(32), unique=True)
+    name: Mapped[str] = mapped_column(String(100))
+    all_permissions: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_system: Mapped[bool] = mapped_column(Boolean, default=False)  # seeded; cannot be deleted
+
+
+class RolePermission(Base):
+    __tablename__ = "plat_role_permissions"
+
+    role_id: Mapped[int] = mapped_column(ForeignKey("plat_roles.id", ondelete="CASCADE"), primary_key=True)
+    code: Mapped[str] = mapped_column(String(64), primary_key=True)
+
+
+class UserRole(Base):
+    __tablename__ = "plat_user_roles"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("plat_users.id"), primary_key=True)
+    role_id: Mapped[int] = mapped_column(ForeignKey("plat_roles.id"), primary_key=True)
+
+
+class ApprovalLimit(Audited, Base):
+    """The highest document amount that a role can approve for one document type.
+
+    max_amount NULL = no limit. No row = the role cannot approve this type (fail closed).
+    """
+
+    __tablename__ = "plat_approval_limits"
+    __table_args__ = (
+        UniqueConstraint("role_id", "document_type", name="uq_plat_approval_limits_role_type"),
+        CheckConstraint("max_amount IS NULL OR max_amount >= 0", name="max_amount"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    role_id: Mapped[int] = mapped_column(ForeignKey("plat_roles.id", ondelete="CASCADE"))
+    document_type: Mapped[str] = mapped_column(String(32))
+    max_amount: Mapped[Decimal | None] = mapped_column(Numeric(18, 2))

@@ -1,0 +1,56 @@
+"""Command-line tools for administrators.
+
+    uv run python -m app.cli make-director <email> [--force]
+
+A new Clerk user starts disabled (see webhooks.py). This command activates the user with the
+given email and gives the user the director role. Use it once, for the first director. After that,
+the director manages users in the ERP. When an active director exists, the command refuses unless
+--force is given (for recovery only).
+"""
+
+import sys
+
+from sqlalchemy import func, select
+
+from app.core.db import SessionLocal
+from app.modules.platform.models import Role, User, UserRole
+
+
+def make_director(email: str, force: bool = False) -> str:
+    with SessionLocal() as session:
+        users = list(session.scalars(select(User).where(User.email == email)))
+        if not users:
+            return (
+                f"No user with the email {email}. Sign in once with Clerk first, so that the webhook creates the user."
+            )
+        if len(users) > 1:
+            return f"More than one user has the email {email}. Fix the users first."
+        role = session.scalar(select(Role).where(Role.code == "director"))
+        if role is None:
+            return "The director role does not exist. Run `make migrate` first."
+        active_directors = session.scalar(
+            select(func.count())
+            .select_from(UserRole)
+            .join(User, User.id == UserRole.user_id)
+            .where(UserRole.role_id == role.id, User.status == "active")
+        )
+        if active_directors and not force:
+            return "An active director exists. The director manages users in the ERP. Use --force only for recovery."
+        user = users[0]
+        user.status = "active"
+        if session.get(UserRole, (user.id, role.id)) is None:
+            session.add(UserRole(user_id=user.id, role_id=role.id))
+        session.commit()
+        return f"{email} is now an active director."
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) in (2, 3) and argv[0] == "make-director" and argv[2:] in ([], ["--force"]):
+        print(make_director(argv[1], force=argv[2:] == ["--force"]))
+        return 0
+    print(__doc__)
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))

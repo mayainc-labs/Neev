@@ -1,0 +1,186 @@
+"""Users, roles, and approval limits (work package 2).
+
+Rules against privilege escalation (security review of WP2):
+
+- Director power comes from a role with all_permissions. Only a director can give or take such a
+  role, or change the status of a user who holds one.
+- A non-director cannot change their own roles.
+- Director-only permission codes (permissions.DIRECTOR_ONLY) cannot be given to any role.
+- Approval limits fail closed: no limit row means the role cannot approve that document type.
+- At least one active director always exists. A database lock serialises the changes that can
+  remove a director.
+"""
+
+from decimal import Decimal
+
+from sqlalchemy import delete, func, select, text
+from sqlalchemy.orm import Session
+
+from app.core.errors import BusinessRuleError, PermissionDeniedError
+from app.modules.platform.auth import CurrentUser
+from app.modules.platform.models import ApprovalLimit, Role, RolePermission, User, UserRole
+from app.modules.platform.permissions import ALL_CODES, DIRECTOR_ONLY, DOCUMENT_TYPES, REGISTRY, user_permissions
+
+USER_STATUSES = ("active", "disabled")
+_DIRECTOR_LOCK = 7_301_001  # pg_advisory_xact_lock key for director changes
+
+
+def role_codes(session: Session, user_id: int) -> list[str]:
+    return list(
+        session.scalars(
+            select(Role.code)
+            .join(UserRole, UserRole.role_id == Role.id)
+            .where(UserRole.user_id == user_id)
+            .order_by(Role.code)
+        )
+    )
+
+
+def get_role(session: Session, code: str) -> Role:
+    role = session.scalar(select(Role).where(Role.code == code))
+    if role is None:
+        raise BusinessRuleError("not_found", f"Role {code} not found")
+    return role
+
+
+def get_user(session: Session, user_id: int) -> User:
+    user = session.get(User, user_id)
+    if user is None:
+        raise BusinessRuleError("not_found", "User not found")
+    return user
+
+
+def is_director(session: Session, user_id: int) -> bool:
+    return ALL_CODES in user_permissions(session, user_id)
+
+
+def _lock_directors(session: Session) -> None:
+    session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": _DIRECTOR_LOCK})
+
+
+def _active_directors(session: Session) -> int:
+    return (
+        session.scalar(
+            select(func.count(func.distinct(User.id)))
+            .join(UserRole, UserRole.user_id == User.id)
+            .join(Role, Role.id == UserRole.role_id)
+            .where(Role.all_permissions.is_(True), User.status == "active")
+        )
+        or 0
+    )
+
+
+def _require_director(session: Session, actor: CurrentUser, message: str) -> None:
+    if not is_director(session, actor.id):
+        raise PermissionDeniedError(message)
+
+
+def set_user_status(session: Session, actor: CurrentUser, user_id: int, status: str) -> User:
+    if status not in USER_STATUSES:
+        raise BusinessRuleError("status", "The status is 'active' or 'disabled'")
+    _lock_directors(session)
+    user = get_user(session, user_id)
+    if is_director(session, user.id):
+        _require_director(session, actor, "Only a director can change the status of a director")
+    if status == "disabled":
+        if user.id == actor.id:
+            raise BusinessRuleError("self_disable", "You cannot disable your own user")
+        if is_director(session, user.id) and user.status == "active" and _active_directors(session) <= 1:
+            raise BusinessRuleError("last_director", "There must be at least one active director")
+    user.status = status
+    session.flush()
+    return user
+
+
+def set_user_roles(session: Session, actor: CurrentUser, user_id: int, codes: list[str]) -> list[str]:
+    _lock_directors(session)
+    user = get_user(session, user_id)
+    roles = [get_role(session, code) for code in dict.fromkeys(codes)]
+    actor_is_director = is_director(session, actor.id)
+    was_director = is_director(session, user.id)
+    becomes_director = any(r.all_permissions for r in roles)
+
+    if user.id == actor.id and not actor_is_director:
+        raise PermissionDeniedError("You cannot change your own roles")
+    if (was_director or becomes_director) and not actor_is_director:
+        raise PermissionDeniedError("Only a director can give or remove the director role")
+    if was_director and not becomes_director and user.status == "active" and _active_directors(session) <= 1:
+        raise BusinessRuleError("last_director", "There must be at least one active director")
+
+    session.execute(delete(UserRole).where(UserRole.user_id == user.id))
+    session.add_all(UserRole(user_id=user.id, role_id=r.id) for r in roles)
+    session.flush()
+    return role_codes(session, user.id)
+
+
+def create_role(session: Session, actor: CurrentUser, code: str, name: str) -> Role:
+    if session.scalar(select(Role).where(Role.code == code)):
+        raise BusinessRuleError("role_exists", f"The role {code} already exists")
+    role = Role(code=code, name=name, created_by=actor.id)
+    session.add(role)
+    session.flush()
+    return role
+
+
+def set_role_permissions(session: Session, code: str, permissions: list[str]) -> list[str]:
+    role = get_role(session, code)
+    if role.all_permissions:
+        raise BusinessRuleError("director_role", "The director role always has every permission")
+    unknown = sorted(set(permissions) - set(REGISTRY))
+    if unknown:
+        raise BusinessRuleError("unknown_permission", f"Unknown permission: {', '.join(unknown)}")
+    reserved = sorted(set(permissions) & DIRECTOR_ONLY)
+    if reserved:
+        raise BusinessRuleError("director_only", f"Only the director has: {', '.join(reserved)}")
+    session.execute(delete(RolePermission).where(RolePermission.role_id == role.id))
+    session.add_all(RolePermission(role_id=role.id, code=c) for c in dict.fromkeys(permissions))
+    session.flush()
+    return sorted(set(permissions))
+
+
+def role_permissions(session: Session, role: Role) -> list[str]:
+    if role.all_permissions:
+        return [ALL_CODES]
+    return sorted(session.scalars(select(RolePermission.code).where(RolePermission.role_id == role.id)))
+
+
+def set_approval_limit(
+    session: Session, actor: CurrentUser, role_code: str, document_type: str, max_amount: Decimal | None
+) -> ApprovalLimit:
+    if document_type not in DOCUMENT_TYPES:
+        raise BusinessRuleError("unknown_document_type", f"Unknown document type {document_type}")
+    role = get_role(session, role_code)
+    if role.all_permissions:
+        raise BusinessRuleError("director_role", "The director has no approval limit")
+    row = session.scalar(
+        select(ApprovalLimit).where(ApprovalLimit.role_id == role.id, ApprovalLimit.document_type == document_type)
+    )
+    if row is None:
+        row = ApprovalLimit(role_id=role.id, document_type=document_type, created_by=actor.id)
+        session.add(row)
+    row.max_amount = max_amount
+    session.flush()
+    return row
+
+
+def approval_limit(session: Session, user_id: int, document_type: str) -> Decimal | None:
+    """The highest amount that the user can approve for this document type. None = no limit.
+
+    Fail closed: a director has no limit. Otherwise only the roles with a limit row for the type
+    count. A row with max_amount NULL means no limit. No row in any role gives Decimal("0"):
+    the user cannot approve. With more than one row, the highest limit applies.
+    """
+    if is_director(session, user_id):
+        return None
+    amounts = list(
+        session.scalars(
+            select(ApprovalLimit.max_amount)
+            .join(UserRole, UserRole.role_id == ApprovalLimit.role_id)
+            .where(UserRole.user_id == user_id, ApprovalLimit.document_type == document_type)
+        )
+    )
+    if not amounts:
+        return Decimal("0")
+    if any(a is None for a in amounts):
+        return None
+    return max(a for a in amounts if a is not None)
