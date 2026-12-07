@@ -1,9 +1,12 @@
-"""Platform tables. Prefix: plat_."""
+"""Platform tables. Prefix: plat_.
 
-from datetime import datetime
+Work package 1: company, GST registrations, financial years, periods, settings.
+"""
 
-from sqlalchemy import DateTime, String, func
-from sqlalchemy.orm import Mapped, mapped_column
+from datetime import date, datetime
+
+from sqlalchemy import CheckConstraint, Date, DateTime, ForeignKey, String, Text, UniqueConstraint, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
 
@@ -23,5 +26,106 @@ class User(Base):
     status: Mapped[str] = mapped_column(String(16), default="active")  # active | disabled
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class Audited:
+    """Columns that every ERP table has: who created the row and when it changed.
+
+    The full history of changes goes to the audit trail (work package 3).
+    """
+
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("plat_users.id"))
+
+
+class Company(Audited, Base):
+    """The one company that uses this ERP. The table has exactly one row (id = 1)."""
+
+    __tablename__ = "plat_company"
+    __table_args__ = (
+        CheckConstraint("id = 1", name="single_row"),
+        CheckConstraint("default_costing_pool IN ('per_location', 'company_wide')", name="costing_pool"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    legal_name: Mapped[str] = mapped_column(String(200))
+    trade_name: Mapped[str] = mapped_column(String(200), default="")
+    pan: Mapped[str] = mapped_column(String(10))
+    address: Mapped[str] = mapped_column(Text, default="")
+    state_code: Mapped[str] = mapped_column(String(2))
+    # Decision D1: the costing pool for a new financial year. Each year keeps its own value.
+    default_costing_pool: Mapped[str] = mapped_column(String(16), default="per_location")
+
+
+class GstRegistration(Audited, Base):
+    """A GSTIN of the company. One for each state where the company is registered."""
+
+    __tablename__ = "plat_gst_registrations"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    gstin: Mapped[str] = mapped_column(String(15), unique=True)
+    state_code: Mapped[str] = mapped_column(String(2))
+    address: Mapped[str] = mapped_column(Text, default="")
+    active_from: Mapped[date] = mapped_column(Date)
+    active_to: Mapped[date | None] = mapped_column(Date)
+
+
+class FinancialYear(Audited, Base):
+    """An Indian financial year, 1 April to 31 March. Code: '2026-27'."""
+
+    __tablename__ = "plat_financial_years"
+    __table_args__ = (
+        CheckConstraint("costing_pool IN ('per_location', 'company_wide')", name="costing_pool"),
+        CheckConstraint("end_date > start_date", name="dates"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    code: Mapped[str] = mapped_column(String(7), unique=True)
+    start_date: Mapped[date] = mapped_column(Date, unique=True)
+    end_date: Mapped[date] = mapped_column(Date)
+    costing_pool: Mapped[str] = mapped_column(String(16))
+    # Set by the posting engine at the first posting in the year. After that the costing pool is fixed (D1).
+    first_posting_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+    periods: Mapped[list["Period"]] = relationship(back_populates="financial_year", order_by="Period.start_date")
+
+
+class Period(Audited, Base):
+    """One calendar month of a financial year. A closed period accepts no posting (D2)."""
+
+    __tablename__ = "plat_periods"
+    __table_args__ = (
+        CheckConstraint("status IN ('open', 'closed')", name="status"),
+        UniqueConstraint("financial_year_id", "start_date", name="uq_plat_periods_year_start"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    financial_year_id: Mapped[int] = mapped_column(ForeignKey("plat_financial_years.id"), index=True)
+    start_date: Mapped[date] = mapped_column(Date)
+    end_date: Mapped[date] = mapped_column(Date)
+    status: Mapped[str] = mapped_column(String(8), default="open")
+    closed_by: Mapped[int | None] = mapped_column(ForeignKey("plat_users.id"))
+    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reopened_by: Mapped[int | None] = mapped_column(ForeignKey("plat_users.id"))
+    reopened_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reopen_reason: Mapped[str] = mapped_column(Text, default="")
+
+    financial_year: Mapped[FinancialYear] = relationship(back_populates="periods")
+
+
+class Setting(Base):
+    """A company setting. Known keys and their defaults are in service.SETTING_DEFAULTS."""
+
+    __tablename__ = "plat_settings"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[str] = mapped_column(String(200))
+    changed_by: Mapped[int | None] = mapped_column(ForeignKey("plat_users.id"))
+    changed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
     )

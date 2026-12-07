@@ -20,6 +20,476 @@
         }
       }
     },
+    "/api/v1/platform/company": {
+      "get": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Read Company",
+        "operationId": "read_company_api_v1_platform_company_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Save Company",
+        "operationId": "save_company_api_v1_platform_company_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompanyIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompanyOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/gst-registrations": {
+      "get": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "List Gst Registrations",
+        "operationId": "list_gst_registrations_api_v1_platform_gst_registrations_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GstRegistrationOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Gst Registrations Api V1 Platform Gst Registrations Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Add Gst Registration",
+        "operationId": "add_gst_registration_api_v1_platform_gst_registrations_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GstRegistrationIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GstRegistrationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/financial-years": {
+      "get": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "List Financial Years",
+        "operationId": "list_financial_years_api_v1_platform_financial_years_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FinancialYearOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Financial Years Api V1 Platform Financial Years Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Create Financial Year",
+        "operationId": "create_financial_year_api_v1_platform_financial_years_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FinancialYearIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialYearOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/financial-years/{year_id}/costing-pool": {
+      "put": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Set Costing Pool",
+        "operationId": "set_costing_pool_api_v1_platform_financial_years__year_id__costing_pool_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "year_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Year Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostingPoolIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FinancialYearOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/periods/{period_id}/close": {
+      "post": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Close Period",
+        "operationId": "close_period_api_v1_platform_periods__period_id__close_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "period_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Period Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/periods/{period_id}/reopen": {
+      "post": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Reopen Period",
+        "operationId": "reopen_period_api_v1_platform_periods__period_id__reopen_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "period_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Period Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReasonIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PeriodOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/platform/settings": {
+      "get": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Read Settings",
+        "operationId": "read_settings_api_v1_platform_settings_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Read Settings Api V1 Platform Settings Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/settings/{key}": {
+      "put": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Save Setting",
+        "operationId": "save_setting_api_v1_platform_settings__key__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Save Setting Api V1 Platform Settings  Key  Put"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/platform/me": {
       "get": {
         "tags": [
@@ -74,6 +544,279 @@
   },
   "components": {
     "schemas": {
+      "CompanyIn": {
+        "properties": {
+          "legal_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Legal Name"
+          },
+          "trade_name": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Trade Name",
+            "default": ""
+          },
+          "pan": {
+            "type": "string",
+            "pattern": "^[A-Z]{5}[0-9]{4}[A-Z]$",
+            "title": "Pan"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address",
+            "default": ""
+          },
+          "state_code": {
+            "type": "string",
+            "pattern": "^[0-9]{2}$",
+            "title": "State Code"
+          },
+          "default_costing_pool": {
+            "type": "string",
+            "enum": [
+              "per_location",
+              "company_wide"
+            ],
+            "title": "Default Costing Pool",
+            "default": "per_location"
+          }
+        },
+        "type": "object",
+        "required": [
+          "legal_name",
+          "pan",
+          "state_code"
+        ],
+        "title": "CompanyIn"
+      },
+      "CompanyOut": {
+        "properties": {
+          "legal_name": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 2,
+            "title": "Legal Name"
+          },
+          "trade_name": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Trade Name",
+            "default": ""
+          },
+          "pan": {
+            "type": "string",
+            "pattern": "^[A-Z]{5}[0-9]{4}[A-Z]$",
+            "title": "Pan"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address",
+            "default": ""
+          },
+          "state_code": {
+            "type": "string",
+            "pattern": "^[0-9]{2}$",
+            "title": "State Code"
+          },
+          "default_costing_pool": {
+            "type": "string",
+            "enum": [
+              "per_location",
+              "company_wide"
+            ],
+            "title": "Default Costing Pool",
+            "default": "per_location"
+          }
+        },
+        "type": "object",
+        "required": [
+          "legal_name",
+          "pan",
+          "state_code"
+        ],
+        "title": "CompanyOut"
+      },
+      "CostingPoolIn": {
+        "properties": {
+          "costing_pool": {
+            "type": "string",
+            "enum": [
+              "per_location",
+              "company_wide"
+            ],
+            "title": "Costing Pool"
+          }
+        },
+        "type": "object",
+        "required": [
+          "costing_pool"
+        ],
+        "title": "CostingPoolIn"
+      },
+      "FinancialYearIn": {
+        "properties": {
+          "start_year": {
+            "type": "integer",
+            "maximum": 2100.0,
+            "minimum": 2000.0,
+            "title": "Start Year",
+            "description": "The year of 1 April. 2026 creates 2026-27"
+          }
+        },
+        "type": "object",
+        "required": [
+          "start_year"
+        ],
+        "title": "FinancialYearIn"
+      },
+      "FinancialYearOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date"
+          },
+          "costing_pool": {
+            "type": "string",
+            "enum": [
+              "per_location",
+              "company_wide"
+            ],
+            "title": "Costing Pool"
+          },
+          "first_posting_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Posting At"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/PeriodOut"
+            },
+            "type": "array",
+            "title": "Periods"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "start_date",
+          "end_date",
+          "costing_pool",
+          "first_posting_at",
+          "periods"
+        ],
+        "title": "FinancialYearOut"
+      },
+      "GstRegistrationIn": {
+        "properties": {
+          "gstin": {
+            "type": "string",
+            "maxLength": 15,
+            "minLength": 15,
+            "title": "Gstin"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address",
+            "default": ""
+          },
+          "active_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Active From"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gstin",
+          "active_from"
+        ],
+        "title": "GstRegistrationIn"
+      },
+      "GstRegistrationOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "gstin": {
+            "type": "string",
+            "title": "Gstin"
+          },
+          "state_code": {
+            "type": "string",
+            "title": "State Code"
+          },
+          "address": {
+            "type": "string",
+            "title": "Address"
+          },
+          "active_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Active From"
+          },
+          "active_to": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Active To"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "gstin",
+          "state_code",
+          "address",
+          "active_from",
+          "active_to"
+        ],
+        "title": "GstRegistrationOut"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
       "MeOut": {
         "properties": {
           "id": {
@@ -96,6 +839,140 @@
           "full_name"
         ],
         "title": "MeOut"
+      },
+      "PeriodOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "start_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Start Date"
+          },
+          "end_date": {
+            "type": "string",
+            "format": "date",
+            "title": "End Date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed"
+            ],
+            "title": "Status"
+          },
+          "closed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "reopened_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reopened At"
+          },
+          "reopen_reason": {
+            "type": "string",
+            "title": "Reopen Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "start_date",
+          "end_date",
+          "status",
+          "closed_at",
+          "reopened_at",
+          "reopen_reason"
+        ],
+        "title": "PeriodOut"
+      },
+      "ReasonIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ReasonIn"
+      },
+      "SettingIn": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value"
+        ],
+        "title": "SettingIn"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     },
     "securitySchemes": {

@@ -10,7 +10,8 @@ from app.core.db import Base
 from app.modules.platform import models as platform_models  # noqa: F401
 
 config = context.config
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
+# The test suite passes its own database URL in config.attributes["url"].
+config.set_main_option("sqlalchemy.url", config.attributes.get("url") or get_settings().database_url)
 if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
