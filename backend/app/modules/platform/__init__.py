@@ -4,8 +4,12 @@ Public interface for other modules.
 """
 
 from app.modules.platform.access import approval_limit
+from app.modules.platform.audit import record as record_audit
+from app.modules.platform.audit import snapshot
 from app.modules.platform.auth import CurrentUser, get_current_user
+from app.modules.platform.idempotency import IdempotencyHeader, run_once
 from app.modules.platform.models import Audited
+from app.modules.platform.numbering import next_number
 from app.modules.platform.permissions import DocumentType, register_document_types, require_permission
 from app.modules.platform.permissions import register as register_permissions
 from app.modules.platform.service import check_posting_date, needs_director_for_backdate
@@ -14,11 +18,16 @@ __all__ = [
     "Audited",
     "CurrentUser",
     "DocumentType",
+    "IdempotencyHeader",
     "approval_limit",
     "check_posting_date",
     "get_current_user",
     "needs_director_for_backdate",
+    "next_number",
+    "record_audit",
     "register_document_types",
     "register_permissions",
     "require_permission",
+    "run_once",
+    "snapshot",
 ]

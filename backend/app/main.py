@@ -6,10 +6,11 @@ from collections.abc import Awaitable, Callable
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
 
 from app.api import api_router
 from app.core.config import get_settings
-from app.core.errors import BusinessRuleError, PermissionDeniedError
+from app.core.errors import BusinessRuleError, NotFoundError, PermissionDeniedError
 from app.core.request_context import request_id
 
 
@@ -40,9 +41,22 @@ def create_app() -> FastAPI:
     async def business_rule_handler(_: Request, exc: BusinessRuleError) -> JSONResponse:
         return JSONResponse(status_code=422, content={"code": exc.code, "message": exc.message})
 
+    @app.exception_handler(NotFoundError)
+    async def not_found_handler(_: Request, exc: NotFoundError) -> JSONResponse:
+        return JSONResponse(status_code=404, content={"code": exc.code, "message": exc.message})
+
     @app.exception_handler(PermissionDeniedError)
     async def permission_handler(_: Request, exc: PermissionDeniedError) -> JSONResponse:
         return JSONResponse(status_code=403, content={"message": str(exc) or "Permission denied"})
+
+    @app.exception_handler(IntegrityError)
+    async def integrity_handler(_: Request, exc: IntegrityError) -> JSONResponse:
+        """A database constraint refused the change. The services check first; this is the last guard."""
+        if getattr(exc.orig, "sqlstate", None) == "23505":
+            return JSONResponse(status_code=409, content={"code": "duplicate", "message": "This record exists already"})
+        return JSONResponse(
+            status_code=422, content={"code": "constraint", "message": "The data breaks a database rule"}
+        )
 
     app.include_router(api_router)
     return app

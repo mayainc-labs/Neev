@@ -334,6 +334,198 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/parties/business-groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Groups */
+        get: operations["list_groups_api_v1_parties_business_groups_get"];
+        put?: never;
+        /** Create Group */
+        post: operations["create_group_api_v1_parties_business_groups_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties/vehicles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Vehicles */
+        get: operations["list_vehicles_api_v1_parties_vehicles_get"];
+        put?: never;
+        /** Create Vehicle */
+        post: operations["create_vehicle_api_v1_parties_vehicles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties/vehicles/{vehicle_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Vehicle */
+        patch: operations["update_vehicle_api_v1_parties_vehicles__vehicle_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/parties/drivers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Drivers */
+        get: operations["list_drivers_api_v1_parties_drivers_get"];
+        put?: never;
+        /** Create Driver */
+        post: operations["create_driver_api_v1_parties_drivers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties/drivers/{driver_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Driver */
+        patch: operations["update_driver_api_v1_parties_drivers__driver_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/parties/gstins/{gstin_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Gstin */
+        patch: operations["update_gstin_api_v1_parties_gstins__gstin_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/parties/sites/{site_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Site */
+        patch: operations["update_site_api_v1_parties_sites__site_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/parties": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Parties */
+        get: operations["list_parties_api_v1_parties_get"];
+        put?: never;
+        /** Create Party */
+        post: operations["create_party_api_v1_parties_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties/{party_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Party */
+        get: operations["get_party_api_v1_parties__party_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Party */
+        patch: operations["update_party_api_v1_parties__party_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/parties/{party_id}/gstins": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Gstin */
+        post: operations["add_gstin_api_v1_parties__party_id__gstins_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/parties/{party_id}/sites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Site */
+        post: operations["add_site_api_v1_parties__party_id__sites_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -406,6 +598,18 @@ export interface components {
             /** Request Id */
             request_id: string;
         };
+        /** BusinessGroupIn */
+        BusinessGroupIn: {
+            /** Name */
+            name: string;
+        };
+        /** BusinessGroupOut */
+        BusinessGroupOut: {
+            /** Name */
+            name: string;
+            /** Id */
+            id: number;
+        };
         /** CompanyIn */
         CompanyIn: {
             /** Legal Name */
@@ -463,6 +667,51 @@ export interface components {
              * @enum {string}
              */
             costing_pool: "per_location" | "company_wide";
+        };
+        /** DriverIn */
+        DriverIn: {
+            /** Name */
+            name: string;
+            /**
+             * Phone
+             * @default
+             */
+            phone: string;
+            /**
+             * Licence Number
+             * @default
+             */
+            licence_number: string;
+        };
+        /** DriverOut */
+        DriverOut: {
+            /** Name */
+            name: string;
+            /**
+             * Phone
+             * @default
+             */
+            phone: string;
+            /**
+             * Licence Number
+             * @default
+             */
+            licence_number: string;
+            /** Id */
+            id: number;
+            /** Active */
+            active: boolean;
+        };
+        /** DriverPatch */
+        DriverPatch: {
+            /** Name */
+            name?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Licence Number */
+            licence_number?: string | null;
+            /** Active */
+            active?: boolean | null;
         };
         /** FinancialYearIn */
         FinancialYearIn: {
@@ -531,6 +780,38 @@ export interface components {
             /** Active To */
             active_to: string | null;
         };
+        /** GstinIn */
+        GstinIn: {
+            /** Gstin */
+            gstin: string;
+            /**
+             * Billing Address
+             * @default
+             */
+            billing_address: string;
+        };
+        /** GstinOut */
+        GstinOut: {
+            /** Id */
+            id: number;
+            /** Party Id */
+            party_id: number;
+            /** Gstin */
+            gstin: string;
+            /** State Code */
+            state_code: string;
+            /** Billing Address */
+            billing_address: string;
+            /** Active */
+            active: boolean;
+        };
+        /** GstinPatch */
+        GstinPatch: {
+            /** Billing Address */
+            billing_address?: string | null;
+            /** Active */
+            active?: boolean | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -555,6 +836,178 @@ export interface components {
              * @default []
              */
             permissions: string[];
+        };
+        /** PartyDetailOut */
+        PartyDetailOut: {
+            /** Legal Name */
+            legal_name: string;
+            /**
+             * Trade Name
+             * @default
+             */
+            trade_name: string;
+            /** Kinds */
+            kinds: ("customer" | "supplier" | "transporter" | "labour_contractor" | "employee" | "associate")[];
+            /** Business Group Id */
+            business_group_id?: number | null;
+            /**
+             * Pan
+             * @default
+             */
+            pan: string;
+            /**
+             * Phone
+             * @default
+             */
+            phone: string;
+            /**
+             * Email
+             * @default
+             */
+            email: string;
+            /**
+             * Address
+             * @default
+             */
+            address: string;
+            /**
+             * Credit Limit
+             * @default 0
+             */
+            credit_limit: string;
+            /**
+             * Payment Term Days
+             * @default 0
+             */
+            payment_term_days: number;
+            /** Id */
+            id: number;
+            /** Active */
+            active: boolean;
+            /** Gstins */
+            gstins: components["schemas"]["GstinOut"][];
+            /** Sites */
+            sites: components["schemas"]["SiteOut"][];
+        };
+        /** PartyIn */
+        PartyIn: {
+            /** Legal Name */
+            legal_name: string;
+            /**
+             * Trade Name
+             * @default
+             */
+            trade_name: string;
+            /** Kinds */
+            kinds: ("customer" | "supplier" | "transporter" | "labour_contractor" | "employee" | "associate")[];
+            /** Business Group Id */
+            business_group_id?: number | null;
+            /**
+             * Pan
+             * @default
+             */
+            pan: string;
+            /**
+             * Phone
+             * @default
+             */
+            phone: string;
+            /**
+             * Email
+             * @default
+             */
+            email: string;
+            /**
+             * Address
+             * @default
+             */
+            address: string;
+            /**
+             * Credit Limit
+             * @default 0
+             */
+            credit_limit: number | string;
+            /**
+             * Payment Term Days
+             * @default 0
+             */
+            payment_term_days: number;
+        };
+        /** PartyOut */
+        PartyOut: {
+            /** Legal Name */
+            legal_name: string;
+            /**
+             * Trade Name
+             * @default
+             */
+            trade_name: string;
+            /** Kinds */
+            kinds: ("customer" | "supplier" | "transporter" | "labour_contractor" | "employee" | "associate")[];
+            /** Business Group Id */
+            business_group_id?: number | null;
+            /**
+             * Pan
+             * @default
+             */
+            pan: string;
+            /**
+             * Phone
+             * @default
+             */
+            phone: string;
+            /**
+             * Email
+             * @default
+             */
+            email: string;
+            /**
+             * Address
+             * @default
+             */
+            address: string;
+            /**
+             * Credit Limit
+             * @default 0
+             */
+            credit_limit: string;
+            /**
+             * Payment Term Days
+             * @default 0
+             */
+            payment_term_days: number;
+            /** Id */
+            id: number;
+            /** Active */
+            active: boolean;
+        };
+        /**
+         * PartyPatch
+         * @description Send only the fields to change.
+         */
+        PartyPatch: {
+            /** Legal Name */
+            legal_name?: string | null;
+            /** Trade Name */
+            trade_name?: string | null;
+            /** Kinds */
+            kinds?: ("customer" | "supplier" | "transporter" | "labour_contractor" | "employee" | "associate")[] | null;
+            /** Business Group Id */
+            business_group_id?: number | null;
+            /** Pan */
+            pan?: string | null;
+            /** Phone */
+            phone?: string | null;
+            /** Email */
+            email?: string | null;
+            /** Address */
+            address?: string | null;
+            /** Credit Limit */
+            credit_limit?: number | string | null;
+            /** Payment Term Days */
+            payment_term_days?: number | null;
+            /** Active */
+            active?: boolean | null;
         };
         /** PeriodOut */
         PeriodOut: {
@@ -624,6 +1077,77 @@ export interface components {
             /** Value */
             value: string;
         };
+        /** SiteIn */
+        SiteIn: {
+            /** Name */
+            name: string;
+            /**
+             * Address
+             * @default
+             */
+            address: string;
+            /**
+             * State Code
+             * @default
+             */
+            state_code: string;
+            /**
+             * Contact Name
+             * @default
+             */
+            contact_name: string;
+            /**
+             * Contact Phone
+             * @default
+             */
+            contact_phone: string;
+        };
+        /** SiteOut */
+        SiteOut: {
+            /** Name */
+            name: string;
+            /**
+             * Address
+             * @default
+             */
+            address: string;
+            /**
+             * State Code
+             * @default
+             */
+            state_code: string;
+            /**
+             * Contact Name
+             * @default
+             */
+            contact_name: string;
+            /**
+             * Contact Phone
+             * @default
+             */
+            contact_phone: string;
+            /** Id */
+            id: number;
+            /** Party Id */
+            party_id: number;
+            /** Active */
+            active: boolean;
+        };
+        /** SitePatch */
+        SitePatch: {
+            /** Name */
+            name?: string | null;
+            /** Address */
+            address?: string | null;
+            /** State Code */
+            state_code?: string | null;
+            /** Contact Name */
+            contact_name?: string | null;
+            /** Contact Phone */
+            contact_phone?: string | null;
+            /** Active */
+            active?: boolean | null;
+        };
         /** UserOut */
         UserOut: {
             /** Id */
@@ -669,6 +1193,49 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VehicleIn */
+        VehicleIn: {
+            /**
+             * Registration Number
+             * @description Spaces and dashes are removed
+             */
+            registration_number: string;
+            /**
+             * Owner Party Id
+             * @description Empty for a company vehicle
+             */
+            owner_party_id?: number | null;
+            /** Capacity Kg */
+            capacity_kg: number | string;
+        };
+        /** VehicleOut */
+        VehicleOut: {
+            /**
+             * Registration Number
+             * @description Spaces and dashes are removed
+             */
+            registration_number: string;
+            /**
+             * Owner Party Id
+             * @description Empty for a company vehicle
+             */
+            owner_party_id?: number | null;
+            /** Capacity Kg */
+            capacity_kg: string;
+            /** Id */
+            id: number;
+            /** Active */
+            active: boolean;
+        };
+        /** VehiclePatch */
+        VehiclePatch: {
+            /** Owner Party Id */
+            owner_party_id?: number | null;
+            /** Capacity Kg */
+            capacity_kg?: number | string | null;
+            /** Active */
+            active?: boolean | null;
         };
     };
     responses: never;
@@ -1328,6 +1895,540 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    list_groups_api_v1_parties_business_groups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessGroupOut"][];
+                };
+            };
+        };
+    };
+    create_group_api_v1_parties_business_groups_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BusinessGroupIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessGroupOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_vehicles_api_v1_parties_vehicles_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                active?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_vehicle_api_v1_parties_vehicles_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehicleIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_vehicle_api_v1_parties_vehicles__vehicle_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                vehicle_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VehiclePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VehicleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_drivers_api_v1_parties_drivers_get: {
+        parameters: {
+            query?: {
+                q?: string | null;
+                active?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_driver_api_v1_parties_drivers_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DriverIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_driver_api_v1_parties_drivers__driver_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                driver_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DriverPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_gstin_api_v1_parties_gstins__gstin_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gstin_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GstinPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GstinOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_site_api_v1_parties_sites__site_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                site_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SitePatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_parties_api_v1_parties_get: {
+        parameters: {
+            query?: {
+                kind?: ("customer" | "supplier" | "transporter" | "labour_contractor" | "employee" | "associate") | null;
+                /** @description Part of the name, phone, or GSTIN */
+                q?: string | null;
+                active?: boolean | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartyOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_party_api_v1_parties_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartyIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartyDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_party_api_v1_parties__party_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                party_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartyDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_party_api_v1_parties__party_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                party_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartyPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartyDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_gstin_api_v1_parties__party_id__gstins_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                party_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GstinIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GstinOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_site_api_v1_parties__party_id__sites_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                party_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SiteIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
