@@ -1,0 +1,66 @@
+[project]
+name = "bricksprime-backend"
+version = "0.1.0"
+description = "BricksPrime ERP backend"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi[standard]>=0.115",
+    "sqlalchemy>=2.0",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",
+    "pydantic-settings>=2.6",
+    "pyjwt[crypto]>=2.10",
+    "svix>=1.40",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "hypothesis>=6.120",
+    "ruff>=0.8",
+    "mypy>=1.13",
+    "import-linter>=2.1",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "DTZ", "RUF"]
+ignore = ["S101"]  # assert is allowed in tests
+
+[tool.ruff.lint.per-file-ignores]
+"alembic/*" = ["RUF012"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = []
+exclude = ["alembic/"]
+
+[[tool.mypy.overrides]]
+module = ["svix.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["app", "tests"]
+addopts = "-q"
+
+# Layer rule: a higher layer can import a lower layer. A lower layer cannot import a higher one.
+[tool.importlinter]
+root_package = "app"
+
+[[tool.importlinter.contracts]]
+name = "Layers: main > api > modules > posting > core"
+type = "layers"
+layers = [
+    "app.main",
+    "app.api",
+    "app.modules",
+    "app.posting",
+    "app.core",
+]

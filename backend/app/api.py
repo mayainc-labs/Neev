@@ -1,0 +1,13 @@
+"""All API routers. Register each module's router here."""
+
+from fastapi import APIRouter
+
+from app.modules.platform.router import router as platform_router
+
+api_router = APIRouter(prefix="/api/v1")
+api_router.include_router(platform_router)
+
+
+@api_router.get("/health", tags=["system"])
+def health() -> dict[str, str]:
+    return {"status": "ok"}
