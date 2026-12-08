@@ -112,7 +112,7 @@ export function AppRail({
     };
   }, [open]);
   const brand = (
-    <span className="text-[17px] font-[900] tracking-[-0.01em] [font-stretch:115%]">BricksPrime</span>
+    <span className="text-[17px] font-[900] tracking-[-0.01em] [font-stretch:115%]">Neev</span>
   );
   return (
     <>

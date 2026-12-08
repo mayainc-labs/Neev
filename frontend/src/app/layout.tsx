@@ -11,8 +11,8 @@ const flex = Roboto_Flex({ subsets: ["latin"], axes: ["opsz", "wdth"], variable:
 const mono = Roboto_Mono({ subsets: ["latin"], variable: "--font-roboto-mono" });
 
 export const metadata: Metadata = {
-  title: "BricksPrime ERP",
-  description: "BricksPrime Khushi Pvt Ltd ERP",
+  title: "Neev",
+  description: "Neev: purchase, trucks, stock, and approvals for building-material suppliers",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

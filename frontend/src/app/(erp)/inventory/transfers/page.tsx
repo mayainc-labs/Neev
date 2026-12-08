@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { TransfersScreen } from "@/features/inventory/transfers-screen";
 
-export const metadata: Metadata = { title: "Transfers · BricksPrime ERP" };
+export const metadata: Metadata = { title: "Transfers · Neev" };
 
 export default function TransfersPage() {
   // The screen reads the URL (?id, ?new), so it sits in Suspense.

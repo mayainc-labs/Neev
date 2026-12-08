@@ -7,9 +7,10 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.core.config import get_settings
+from app.core.config import business_today, get_settings
 from app.core.db import get_session
-from app.devtools import demo
+from app.core.gstin import gstin_problem
+from app.devtools import demo, showcase
 from app.main import app, create_app
 from tests.fixtures import add_user
 
@@ -96,3 +97,102 @@ def test_approval_type_labels_are_plural() -> None:
     assert labels["purchase_order"] == "Purchase orders" and labels["goods_receipt"] == "Goods receipts"
     assert labels["supplier_bill"] == "Supplier bills" and labels["claim_write_off"] == "Claim write-offs"
     assert labels["trip"] == "Trips"
+
+
+def test_seed_showcase_makes_five_weeks_of_history_and_open_items(dev_settings: None, db_session: Session) -> None:
+    message = showcase.seed(db_session, "director@example.test")
+    assert "Showcase data is ready" in message
+    assert "exists already" in showcase.seed(db_session, "director@example.test")
+
+    def count(sql: str) -> int:
+        return int(db_session.execute(text(sql)).scalar_one())
+
+    def rows(sql: str) -> list[tuple[object, ...]]:
+        return [tuple(r) for r in db_session.execute(text(sql)).all()]
+
+    # Nothing posts, and the fake demo type is not used.
+    assert count("SELECT count(*) FROM led_journal_entries") == 0
+    assert count("SELECT count(*) FROM led_stock_movements") == 0
+    assert count("SELECT count(*) FROM plat_approval_requests WHERE document_type = 'demo_document'") == 0
+
+    users = dict(
+        rows(
+            "SELECT u.email, string_agg(r.code, ',') FROM plat_users u JOIN plat_user_roles ur ON ur.user_id = u.id "
+            "JOIN plat_roles r ON r.id = ur.role_id GROUP BY u.email"
+        )
+    )
+    assert users == {
+        "director@example.test": "director",
+        "anita@example.test": "accountant",
+        "suresh@example.test": "manager",
+        "vikas@example.test": "yard_staff",
+        "ganesh@example.test": "yard_staff",
+    }
+    scopes = rows(
+        "SELECT u.email, l.code FROM inv_user_locations ul JOIN plat_users u ON u.id = ul.user_id "
+        "JOIN inv_locations l ON l.id = ul.location_id ORDER BY 1"
+    )
+    assert scopes == [("ganesh@example.test", "WAGHOLI"), ("vikas@example.test", "CHAKAN")]
+    assert count("SELECT count(*) FROM inv_locations") == 3
+    assert all(gstin_problem(str(g)) is None for (g,) in rows("SELECT gstin FROM pty_party_gstins"))
+
+    # History.
+    assert count("SELECT count(*) FROM pur_orders") == 8
+    assert count("SELECT count(*) FROM pur_orders WHERE status = 'closed'") == 1
+    assert count("SELECT count(*) FROM pur_orders WHERE status = 'cancelled'") == 1
+    assert count("SELECT count(*) FROM pur_orders WHERE status = 'confirmed'") == 4
+    assert count("SELECT count(*) FROM log_trips") == 14
+    assert count("SELECT count(*) FROM log_trips WHERE kind = 'transfer'") == 1
+    assert count("SELECT count(*) FROM pur_goods_receipts WHERE status = 'approved'") == 11
+    assert count("SELECT count(*) FROM pur_goods_receipts WHERE status = 'rejected'") == 1
+    returned = (
+        "SELECT count(*) FROM plat_approval_requests WHERE document_type = 'goods_receipt' AND status = 'returned'"
+    )
+    assert count(returned) == 1
+    claims = rows("SELECT party_kind, count(*) FROM pur_claims GROUP BY 1 ORDER BY 1")
+    assert claims == [("supplier", 2), ("transporter", 1)]
+    assert count("SELECT count(*) FROM pur_claims WHERE status = 'partly_written_off'") == 1
+    assert count("SELECT count(*) FROM pur_bills") == 6
+    assert count("SELECT count(*) FROM pur_bills WHERE status = 'draft'") == 1
+    assert count("SELECT count(*) FROM pur_bills WHERE status = 'approved'") == 4
+    assert count("SELECT count(*) FROM pur_bills WHERE igst > 0") == 2
+    assert count("SELECT count(*) FROM pur_bill_lines WHERE difference <> 0") >= 2
+    assert count("SELECT count(*) FROM inv_transfers WHERE status = 'approved'") == 2
+    assert count("SELECT count(*) FROM inv_adjustments WHERE status = 'approved' AND reason_kind = 'breakage'") == 1
+
+    # Open items for the video.
+    open_orders = rows(
+        "SELECT o.number, s.legal_name, l.code FROM pur_orders o JOIN pty_parties s ON s.id = o.supplier_party_id "
+        "JOIN inv_locations l ON l.id = o.location_id WHERE o.status = 'approved'"
+    )
+    assert len(open_orders) == 1 and open_orders[0][1:] == ("Mulshi Aerated Concrete Pvt Ltd", "CHAKAN")
+    open_trips = rows(
+        "SELECT t.id, t.dispatch_date, t.vehicle_number, t.driver_name, "
+        "(SELECT count(*) FROM log_trip_lines x WHERE x.trip_id = t.id), "
+        "(SELECT count(*) FROM log_trip_charges c WHERE c.trip_id = t.id AND c.basis = 'per_kg' "
+        "AND c.charge_kind = 'freight'), "
+        "(SELECT count(*) FROM pur_goods_receipts g WHERE g.trip_id = t.id) "
+        "FROM log_trips t WHERE t.status = 'open' AND t.kind = 'purchase'"
+    )
+    assert len(open_trips) == 1
+    _, dispatched, vehicle, driver, line_count, freight, receipts = open_trips[0]
+    assert dispatched == business_today()
+    assert vehicle and driver and line_count == 2 and freight == 1 and receipts == 0
+    kinds = rows(
+        "SELECT DISTINCT v.kind FROM pur_order_lines ol JOIN pur_orders o ON o.id = ol.order_id "
+        "JOIN cat_variants v ON v.id = ol.variant_id WHERE o.status = 'approved' ORDER BY 1"
+    )
+    assert kinds == [("aac",), ("bjm",)]
+
+    pending = rows("SELECT document_type, submitted_by FROM plat_approval_requests WHERE status = 'pending'")
+    assert sorted(str(t) for t, _ in pending) == [
+        "claim_write_off",
+        "purchase_order",
+        "stock_adjustment",
+        "stock_transfer",
+        "supplier_bill",
+    ]
+    assert len({u for _, u in pending}) >= 4
+    flag = rows("SELECT flag FROM plat_approval_requests WHERE status = 'pending' AND document_type = 'supplier_bill'")
+    assert flag == [("rate_difference",)]
+    assert count("SELECT count(*) FROM plat_approval_requests WHERE submitted_at > now()") == 0

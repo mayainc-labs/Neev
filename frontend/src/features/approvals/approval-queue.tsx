@@ -167,7 +167,7 @@ export function ApprovalQueue({
     } else if (blocked.length === 0) {
       setNotice({
         tone: "done",
-        text: `${ok.length} approved. ${ok.length === 1 ? "It posts" : "They post"} to stock and accounts now.`,
+        text: `${ok.length} approved.`,
       });
     } else {
       const names = blocked.map((d) => `${d.number} (${d.flag?.toLowerCase()})`).join(", ");
@@ -229,7 +229,7 @@ export function ApprovalQueue({
           </span>
         </h1>
         <p className="mt-2 text-sm text-muted">
-          <FyLabel /> · Nothing posts to stock or accounts until you approve it.
+          <FyLabel /> · Nothing goes through until you approve it.
         </p>
         <div className="mt-4 flex items-end justify-between gap-4">
           <div

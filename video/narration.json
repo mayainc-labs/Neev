@@ -1,0 +1,13 @@
+[
+  {"id": "01-title", "text": "Neev. The foundation of your building-material business."},
+  {"id": "02-problem", "text": "Every day, trucks arrive at your yard. Some loads are short. Some blocks are broken. The freight bill comes later, and the supplier bill later still. On paper, nobody knows what one block really cost."},
+  {"id": "03-setup", "text": "You set up Neev once. Your company and its GST registration. Your yards. Your people, each with a role, and the yards they work at."},
+  {"id": "04-masters", "text": "Then your suppliers, transporters and customers. And your items, the way your trade knows them: AAC blocks by size, red bricks by kiln mark and quality, B J M by the bag. Each item knows its weight, and the loss you accept on the road."},
+  {"id": "05-order", "text": "A purchase order records what you ordered, at what rate, and whether freight and unloading are part of the rate, or billed apart. Large orders wait for the director."},
+  {"id": "06-trip", "text": "Every truck is a trip: the vehicle, the driver, what it carries, and what the run costs."},
+  {"id": "07-receipt", "text": "When the truck arrives, the yard team uses a phone. They pick the truck, count what came, and mark what was damaged. Neev splits the freight over the load, keeps normal loss in the cost, and sends the rest to a claim. The true cost of each block is on the screen, before anyone approves it."},
+  {"id": "08-director", "text": "The director sees one queue: every order, receipt, bill and transfer that waits. Problems are marked. Nothing goes through without a decision, and every decision has a reason on record."},
+  {"id": "09-accounts", "text": "The accounts team matches each supplier bill to what really came in. A rate that differs from the order is shown. Claims against suppliers and transporters stay open, until they are settled, or written off by the director."},
+  {"id": "10-status", "text": "Here is where Neev stands today. Purchasing, trucks, receipts, bills, claims and approvals are ready. Next, after our chartered accountant confirms the rules, Neev posts to stock and accounts, and then adds sales, payments and GST registers."},
+  {"id": "11-end", "text": "Neev. Every truck. Every rupee."}
+]

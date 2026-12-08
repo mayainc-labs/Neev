@@ -3,7 +3,7 @@ import { Suspense } from "react";
 
 import { TripsScreen } from "@/features/logistics/trips-screen";
 
-export const metadata: Metadata = { title: "Trips · BricksPrime ERP" };
+export const metadata: Metadata = { title: "Trips · Neev" };
 
 export default function TripsPage() {
   // The screen reads the URL (?id, ?new), so it sits in Suspense.

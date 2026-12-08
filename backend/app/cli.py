@@ -2,6 +2,8 @@
 
     uv run python -m app.cli make-director <email> [--force]
     uv run python -m app.cli seed-demo <email>      (APP_ENV=local only: demo data, see devtools/demo.py)
+    uv run python -m app.cli seed-showcase <email>  (APP_ENV=local only: five weeks of showcase data, see
+                                                     devtools/showcase.py)
 
 A new Clerk user starts disabled (see webhooks.py). This command activates the user with the
 given email and gives the user the director role. Use it once, for the first director. After that,
@@ -66,6 +68,12 @@ def main(argv: list[str]) -> int:
 
         with SessionLocal() as session:
             print(demo.seed(session, argv[1]))
+        return 0
+    if len(argv) == 2 and argv[0] == "seed-showcase":
+        from app.devtools import showcase
+
+        with SessionLocal() as session:
+            print(showcase.seed(session, argv[1]))
         return 0
     print(__doc__)
     return 2
