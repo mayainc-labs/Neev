@@ -19,6 +19,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -285,6 +286,8 @@ class ApprovalRequest(Base):
     flag: Mapped[str] = mapped_column(String(200), server_default="")
     # For the location scope of users (inv_user_locations). NULL: the document has no location.
     location_id: Mapped[int | None] = mapped_column(ForeignKey("inv_locations.id"), index=True)
+    # True when the document covers several locations: only an approver with no location limit sees it.
+    all_locations: Mapped[bool] = mapped_column(Boolean, server_default=false())
     summary: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
     status: Mapped[str] = mapped_column(String(10), server_default="pending")
     submitted_by: Mapped[int] = mapped_column(ForeignKey("plat_users.id"))

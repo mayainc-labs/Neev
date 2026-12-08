@@ -105,6 +105,8 @@ def cancel_order(order_id: int, body: ReasonIn, user: Editor, session: SessionDe
     return out
 
 
+from app.modules.purchasing.bills_router import router as bills_router  # noqa: E402
 from app.modules.purchasing.receipts_router import router as receipts_router  # noqa: E402
 
 router.include_router(receipts_router)
+router.include_router(bills_router)

@@ -7,7 +7,19 @@ the lines of approved goods receipts (see receipts.py).
 from datetime import date
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, Date, ForeignKey, Index, Numeric, String, Text, UniqueConstraint, text
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Date,
+    ForeignKey,
+    Index,
+    Numeric,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
@@ -261,3 +273,100 @@ class ClaimWriteOff(Audited, Base):
     reason: Mapped[str] = mapped_column(Text)
     status: Mapped[str] = mapped_column(String(12), server_default="pending")
     return_reason: Mapped[str] = mapped_column(Text, server_default="")
+
+
+# --- Supplier bills (work package 13b) ------------------------------------------------------
+
+_BILL_STATUSES = "'draft', 'pending', 'returned', 'rejected', 'approved', 'cancelled'"
+
+
+class SupplierBill(Audited, Base):
+    """The supplier's invoice or other commercial document. The GST values are stored as typed."""
+
+    __tablename__ = "pur_bills"
+    __table_args__ = (
+        CheckConstraint(f"status IN ({_BILL_STATUSES})", name="status"),
+        CheckConstraint("supplier_document_kind IN ('gst_invoice', 'other_commercial_document')", name="kind"),
+        CheckConstraint(
+            "supplier_document_kind <> 'gst_invoice' OR company_gst_registration_id IS NOT NULL",
+            name="company_registration",
+        ),
+        CheckConstraint("taxable_value >= 0 AND cgst >= 0 AND sgst >= 0 AND igst >= 0 AND cess >= 0", name="amounts"),
+        CheckConstraint("bill_total >= 0", name="bill_total"),
+        CheckConstraint("round_off >= -1 AND round_off <= 1", name="round_off"),
+        CheckConstraint("bill_total = taxable_value + cgst + sgst + igst + cess + round_off", name="total_sum"),
+        Index(
+            "uq_pur_bills_live_supplier_number",
+            "supplier_party_id",
+            func.coalesce(text("supplier_gstin_id"), text("0")),
+            "supplier_bill_number_norm",
+            "fy_start",
+            unique=True,
+            postgresql_where=text("status NOT IN ('cancelled', 'rejected')"),
+        ),
+        Index("ix_pur_bills_status", "status"),
+        Index("ix_pur_bills_bill_date", "bill_date"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    number: Mapped[str] = mapped_column(String(32), unique=True)
+    status: Mapped[str] = mapped_column(String(12), server_default="draft")
+    supplier_party_id: Mapped[int] = mapped_column(ForeignKey("pty_parties.id"), index=True)
+    supplier_gstin_id: Mapped[int | None] = mapped_column(ForeignKey("pty_party_gstins.id"))
+    company_gst_registration_id: Mapped[int | None] = mapped_column(ForeignKey("plat_gst_registrations.id"))
+    supplier_document_kind: Mapped[str] = mapped_column(String(32))
+    supplier_bill_number: Mapped[str] = mapped_column(String(100))
+    supplier_bill_number_norm: Mapped[str] = mapped_column(String(100))
+    # The date on the supplier document. No period check.
+    supplier_bill_date: Mapped[date] = mapped_column(Date)
+    # Our document date. The approval engine checks its period.
+    bill_date: Mapped[date] = mapped_column(Date)
+    # Start of the financial year of the supplier bill date.
+    fy_start: Mapped[date] = mapped_column(Date)
+    reverse_charge: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    place_of_supply_state: Mapped[str | None] = mapped_column(String(2))
+    supplier_irn: Mapped[str] = mapped_column(String(64), server_default="")
+    taxable_value: Mapped[Decimal] = mapped_column(Numeric(18, 2))
+    cgst: Mapped[Decimal] = mapped_column(Numeric(18, 2), server_default="0")
+    sgst: Mapped[Decimal] = mapped_column(Numeric(18, 2), server_default="0")
+    igst: Mapped[Decimal] = mapped_column(Numeric(18, 2), server_default="0")
+    cess: Mapped[Decimal] = mapped_column(Numeric(18, 2), server_default="0")
+    round_off: Mapped[Decimal] = mapped_column(Numeric(18, 2), server_default="0")
+    bill_total: Mapped[Decimal] = mapped_column(Numeric(18, 2))
+    notes: Mapped[str] = mapped_column(Text, server_default="")
+    return_reason: Mapped[str] = mapped_column(Text, server_default="")
+
+    lines: Mapped[list["SupplierBillLine"]] = relationship(
+        back_populates="bill", cascade="all, delete-orphan", order_by="SupplierBillLine.line_no"
+    )
+
+
+class SupplierBillLine(Base):
+    __tablename__ = "pur_bill_lines"
+    __table_args__ = (
+        UniqueConstraint("bill_id", "line_no", name="uq_pur_bill_lines_bill_line"),
+        CheckConstraint("kind IN ('goods', 'charge')", name="kind"),
+        CheckConstraint("line_no > 0 AND amount >= 0", name="amounts"),
+        CheckConstraint(
+            "(kind = 'goods' AND receipt_line_id IS NOT NULL AND receipt_charge_id IS NULL"
+            " AND quantity > 0 AND bill_rate >= 0 AND grn_rate IS NOT NULL)"
+            " OR (kind = 'charge' AND receipt_charge_id IS NOT NULL AND receipt_line_id IS NULL"
+            " AND quantity IS NULL AND bill_rate IS NULL AND grn_rate IS NULL AND amount > 0)",
+            name="kind_columns",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    bill_id: Mapped[int] = mapped_column(ForeignKey("pur_bills.id"), index=True)
+    line_no: Mapped[int]
+    kind: Mapped[str] = mapped_column(String(8))
+    receipt_line_id: Mapped[int | None] = mapped_column(ForeignKey("pur_goods_receipt_lines.id"), index=True)
+    receipt_charge_id: Mapped[int | None] = mapped_column(ForeignKey("pur_receipt_charges.id"), index=True)
+    quantity: Mapped[Decimal | None] = mapped_column(Numeric(18, 4))
+    bill_rate: Mapped[Decimal | None] = mapped_column(Numeric(18, 4))
+    grn_rate: Mapped[Decimal | None] = mapped_column(Numeric(18, 4))
+    amount: Mapped[Decimal] = mapped_column(Numeric(18, 2))
+    # Billed amount minus the amount at the GRN rate (goods) or minus the charge amount (charge).
+    difference: Mapped[Decimal] = mapped_column(Numeric(18, 2))
+
+    bill: Mapped[SupplierBill] = relationship(back_populates="lines")

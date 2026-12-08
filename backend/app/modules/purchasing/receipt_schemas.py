@@ -6,6 +6,7 @@ from decimal import Decimal
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.modules.purchasing.constants import (
+    BillStatusOfReceipt,
     ClaimParty,
     ClaimStatus,
     CostKind,
@@ -86,6 +87,8 @@ class ReceiptLineOut(BaseModel):
     non_creditable_tax: Decimal
     claim_party: ClaimParty | None
     costs: list[LineCostOut]
+    # The quantity on approved supplier bills (WP13b).
+    billed_quantity: Decimal = Decimal(0)
     # Stored at approval. None before.
     rate: Decimal | None
     base_quantity: Decimal | None
@@ -133,6 +136,8 @@ class ReceiptOut(ReceiptSummary):
     return_reason: str
     lines: list[ReceiptLineOut]
     manual_shares: list[ManualShareOut] = []
+    # unbilled, part_billed, or billed, by the approved supplier bills (WP13b).
+    bill_status: BillStatusOfReceipt = "unbilled"
 
 
 class LandedLineOut(BaseModel):

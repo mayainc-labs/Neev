@@ -43,6 +43,14 @@ Background decisions that the CA must also confirm: D1 (costing pool per locatio
 
 3.4 TDS on freight and labour, and section 194Q on purchases: in scope now, or in Phase 4?
 
+3.5 Which date does a bill post on: the date on the supplier's invoice, or the date we enter it? (The ERP stores both.)
+
+3.6 A supplier invoice can show freight next to the goods. What GST treatment applies to that freight, and does it follow the goods?
+
+3.7 GST that cannot be claimed becomes stock cost. Today the user types it on the GRN line, before the bill exists. Should it come from the bill instead?
+
+3.8 Our company can have one GSTIN per state. Must every purchase bill name the GSTIN it is addressed to? (The ERP asks for it on a GST invoice.)
+
 ## Rule 4 — Claim and settlement
 
 4.1 Is the claim value the goods value plus a share of freight? Dr Claims Receivable (party) / Cr which account?
@@ -50,6 +58,10 @@ Background decisions that the CA must also confirm: D1 (costing pool per locatio
 4.2 A claim against the supplier: is it part of the bill, our debit note, or a later credit note from the supplier? What happens to the input GST on the short quantity?
 
 4.3 A claim against the transporter, deducted from freight: what is the journal?
+
+4.2a Abnormal-loss value: the ERP values the lost units at cost per good unit = total cost ÷ (declared − normal loss), so lost and accepted units carry the same unit cost. Is this method right?
+
+4.2b When the supplier bills only the quantity we accepted, the short quantity is not billed. Is the claim against the supplier then closed, or does it stay open? The ERP shows both and changes neither.
 
 4.4 A write-off of an unrecoverable claim: Dr Abnormal Loss / Cr Claims Receivable? What is the reversal?
 

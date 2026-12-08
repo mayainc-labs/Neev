@@ -1,6 +1,7 @@
 """Purchasing API: goods receipts, landed cost, claims, write-offs."""
 
 from datetime import date
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
@@ -9,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_session
 from app.modules.platform import CurrentUser, IdempotencyHeader, require_permission, run_once
-from app.modules.purchasing import claims, receipts, service
+from app.modules.purchasing import bills, claims, receipts, service
 from app.modules.purchasing import permissions as perm
 from app.modules.purchasing.constants import ClaimStatus, ReceiptStatus
 from app.modules.purchasing.models import Claim, GoodsReceipt
@@ -40,6 +41,9 @@ def _out(session: Session, receipt: GoodsReceipt) -> ReceiptOut:
         ManualShareOut(trip_charge_id=s.trip_charge_id, trip_line_id=trip_line_of[s.receipt_line_id], amount=s.amount)
         for s in receipts.manual_shares(session, receipt)
     ]
+    billed, out.bill_status = bills.receipt_billing(session, receipt)
+    for line in out.lines:
+        line.billed_quantity = billed.get(line.id, Decimal(0))
     return out
 
 

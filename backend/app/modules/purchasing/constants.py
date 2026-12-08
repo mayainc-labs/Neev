@@ -31,3 +31,14 @@ CLAIM_STATUSES: tuple[str, ...] = get_args(ClaimStatus)
 CostKind = Literal["freight", "trip_charge", "unloading_labour", "other"]
 
 WriteOffStatus = Literal["pending", "approved", "rejected", "returned"]
+
+BillStatus = Literal["draft", "pending", "returned", "rejected", "approved", "cancelled"]
+BILL_STATUSES: tuple[str, ...] = get_args(BillStatus)
+
+# A bill is always a document of the supplier. `none` is for a receipt only.
+BillDocumentKind = Literal["gst_invoice", "other_commercial_document"]
+
+BillLineKind = Literal["goods", "charge"]
+
+# How much of a receipt is billed by approved bills.
+BillStatusOfReceipt = Literal["unbilled", "part_billed", "billed"]

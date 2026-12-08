@@ -83,6 +83,8 @@ class Submission:
     party_name: str = ""
     flag: str = ""
     location_id: int | None = None
+    # Set when the document covers several locations. Then only approvers with no location limit see it.
+    all_locations: bool = False
     summary: dict[str, Any] = field(default_factory=dict)
 
 
@@ -107,6 +109,7 @@ def submit(session: Session, user: CurrentUser, s: Submission) -> ApprovalReques
         party_name=s.party_name,
         flag=s.flag,
         location_id=s.location_id,
+        all_locations=s.all_locations,
         summary=s.summary,
         submitted_by=user.id,
     )
@@ -274,7 +277,9 @@ def _user_locations(session: Session, user_id: int) -> set[int] | None:
 
 def _check_location(session: Session, user: CurrentUser, request: ApprovalRequest) -> None:
     scope = _user_locations(session, user.id)
-    if scope is not None and request.location_id is not None and request.location_id not in scope:
+    if scope is None:
+        return
+    if request.all_locations or (request.location_id is not None and request.location_id not in scope):
         raise NotFoundError("Approval request", request.id)
 
 
@@ -297,7 +302,10 @@ def list_requests(
     stmt = select(ApprovalRequest).where(ApprovalRequest.status == status)
     scope = _user_locations(session, user.id)
     if scope is not None:  # documents of the user's locations, and documents with no location
-        stmt = stmt.where(ApprovalRequest.location_id.in_(scope) | ApprovalRequest.location_id.is_(None))
+        stmt = stmt.where(
+            ApprovalRequest.location_id.in_(scope)
+            | (ApprovalRequest.location_id.is_(None) & ApprovalRequest.all_locations.is_(False))
+        )
     if document_type:
         stmt = stmt.where(ApprovalRequest.document_type == document_type)
     if sort == "amount":
