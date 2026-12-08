@@ -13,7 +13,7 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.core.config import business_today
-from app.core.errors import BusinessRuleError, NotFoundError
+from app.core.errors import BusinessRuleError, NotFoundError, PermissionDeniedError
 from app.modules.catalog import Variant
 from app.modules.inventory.models import Adjustment, AdjustmentLine, Location, Transfer, TransferLine
 from app.modules.inventory.service import get_location, user_location_ids
@@ -86,7 +86,7 @@ def _in_scope(session: Session, user: CurrentUser, *location_ids: int) -> bool:
 
 def _require_scope(session: Session, user: CurrentUser, location_id: int) -> None:
     if not _in_scope(session, user, location_id):
-        raise BusinessRuleError("location_scope", "You do not work at this location")
+        raise PermissionDeniedError("You do not work at this location")
 
 
 def _flag(session: Session, document_date: date, flags: list[str]) -> str:

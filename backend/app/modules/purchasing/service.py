@@ -10,14 +10,14 @@ from datetime import date
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import business_today
-from app.core.errors import BusinessRuleError, NotFoundError
+from app.core.errors import BusinessRuleError, NotFoundError, PermissionDeniedError
 from app.core.money import money
 from app.modules.catalog import Variant
-from app.modules.inventory import Location
+from app.modules.inventory import Location, user_location_ids
 from app.modules.parties import Party, Site
 from app.modules.platform import (
     CurrentUser,
@@ -37,6 +37,7 @@ from app.modules.purchasing.models import PurchaseOrder, PurchaseOrderLine
 TYPE = "purchase_order"
 ENTITY = "purchase_order"
 EDITABLE = ("draft", "returned")
+MIN_REASON = 5
 
 register_document_types({TYPE: DocumentType("Purchase orders", "PO")})
 
@@ -44,15 +45,33 @@ register_document_types({TYPE: DocumentType("Purchase orders", "PO")})
 # --- Reading --------------------------------------------------------------------------------
 
 
-def get_order(session: Session, order_id: int, *, lock: bool = False) -> PurchaseOrder:
+def _in_scope(session: Session, user: CurrentUser, location_id: int | None) -> bool:
+    """A direct delivery (no yard) is open to every user with the permission. A yard order is not."""
+    if location_id is None:
+        return True
+    scope = user_location_ids(session, user.id)
+    return scope is None or location_id in scope
+
+
+def _require_scope(session: Session, user: CurrentUser, location_id: int | None) -> None:
+    if not _in_scope(session, user, location_id):
+        raise PermissionDeniedError("You do not work at this location")
+
+
+def get_order(session: Session, order_id: int, user: CurrentUser | None = None, *, lock: bool = False) -> PurchaseOrder:
+    """Get one order. With a user, an order of a yard outside the user's scope is "not found".
+
+    The approval handler passes no user: the approval engine does its own scope check.
+    """
     order = session.get(PurchaseOrder, order_id, with_for_update=lock, populate_existing=lock)
-    if order is None:
+    if order is None or (user is not None and not _in_scope(session, user, order.location_id)):
         raise NotFoundError("Purchase order", order_id)
     return order
 
 
 def list_orders(
     session: Session,
+    user: CurrentUser,
     status: str | None,
     supplier_party_id: int | None,
     date_from: date | None,
@@ -60,6 +79,9 @@ def list_orders(
     limit: int,
 ) -> Sequence[PurchaseOrder]:
     stmt = select(PurchaseOrder).options(selectinload(PurchaseOrder.lines))
+    scope = user_location_ids(session, user.id)
+    if scope is not None:
+        stmt = stmt.where(or_(PurchaseOrder.location_id.is_(None), PurchaseOrder.location_id.in_(scope)))
     if status:
         stmt = stmt.where(PurchaseOrder.status == status)
     if supplier_party_id is not None:
@@ -115,16 +137,21 @@ def _check_header(session: Session, data: dict[str, Any]) -> None:
                 raise BusinessRuleError("bad_site", f"{site.name} is not an active site of a customer")
 
 
+def _check_variant(session: Session, variant_id: int, number: int) -> Variant:
+    variant = session.get(Variant, variant_id)
+    if variant is None:
+        raise NotFoundError("Item", variant_id)
+    if not variant.active:
+        raise BusinessRuleError("variant_inactive", f"Line {number}: {variant.name} is not active")
+    return variant
+
+
 def _build_lines(session: Session, lines: list[dict[str, Any]]) -> list[PurchaseOrderLine]:
     if not lines:
         raise BusinessRuleError("no_lines", "An order needs at least one line")
     result = []
     for number, line in enumerate(lines, start=1):
-        variant = session.get(Variant, line["variant_id"])
-        if variant is None:
-            raise NotFoundError("Item", line["variant_id"])
-        if not variant.active:
-            raise BusinessRuleError("variant_inactive", f"Line {number}: {variant.name} is not active")
+        variant = _check_variant(session, line["variant_id"], number)
         flags = [line.get(k) for k in ("freight_inclusion", "unloading_inclusion", "other_inclusion")]
         if variant.kind == "aac":
             if any(f is None for f in flags):
@@ -160,6 +187,7 @@ def _snapshot(order: PurchaseOrder) -> dict[str, Any]:
 def create_order(session: Session, user: CurrentUser, data: dict[str, Any]) -> PurchaseOrder:
     data = dict(data)
     lines = data.pop("lines")
+    _require_scope(session, user, data.get("location_id"))
     _check_header(session, data)
     built = _build_lines(session, lines)
     order = PurchaseOrder(number=next_number(session, TYPE, data["order_date"]), status="draft", **data)
@@ -173,11 +201,12 @@ def create_order(session: Session, user: CurrentUser, data: dict[str, Any]) -> P
 
 
 def update_order(session: Session, user: CurrentUser, order_id: int, data: dict[str, Any]) -> PurchaseOrder:
-    order = get_order(session, order_id, lock=True)
+    order = get_order(session, order_id, user, lock=True)  # refuses the old yard if it is out of scope
     if order.status not in EDITABLE:
         raise BusinessRuleError("not_editable", f"{order.number} is {order.status}. Only a draft can be changed")
     data = dict(data)
     lines = data.pop("lines")
+    _require_scope(session, user, data.get("location_id"))  # the new yard must be in scope too
     _check_header(session, data)
     built = _build_lines(session, lines)
     before = _snapshot(order)
@@ -207,7 +236,7 @@ def _change_status(
 
 
 def submit_order(session: Session, user: CurrentUser, order_id: int) -> PurchaseOrder:
-    order = get_order(session, order_id, lock=True)
+    order = get_order(session, order_id, user, lock=True)
     if order.status not in EDITABLE:
         raise BusinessRuleError("not_submittable", f"{order.number} is {order.status}. Only a draft can be submitted")
     supplier = session.get(Party, order.supplier_party_id)
@@ -249,7 +278,7 @@ def submit_order(session: Session, user: CurrentUser, order_id: int) -> Purchase
 def confirm_order(
     session: Session, user: CurrentUser, order_id: int, reference: str, confirmed_on: date
 ) -> PurchaseOrder:
-    order = get_order(session, order_id, lock=True)
+    order = get_order(session, order_id, user, lock=True)
     if order.status != "approved":
         raise BusinessRuleError(
             "not_approved", f"{order.number} is {order.status}. Only an approved order is confirmed"
@@ -272,13 +301,13 @@ def confirm_order(
 
 def _need_reason(reason: str) -> str:
     reason = reason.strip()
-    if not reason:
-        raise BusinessRuleError("reason_required", "Give a reason")
+    if len(reason) < MIN_REASON:
+        raise BusinessRuleError("reason_required", f"Give a reason of at least {MIN_REASON} characters")
     return reason
 
 
 def close_order(session: Session, user: CurrentUser, order_id: int, reason: str) -> PurchaseOrder:
-    order = get_order(session, order_id, lock=True)
+    order = get_order(session, order_id, user, lock=True)
     if order.status not in ("approved", "confirmed"):
         raise BusinessRuleError("not_closable", f"{order.number} is {order.status}. Only an open order is closed")
     _change_status(session, user, order, "closed", "close", _need_reason(reason))
@@ -286,7 +315,7 @@ def close_order(session: Session, user: CurrentUser, order_id: int, reason: str)
 
 
 def cancel_order(session: Session, user: CurrentUser, order_id: int, reason: str) -> PurchaseOrder:
-    order = get_order(session, order_id, lock=True)
+    order = get_order(session, order_id, user, lock=True)
     if order.status not in ("draft", "returned", "approved", "confirmed"):
         raise BusinessRuleError("not_cancellable", f"{order.number} is {order.status}. It cannot be cancelled")
     # TODO(WP13): refuse the cancel when a goods receipt exists for this order.
@@ -302,6 +331,20 @@ class OrderApprovalHandler:
         order = get_order(session, document_id, lock=True)
         if order.status != "pending":
             raise BusinessRuleError("not_pending", f"{order.number} is {order.status}, not waiting for approval")
+        # Check again: the supplier, an item, or the yard may have been made inactive after the submit.
+        _check_header(
+            session,
+            {
+                "supplier_party_id": order.supplier_party_id,
+                "order_date": order.order_date,
+                "expected_date": order.expected_date,
+                "destination_kind": order.destination_kind,
+                "location_id": order.location_id,
+                "customer_site_id": order.customer_site_id,
+            },
+        )
+        for line in order.lines:
+            _check_variant(session, line.variant_id, line.line_no)
         return DocumentState(total_amount(order))
 
     def post(self, session: Session, document_id: int, approver: CurrentUser) -> None:

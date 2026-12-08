@@ -436,4 +436,4 @@ def test_location_scope(w: World) -> None:
     assert w.client.post(f"{API}/transfers/{t['id']}/cancel", json={"reason": "Not needed"}).status_code == 404
     # A user cannot create a document for a location outside the scope.
     r = w.client.post(f"{API}/adjustments", json=adjustment_body(w))
-    assert r.status_code == 422 and r.json()["code"] == "location_scope"
+    assert r.status_code == 403 and r.json()["message"] == "You do not work at this location"

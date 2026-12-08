@@ -31,7 +31,7 @@ def _out(session: Session, order: PurchaseOrder) -> OrderOut:
 
 @router.get("/orders", response_model=list[OrderSummary])
 def list_orders(
-    _: Viewer,
+    user: Viewer,
     session: SessionDep,
     status: OrderStatus | None = None,
     supplier_party_id: int | None = None,
@@ -39,7 +39,7 @@ def list_orders(
     date_to: date | None = None,
     limit: Annotated[int, Query(ge=1, le=500)] = 200,
 ) -> list[OrderSummary]:
-    orders = service.list_orders(session, status, supplier_party_id, date_from, date_to, limit)
+    orders = service.list_orders(session, user, status, supplier_party_id, date_from, date_to, limit)
     names = service.supplier_names(session, {o.supplier_party_id for o in orders})
     result = []
     for order in orders:
@@ -61,8 +61,8 @@ def create_order(
 
 
 @router.get("/orders/{order_id}", response_model=OrderOut)
-def get_order(order_id: int, _: Viewer, session: SessionDep) -> OrderOut:
-    return _out(session, service.get_order(session, order_id))
+def get_order(order_id: int, user: Viewer, session: SessionDep) -> OrderOut:
+    return _out(session, service.get_order(session, order_id, user))
 
 
 @router.put("/orders/{order_id}", response_model=OrderOut)

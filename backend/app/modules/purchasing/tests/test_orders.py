@@ -411,7 +411,7 @@ def test_audit_rows(w: World) -> None:
     w.approve(order["id"])
     w.act_as(w.clerk)
     w.client.post(f"{API}/{order['id']}/confirm", json={"reference": "R", "confirmed_on": TODAY.isoformat()})
-    w.client.post(f"{API}/{order['id']}/close", json={"reason": "Done"})
+    w.client.post(f"{API}/{order['id']}/close", json={"reason": "All done"})
     other = w.create()
     w.act_as(w.clerk)
     w.client.post(f"{API}/{other['id']}/cancel", json={"reason": "Wrong"})
@@ -430,3 +430,94 @@ def test_audit_rows(w: World) -> None:
     ):
         assert expected in actions, actions
     assert ("purchase_order.cancel", "Wrong") in [tuple(r) for r in rows]
+
+
+def test_short_reason_is_refused_on_close_and_cancel(w: World) -> None:
+    approved = w.approved()
+    w.act_as(w.clerk)
+    for action in ("close", "cancel"):
+        for reason in ("Done", "  abcd  ", ""):
+            r = w.client.post(f"{API}/{approved['id']}/{action}", json={"reason": reason})
+            assert r.status_code == 422 and r.json()["code"] == "reason_required", (action, reason)
+    r = w.client.post(f"{API}/{approved['id']}/close", json={"reason": " Done! "})
+    assert r.status_code == 200 and r.json()["status"] == "closed"
+
+
+def _refuse_approval(w: World, order_id: int, code: str) -> None:
+    w.act_as(w.director)
+    rid = w.request_id(order_id)
+    r = w.client.post(f"{APPROVALS}/{rid}/approve", json={})
+    assert r.status_code == 422 and r.json()["code"] == code, r.text
+    w.act_as(w.clerk)
+    assert w.get(order_id)["status"] == "pending"
+
+
+def test_approval_refused_when_supplier_became_inactive(w: World) -> None:
+    order = w.create()
+    w.submit(order["id"])
+    w.act_as(w.director)
+    assert w.client.patch(f"/api/v1/parties/{w.supplier}", json={"active": False}).status_code == 200
+    _refuse_approval(w, order["id"], "not_a_supplier")
+
+
+def test_approval_refused_when_item_became_inactive(w: World) -> None:
+    order = w.create()
+    w.submit(order["id"])
+    w.act_as(w.director)
+    assert w.client.patch(f"/api/v1/catalog/variants/{w.aac}", json={"active": False}).status_code == 200
+    _refuse_approval(w, order["id"], "variant_inactive")
+
+
+def test_approval_refused_when_yard_became_inactive(w: World) -> None:
+    order = w.create()
+    w.submit(order["id"])
+    w.act_as(w.director)
+    assert w.client.patch(f"/api/v1/inventory/locations/{w.yard}", json={"active": False}).status_code == 200
+    _refuse_approval(w, order["id"], "not_a_yard")
+
+
+def test_yard_scope(w: World) -> None:
+    w.act_as(w.director)
+    r = w.client.post("/api/v1/inventory/locations", json={"code": "YB", "name": "Yard B", "kind": "yard"})
+    assert r.status_code == 201, r.text
+    yard_b = r.json()["id"]
+    in_a = w.create()
+    in_b = w.create(location_id=yard_b)
+    direct = w.create(destination_kind="direct_delivery", location_id=None)
+    ids = {in_a["id"], in_b["id"], direct["id"]}
+
+    # A user with all locations sees everything.
+    w.act_as(w.clerk)
+    assert ids <= {o["id"] for o in w.client.get(API).json()}
+
+    limited = add_user(w.session, "yard_a_clerk", roles=("accountant",))
+    w.session.execute(
+        text("INSERT INTO inv_user_locations (user_id, location_id) VALUES (:u, :l)"),
+        {"u": limited.id, "l": w.yard},
+    )
+    w.act_as(limited)
+    seen = {o["id"] for o in w.client.get(API).json()}
+    assert in_a["id"] in seen and direct["id"] in seen and in_b["id"] not in seen
+    assert w.client.get(f"{API}/{direct['id']}").status_code == 200
+
+    # An order of another yard looks like it does not exist.
+    url = f"{API}/{in_b['id']}"
+    assert w.client.get(url).status_code == 404
+    assert w.client.put(url, json=w.body(location_id=yard_b)).status_code == 404
+    assert w.client.put(url, json=w.body()).status_code == 404
+    assert w.client.post(f"{url}/submit").status_code == 404
+    confirm = {"reference": "R1", "confirmed_on": TODAY.isoformat()}
+    assert w.client.post(f"{url}/confirm", json=confirm).status_code == 404
+    assert w.client.post(f"{url}/close", json={"reason": "Not needed"}).status_code == 404
+    assert w.client.post(f"{url}/cancel", json={"reason": "Not needed"}).status_code == 404
+
+    # A new order for another yard is refused. A move to another yard is refused too.
+    r = w.client.post(API, json=w.body(location_id=yard_b))
+    assert r.status_code == 403 and r.json()["message"] == "You do not work at this location"
+    r = w.client.put(f"{API}/{in_a['id']}", json=w.body(location_id=yard_b))
+    assert r.status_code == 403
+    assert w.client.post(API, json=w.body()).status_code == 201
+
+    # The order of the other yard is unchanged.
+    w.act_as(w.clerk)
+    assert w.get(in_b["id"])["status"] == "draft"

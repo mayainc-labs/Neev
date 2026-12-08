@@ -33,6 +33,7 @@ class ConfirmIn(BaseModel):
 
 
 class ReasonIn(BaseModel):
+    # The service strips the text and needs 5 characters. It gives the code `reason_required`.
     reason: str = Field(max_length=500)
 
 
