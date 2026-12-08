@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "flex\",ui-sans-serif,system-ui,sans-serif",
+        "createdAt": "2026-12-08T04:54:24.972Z",
+        "reason": "agent: Roboto Flex is the app font in layout.tsx and DESIGN.md; the detector splits the quoted name"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "mono\",monospace",
+        "createdAt": "2026-12-08T04:54:24.982Z",
+        "reason": "agent: Roboto Mono is the app mono font in layout.tsx and DESIGN.md; the detector splits the quoted name"
+      }
+    ]
+  }
+}
