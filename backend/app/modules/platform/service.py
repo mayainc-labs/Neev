@@ -116,7 +116,10 @@ def set_costing_pool(session: Session, user: CurrentUser, year_id: int, pool: st
     """Change the costing pool of a year. Not permitted after the first posting in that year (D1)."""
     if pool not in COSTING_POOLS:
         raise BusinessRuleError("costing_pool", "The costing pool is 'per_location' or 'company_wide'")
-    year = _get_year(session, year_id)
+    # Lock the row and read it again: a posting in another transaction can set first_posting_at.
+    year = session.get(FinancialYear, year_id, with_for_update=True, populate_existing=True)
+    if year is None:
+        raise BusinessRuleError("not_found", "Financial year not found")
     if year.first_posting_at is not None:
         raise BusinessRuleError(
             "costing_pool_fixed",

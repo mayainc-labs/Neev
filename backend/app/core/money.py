@@ -23,3 +23,8 @@ def money(value: Decimal | int | str) -> Decimal:
 def qty(value: Decimal | int | str) -> Decimal:
     """Round a quantity to 4 decimal places, half up."""
     return to_decimal(value).quantize(QTY_PLACES, rounding=ROUND_HALF_UP)
+
+
+def rate(value: Decimal | int | str) -> Decimal:
+    """Round a rate or a unit cost to 4 decimal places, half up."""
+    return to_decimal(value).quantize(RATE_PLACES, rounding=ROUND_HALF_UP)

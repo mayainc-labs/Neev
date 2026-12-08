@@ -12,6 +12,7 @@ from app.modules.catalog import models as catalog_models  # noqa: F401
 from app.modules.inventory import models as inventory_models  # noqa: F401
 from app.modules.parties import models as parties_models  # noqa: F401
 from app.modules.platform import models as platform_models  # noqa: F401
+from app.posting import models as posting_models  # noqa: F401
 
 config = context.config
 # The test suite passes its own database URL in config.attributes["url"].

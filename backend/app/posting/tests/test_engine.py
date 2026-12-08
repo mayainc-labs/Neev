@@ -53,7 +53,7 @@ def test_reversal_of_balanced_batch_is_balanced_and_cancels(values: list[Decimal
         source_type="test",
         source_id=1,
         journal_lines=lines,
-        stock_movements=[StockMovementIn(1, 1, Decimal(10000), Decimal("8.00"))],
+        stock_movements=[StockMovementIn(1, 1, Decimal(10000), Decimal("80000.00"))],
     )
     batch.validate()
     rev = batch.reversed()

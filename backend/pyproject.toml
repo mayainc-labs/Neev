@@ -64,3 +64,9 @@ layers = [
     "app.posting",
     "app.core",
 ]
+
+[[tool.importlinter.contracts]]
+name = "Only app.posting uses the ledger models and the ledger writer"
+type = "forbidden"
+source_modules = ["app.modules", "app.api", "app.main"]
+forbidden_modules = ["app.posting.models", "app.posting.ledger"]

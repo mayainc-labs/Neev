@@ -168,6 +168,15 @@ Rules:
 - A database check makes sure that each journal entry balances (deferred constraint trigger).
 - A unique key on (source type, source id, is reversal) stops a second posting of the same document.
 
+Done in WP7 (after the ledger review):
+
+- A stock movement keeps the money value that the posting rule gives. The unit cost is only for information. Thus the stock value always agrees with the journal amount.
+- The database refuses UPDATE, DELETE, and TRUNCATE on all `led_` tables. It refuses a row that is added to an entry of an earlier transaction. It checks the balance of each entry at commit. After the first posting of a year, it refuses a change of the costing pool (D1).
+- A reversal copies the stored rows. Inactive accounts, variants, or locations do not stop it.
+- Stock and lot balances cannot go below zero. Advisory locks on (variant, location) and on the lot serialise the check. **Open question for the director:** is negative stock ever permitted (for example, a sale before the GRN is entered)? Until there is an answer, the ledger refuses it.
+- The ledger accepts only registered source types (`register_source_types`).
+- **Deploy task (not done in code):** use a separate database role for migrations. Give the application role only `SELECT, INSERT` on `led_*` and on `plat_audit_log`. The triggers protect the data now, but the owner role can disable a trigger.
+
 ### WP8 — `plat_`
 
 | Table | Main columns |
