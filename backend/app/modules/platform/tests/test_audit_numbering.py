@@ -19,7 +19,7 @@ from app.modules.platform.permissions import DocumentType, register_document_typ
 from tests.fixtures import PermissionSetter, add_user
 
 API = "/api/v1/platform"
-COMPANY = {"legal_name": "BricksPrime Khushi Pvt Ltd", "pan": "AAPFU0939F", "state_code": "27"}
+COMPANY = {"legal_name": "Neev Khushi Pvt Ltd", "pan": "AAPFU0939F", "state_code": "27"}
 Api = tuple[TestClient, PermissionSetter]
 
 register_document_types({"test_doc": DocumentType("Test document", "TST")})
@@ -36,7 +36,7 @@ def test_company_change_writes_audit_with_before_and_after(api: Api, db_session:
     client, grant = api
     grant(all=True)
     assert client.put(f"{API}/company", json=COMPANY).status_code == 200
-    changed = {**COMPANY, "legal_name": "BricksPrime Khushi Private Limited"}
+    changed = {**COMPANY, "legal_name": "Neev Khushi Private Limited"}
     response = client.put(f"{API}/company", json=changed, headers={"X-Request-ID": "req-test-1"})
     assert response.headers["X-Request-ID"] == "req-test-1"
 
@@ -44,8 +44,8 @@ def test_company_change_writes_audit_with_before_and_after(api: Api, db_session:
     assert [r.action for r in rows] == ["company.create", "company.update"]
     last = rows[-1]
     assert last.before is not None and last.after is not None
-    assert last.before["legal_name"] == "BricksPrime Khushi Pvt Ltd"
-    assert last.after["legal_name"] == "BricksPrime Khushi Private Limited"
+    assert last.before["legal_name"] == "Neev Khushi Pvt Ltd"
+    assert last.after["legal_name"] == "Neev Khushi Private Limited"
     assert last.actor_label == "tester@example.test"
     assert last.request_id == "req-test-1"
 

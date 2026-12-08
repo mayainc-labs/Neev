@@ -1,6 +1,6 @@
 ---
 name: db-migration
-description: Create or check a database migration for the BricksPrime ERP with Alembic. Use when a SQLAlchemy model changes.
+description: Create or check a database migration for the Neev ERP with Alembic. Use when a SQLAlchemy model changes.
 ---
 
 # Database migration

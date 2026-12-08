@@ -1,6 +1,6 @@
 ---
 name: ledger-reviewer
-description: Reviews changes to the posting engine, inventory, accounting, or costing code for BricksPrime ERP ledger rules. Use after any change in backend/app/posting/, inventory, accounting, purchasing, or sales posting code.
+description: Reviews changes to the posting engine, inventory, accounting, or costing code for Neev ERP ledger rules. Use after any change in backend/app/posting/, inventory, accounting, purchasing, or sales posting code.
 tools: Read, Grep, Glob, Bash
 ---
 

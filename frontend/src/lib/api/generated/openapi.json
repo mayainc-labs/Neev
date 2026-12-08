@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "BricksPrime ERP API",
+    "title": "Neev ERP API",
     "version": "0.1.0"
   },
   "paths": {

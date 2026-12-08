@@ -171,22 +171,22 @@ Rules:
 
 **Decision (8 December 2026):** Prashant Soni (the Product Owner) owns all intellectual property (IP) of this product: the source code, the database schema, the documentation, and the other deliverables. You also own the GitHub account or organisation, the cloud account, and the domain.
 
-**Conflict with the MVP Scope v0.2:** The scope gives this ownership to BricksPrime Khushi Pvt Ltd in these sections:
+**Conflict with the MVP Scope v0.2:** The scope gives this ownership to Neev Khushi Pvt Ltd in these sections:
 
 | Section | Text in the scope (summary) |
 |---|---|
-| 3, objective 14 | BricksPrime gets ownership of the source code and project deliverables |
-| 5 | BricksPrime owns the source code, database schema, documentation, and deliverables |
-| 6, Launch Gate | Source code, credentials, and documentation are handed over to BricksPrime |
+| 3, objective 14 | Neev gets ownership of the source code and project deliverables |
+| 5 | Neev owns the source code, database schema, documentation, and deliverables |
+| 6, Launch Gate | Source code, credentials, and documentation are handed over to Neev |
 | 9, Vendor dependency | The control is source-code ownership and complete handover |
-| 10 | BricksPrime owns the source code and IP. BricksPrime can appoint another developer |
+| 10 | Neev owns the source code and IP. Neev can appoint another developer |
 
 **Necessary actions:**
 
 1. ~~Change the scope document so that these sections agree with this decision.~~ Done in [MVP Scope v0.3](mvp-scope-v0.3.md).
-2. ~~Write the IP ownership and the rights of BricksPrime in the development contract.~~ Done.
+2. ~~Write the IP ownership and the rights of Neev in the development contract.~~ Done.
 3. ~~Get legal advice for the contract.~~ Done: a lawyer checked the terms (8 December 2026).
-4. BricksPrime Khushi Pvt Ltd approved MVP Scope v0.3 (8 December 2026).
+4. Neev Khushi Pvt Ltd approved MVP Scope v0.3 (8 December 2026).
 
 **Account recommendations:**
 

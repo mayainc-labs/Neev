@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How BricksPrime ERP works</title>
-<meta name="claude:search" content="A one-page guide to the BricksPrime ERP for a building-material supply business. It shows how every document goes through an approval queue before it changes stock or accounts, who does what, the order to set the system up, and what works today. Paper-white page with a flow diagram, role table and numbered steps, like an operating manual.">
+<title>How Neev ERP works</title>
+<meta name="claude:search" content="A one-page guide to the Neev ERP for a building-material supply business. It shows how every document goes through an approval queue before it changes stock or accounts, who does what, the order to set the system up, and what works today. Paper-white page with a flow diagram, role table and numbered steps, like an operating manual.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,100..151,300..900&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -68,7 +68,7 @@ footer{border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
 <body>
 
 <header class="band head"><div class="wrap">
-  <div class="brand">BricksPrime ERP <span>Operating guide · Phase 1 · 8 December 2026</span></div>
+  <div class="brand">Neev ERP <span>Operating guide · Phase 1 · 8 December 2026</span></div>
   <h1>Every document waits for approval. Only approval moves stock and money.</h1>
   <p class="lede">The ERP records purchase, truck receiving, stock, delivery, invoices and payments for bricks, AAC blocks and BJM. People make documents. <strong>The director approves them in one queue.</strong> Only then does the posting engine write the stock ledger and the books. A posted record never changes; a correction is a new document.</p>
 </div></header>
@@ -194,13 +194,13 @@ footer{border-top:1px solid var(--rule);font-size:13px;color:var(--muted)}
   <p>A local demo signs you in as a demo director without Clerk. It works only with <code>APP_ENV=local</code> and only from this computer.</p>
   <button class="copy" type="button" data-for="cmds">Copy commands</button>
   <pre id="cmds">make db-up && make migrate
-cd backend && APP_ENV=local uv run python -m app.cli seed-demo director@bricksprime.test
+cd backend && APP_ENV=local uv run python -m app.cli seed-demo director@neev.test
 # then start "backend-demo" (port 8010) and "frontend-demo" (port 3000) from .claude/launch.json
 # open http://localhost:3000/approvals</pre>
   <p class="note">The demo makes a company, three users, five parties, three items and five documents in the queue. One document is flagged and needs a reason.</p>
 </div></section>
 
-<footer class="band"><div class="wrap">BricksPrime Khushi Pvt Ltd · ERP Phase 1 foundation · Source: <code>docs/plans/2026-12-08-phase1-foundation.md</code> and <code>docs/requirements/mvp-scope-v0.3.md</code></div></footer>
+<footer class="band"><div class="wrap">Neev Khushi Pvt Ltd · ERP Phase 1 foundation · Source: <code>docs/plans/2026-12-08-phase1-foundation.md</code> and <code>docs/requirements/mvp-scope-v0.3.md</code></div></footer>
 
 <script>{
   for (const b of document.querySelectorAll('.copy')) {

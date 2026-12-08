@@ -22,7 +22,7 @@ def create_app() -> FastAPI:
         from app.devtools import demo
 
         demo.register()
-    app = FastAPI(title="BricksPrime ERP API", version="0.1.0")
+    app = FastAPI(title="Neev ERP API", version="0.1.0")
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origin_list,

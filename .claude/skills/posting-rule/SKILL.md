@@ -1,6 +1,6 @@
 ---
 name: posting-rule
-description: Add or change how an approved BricksPrime document writes stock movements and journal entries. Use for any change in backend/app/posting/ or a module's posting.py.
+description: Add or change how an approved Neev document writes stock movements and journal entries. Use for any change in backend/app/posting/ or a module's posting.py.
 ---
 
 # Add or change a posting rule

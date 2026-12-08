@@ -1,6 +1,6 @@
-# BricksPrime ERP
+# Neev ERP
 
-An ERP for BricksPrime Khushi Pvt Ltd, a building-material supply business (bricks, AAC blocks, BJM). It controls purchase, truck receiving, stock, delivery, invoices, payments, accounting, GST records, and reports.
+An ERP for Neev Khushi Pvt Ltd, a building-material supply business (bricks, AAC blocks, BJM). It controls purchase, truck receiving, stock, delivery, invoices, payments, accounting, GST records, and reports.
 
 ## Read first
 

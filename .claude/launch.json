@@ -15,7 +15,7 @@
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "cd backend && APP_ENV=local DEV_AUTH_USER=director@example.test DATABASE_URL=postgresql+psycopg://bricksprime:change-me-local-only@localhost:5432/bricksprime_showcase uv run fastapi dev app/main.py --port 8011"
+        "cd backend && APP_ENV=local DEV_AUTH_USER=director@example.test DATABASE_URL=postgresql+psycopg://neev:change-me-local-only@localhost:5432/neev_showcase uv run fastapi dev app/main.py --port 8011"
       ],
       "port": 8011,
       "autoPort": false
@@ -35,7 +35,7 @@
       "runtimeExecutable": "sh",
       "runtimeArgs": [
         "-c",
-        "cd backend && APP_ENV=local DEV_AUTH_USER=vikas@example.test DATABASE_URL=postgresql+psycopg://bricksprime:change-me-local-only@localhost:5432/bricksprime_showcase uv run fastapi run app/main.py --port 8012"
+        "cd backend && APP_ENV=local DEV_AUTH_USER=vikas@example.test DATABASE_URL=postgresql+psycopg://neev:change-me-local-only@localhost:5432/neev_showcase uv run fastapi run app/main.py --port 8012"
       ],
       "port": 8012,
       "autoPort": false

@@ -1,6 +1,6 @@
-# BricksPrime Khushi Pvt Ltd --- ERP MVP Scope
+# Neev Khushi Pvt Ltd --- ERP MVP Scope
 
-**Document status:** Approved by BricksPrime Khushi Pvt Ltd (8 December 2026)\
+**Document status:** Approved by Neev Khushi Pvt Ltd (8 December 2026)\
 **MVP strategy:** Option A --- Complete Core ERP Before Launch\
 **Version:** 0.3\
 **Date:** 8 December 2026
@@ -12,7 +12,7 @@
 **Version 0.3 (8 December 2026)**
 
 -   Ownership: the Product Owner owns the source code and all project IP.
-    BricksPrime receives a licence to use the software and owns its
+    Neev receives a licence to use the software and owns its
     business data. Sections 3, 5, 6, 9, and 10 are changed.
 -   Costing: direct deliveries use the consignment cost. Yard stock uses
     the weighted average. The costing pool is a company setting (4.2).
@@ -37,7 +37,7 @@ approval.
 
 ## 1. Decision
 
-BricksPrime Khushi Pvt Ltd has selected **Option A: Complete Core ERP
+Neev Khushi Pvt Ltd has selected **Option A: Complete Core ERP
 Before Launch**.
 
 The company will build and test the complete core business workflow
@@ -56,7 +56,7 @@ core system is stable.
 
 ## 2. Problem Statement
 
-BricksPrime manages a multi-supplier, multi-product building-material
+Neev manages a multi-supplier, multi-product building-material
 supply business. Its operations require truck-level traceability,
 flexible delivery arrangements, variable purchase and selling rates,
 multiple cost components, customer and supplier credit, and accurate
@@ -98,7 +98,7 @@ The MVP must:
     accounts.
 13. Produce reliable financial, operational, stock, and profitability
     reports.
-14. Protect company data. Give BricksPrime ownership of its business
+14. Protect company data. Give Neev ownership of its business
     data and a licence to use the software. The Product Owner owns the
     source code and project IP.
 
@@ -438,7 +438,7 @@ should be able to add, remove, rearrange, and filter widgets.
 -   Documented APIs and integration points where required.
 -   Product Owner ownership of the source code, database schema,
     documentation, and project IP.
--   BricksPrime ownership of its business data, with a complete export
+-   Neev ownership of its business data, with a complete export
     in usable formats.
 
 ## 6. MVP Acceptance Criteria
@@ -513,9 +513,9 @@ The ERP must not go live until:
 -   Backup restoration is tested.
 -   Document numbering and concurrent-user controls are tested.
 -   Staff training and operating instructions are complete.
--   The software licence for BricksPrime is signed.
--   BricksPrime user credentials, the data export function, and user
-    documentation are handed over to BricksPrime.
+-   The software licence for Neev is signed.
+-   Neev user credentials, the data export function, and user
+    documentation are handed over to Neev.
 -   The hosting and support agreement is signed.
 
 ## 7. Excluded from the Initial MVP
@@ -603,10 +603,10 @@ launch gate.
 -   The Product Owner (Prashant Soni) owns the source code,
     database schema, documentation, and all project intellectual
     property (IP).
--   BricksPrime Khushi Pvt Ltd receives a licence to use the software
+-   Neev Khushi Pvt Ltd receives a licence to use the software
     for its business. The contract defines the licence terms: scope of
     use, duration, fees, transfer, and termination.
--   BricksPrime Khushi Pvt Ltd owns its business data. It can export all
+-   Neev Khushi Pvt Ltd owns its business data. It can export all
     of its data in usable formats at any time.
 -   The contract must define deliverables, milestones, acceptance tests,
     payment conditions, warranty, maintenance, security
@@ -615,7 +615,7 @@ launch gate.
 -   Define optional paid support after the included period.
 -   Do not impose a compulsory long-term maintenance subscription.
 -   Provide user documentation and staff training.
--   The contract must define the protection for BricksPrime if support
+-   The contract must define the protection for Neev if support
     stops, for example source code escrow or a right to appoint another
     service provider under the licence.
 -   A lawyer checked the ownership and licence terms (8 December 2026).
@@ -644,7 +644,7 @@ The following items require confirmation or professional review:
     deliveries, weighted average for yard stock).
 16. CA confirmation of e-invoice and e-way bill rules for each
     transaction type.
-17. ~~Licence terms for BricksPrime in the development contract.~~
+17. ~~Licence terms for Neev in the development contract.~~
     Closed: a lawyer checked the terms (8 December 2026).
 
 ## 12. Status
@@ -654,7 +654,7 @@ The following items require confirmation or professional review:
 **Version 0.3:** Records decisions D1 to D10 from `open-decisions.md`,
 which include the change of IP ownership to the Product Owner.
 
-**Approval:** BricksPrime Khushi Pvt Ltd approved version 0.3 on 8
+**Approval:** Neev Khushi Pvt Ltd approved version 0.3 on 8
 December 2026. A lawyer checked the ownership and licence terms.
 
 **Important:** This document defines the MVP scope. It is not the final

@@ -1,6 +1,6 @@
 ---
 name: new-module
-description: Add a new business module to the BricksPrime ERP in the backend and the frontend with the standard layout. Use when a scope area needs a module that does not exist yet.
+description: Add a new business module to the Neev ERP in the backend and the frontend with the standard layout. Use when a scope area needs a module that does not exist yet.
 ---
 
 # Add a module

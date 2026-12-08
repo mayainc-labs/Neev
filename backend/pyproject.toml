@@ -1,7 +1,7 @@
 [project]
-name = "bricksprime-backend"
+name = "neev-backend"
 version = "0.1.0"
-description = "BricksPrime ERP backend"
+description = "Neev ERP backend"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi[standard]>=0.115",

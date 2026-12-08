@@ -14,7 +14,7 @@ web
 
 ## Product Purpose
 
-An internal ERP for BricksPrime Khushi Pvt Ltd, a building-material supply business (bricks, AAC blocks, Block Jointing Mortar). It connects purchase planning, truck dispatch and receiving, stock, deliveries, invoices, payments, accounting, GST records, and management reports in one controlled record. Success: every truck, stock movement, delivery, invoice, and payment reconciles, and the director trusts the figures without a spreadsheet.
+An internal ERP for Neev Khushi Pvt Ltd, a building-material supply business (bricks, AAC blocks, Block Jointing Mortar). It connects purchase planning, truck dispatch and receiving, stock, deliveries, invoices, payments, accounting, GST records, and management reports in one controlled record. Success: every truck, stock movement, delivery, invoice, and payment reconciles, and the director trusts the figures without a spreadsheet.
 
 Full scope: `docs/requirements/mvp-scope-v0.3.md`. Decisions: `docs/requirements/open-decisions.md`.
 
@@ -42,7 +42,7 @@ Not a generic accounting package. The ERP follows the truck: one trip can carry 
 
 ## Brand Commitments
 
-No logo, brand colours, or brand font exist. The company name "BricksPrime" is shown as text. Do not invent a logo.
+No logo, brand colours, or brand font exist. The company name "Neev" is shown as text. Do not invent a logo.
 
 ## Evidence on Hand
 

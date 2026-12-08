@@ -13,7 +13,7 @@ Api = tuple[TestClient, PermissionSetter]
 
 
 def _gst(client: TestClient) -> int:
-    company = {"legal_name": "BricksPrime Khushi Pvt Ltd", "pan": "AAPFU0939F", "state_code": "27"}
+    company = {"legal_name": "Neev Khushi Pvt Ltd", "pan": "AAPFU0939F", "state_code": "27"}
     assert client.put("/api/v1/platform/company", json=company).status_code == 200
     body = {"gstin": "27AAPFU0939F1ZV", "address": "Pune", "active_from": "2026-04-01"}
     r = client.post("/api/v1/platform/gst-registrations", json=body)

@@ -12,7 +12,7 @@ class Settings(BaseSettings):
 
     app_env: str = "local"
     app_timezone: str = "Asia/Kolkata"
-    database_url: str = "postgresql+psycopg://bricksprime:change-me-local-only@localhost:5432/bricksprime"
+    database_url: str = "postgresql+psycopg://neev:change-me-local-only@localhost:5432/neev"
     cors_origins: str = "http://localhost:3000"
 
     clerk_jwks_url: str = ""

@@ -1,4 +1,4 @@
-# BricksPrime ERP — Requirements, Architecture, and Repository Analysis
+# Neev ERP — Requirements, Architecture, and Repository Analysis
 
 **Status:** Analysis, version 0.1 (8 December 2026)
 **Source:** [MVP Scope v0.2](../requirements/mvp-scope-v0.2.md). The current scope is [v0.3](../requirements/mvp-scope-v0.3.md).
@@ -268,7 +268,7 @@ Add these only when a measured need occurs.
 ### 4.2 The structure
 
 ```
-BricksPrime/
+Neev/
 ├── CLAUDE.md                       # Project map, commands, global rules (read first)
 ├── AGENTS.md                       # Link to CLAUDE.md for other agent tools
 ├── README.md                       # Human introduction
@@ -442,7 +442,7 @@ The scope lists 10 open decisions (section 11). This analysis adds these questio
 | 2 | What is the policy for back-dated entries and period closure? | Changes the cost of later sales |
 | 3 | Which method allocates shared truck cost: by quantity, by value, by weight, or by distance? | Changes delivery-level profit |
 | 4 | Is the cost of a brick consignment kept at lot level for traceability only, or also for cost? | The scope requires a combined pool **and** consignment traceability |
-| 5 | Do e-way bills and GST e-invoices apply to BricksPrime transactions? | The CA must confirm. They can need integration with government portals |
+| 5 | Do e-way bills and GST e-invoices apply to Neev transactions? | The CA must confirm. They can need integration with government portals |
 | 6 | What is the accounting treatment for supplier claims (shortage, damage)? | Each claim needs a posting rule |
 | 7 | Can the director approve in bulk? What is the expected daily number of approvals? | Approval of every transaction can stop work |
 | 8 | Do yard and site users have reliable mobile internet? | Decides how much draft autosave and offline support is necessary |

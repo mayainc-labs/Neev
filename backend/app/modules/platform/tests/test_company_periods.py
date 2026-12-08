@@ -14,7 +14,7 @@ from tests.fixtures import PermissionSetter
 
 API = "/api/v1/platform"
 COMPANY = {
-    "legal_name": "BricksPrime Khushi Pvt Ltd",
+    "legal_name": "Neev Khushi Pvt Ltd",
     "pan": "AAPFU0939F",  # matches the sample GSTIN 27AAPFU0939F1ZV
     "state_code": "27",
 }

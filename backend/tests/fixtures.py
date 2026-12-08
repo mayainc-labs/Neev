@@ -27,7 +27,7 @@ from app.modules.platform.permissions import get_permission_checker
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
-    "postgresql+psycopg://bricksprime:change-me-local-only@localhost:5432/bricksprime_test",
+    "postgresql+psycopg://neev:change-me-local-only@localhost:5432/neev_test",
 )
 BACKEND = Path(__file__).resolve().parents[1]
 

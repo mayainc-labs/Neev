@@ -1,4 +1,4 @@
-# BricksPrime ERP — one entry point for every common action.
+# Neev ERP — one entry point for every common action.
 # Run `make help` to see the targets.
 
 .DEFAULT_GOAL := help

@@ -278,7 +278,7 @@ def seed(session: Session, director_email: str) -> str:
     save_company(
         session,
         director,
-        {"legal_name": "BricksPrime Khushi Pvt Ltd (demo)", "pan": "AAPFU0939F", "state_code": "27"},
+        {"legal_name": "Neev Khushi Pvt Ltd (demo)", "pan": "AAPFU0939F", "state_code": "27"},
     )
     today = business_today()
     start = today.year if today.month >= 4 else today.year - 1

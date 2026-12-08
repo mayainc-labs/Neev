@@ -1,5 +1,5 @@
 ---
-name: BricksPrime ERP
+name: Neev ERP
 description: An approval-first ERP for a building-material supplier, where the weight of each amount shows its value.
 colors:
   paper: "#faf9f6"
@@ -175,7 +175,7 @@ components:
     height: "6px"
 ---
 
-# Design System: BricksPrime ERP
+# Design System: Neev ERP
 
 ## Overview
 
@@ -249,7 +249,7 @@ The site loads Roboto Flex with the opsz and wdth axes. All numerals are tabular
 - **Body** (400, 14px, line height 20px): text, facts, notes, and messages.
 - **Body strong** (650, 14px): button text, empty-state and error headings.
 - **Label** (Roboto Mono 500, 11px, line height 16px, 0.12em tracking, uppercase): column headings, rail group names, table captions, the wght readout, and the sample data label.
-- **Brand** (900, 17px, wdth 115): the word "BricksPrime" in the rail. It is text, not a logo.
+- **Brand** (900, 17px, wdth 115): the word "Neev" in the rail. It is text, not a logo.
 
 ### Named Rules
 **The Weight Is Value Rule.** Set every amount with the Amount component. It applies the fixed scale in `frontend/src/lib/weight.ts`. The display total is the one exception: it applies the same scale directly at display size. Do not set an amount weight by hand, and do not change the scale for one screen.

@@ -1,6 +1,6 @@
-# BricksPrime ERP
+# Neev ERP
 
-The ERP for BricksPrime Khushi Pvt Ltd.
+The ERP for Neev Khushi Pvt Ltd.
 
 - Scope: [docs/requirements/mvp-scope-v0.3.md](docs/requirements/mvp-scope-v0.3.md)
 - Architecture: [docs/analysis/01-erp-analysis.md](docs/analysis/01-erp-analysis.md)
@@ -29,4 +29,4 @@ Run `make help` to see all commands. Run `make check` before each commit.
 
 ## Ownership
 
-The source code and all project IP belong to Prashant Soni. BricksPrime Khushi Pvt Ltd uses the software under a licence. See section 10 of the scope.
+The source code and all project IP belong to Prashant Soni. Neev Khushi Pvt Ltd uses the software under a licence. See section 10 of the scope.

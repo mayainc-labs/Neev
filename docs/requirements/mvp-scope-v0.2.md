@@ -1,4 +1,4 @@
-# BricksPrime Khushi Pvt Ltd --- ERP MVP Scope
+# Neev Khushi Pvt Ltd --- ERP MVP Scope
 
 **Document status:** Draft for requirements approval\
 **MVP strategy:** Option A --- Complete Core ERP Before Launch\
@@ -9,7 +9,7 @@
 
 ## 1. Decision
 
-BricksPrime Khushi Pvt Ltd has selected **Option A: Complete Core ERP
+Neev Khushi Pvt Ltd has selected **Option A: Complete Core ERP
 Before Launch**.
 
 The company will build and test the complete core business workflow
@@ -28,7 +28,7 @@ core system is stable.
 
 ## 2. Problem Statement
 
-BricksPrime manages a multi-supplier, multi-product building-material
+Neev manages a multi-supplier, multi-product building-material
 supply business. Its operations require truck-level traceability,
 flexible delivery arrangements, variable purchase and selling rates,
 multiple cost components, customer and supplier credit, and accurate
@@ -70,7 +70,7 @@ The MVP must:
     accounts.
 13. Produce reliable financial, operational, stock, and profitability
     reports.
-14. Protect company data and give BricksPrime ownership of the source
+14. Protect company data and give Neev ownership of the source
     code and project deliverables.
 
 ## 4. MVP Functional Scope
@@ -363,7 +363,7 @@ should be able to add, remove, rearrange, and filter widgets.
 -   Performance suitable for the expected business volume.
 -   Export of company data in usable formats.
 -   Documented APIs and integration points where required.
--   BricksPrime ownership of source code, database schema,
+-   Neev ownership of source code, database schema,
     documentation, and project deliverables.
 
 ## 6. MVP Acceptance Criteria
@@ -439,7 +439,7 @@ The ERP must not go live until:
 -   Document numbering and concurrent-user controls are tested.
 -   Staff training and operating instructions are complete.
 -   Source code, credentials, deployment instructions, and technical
-    documentation are handed over to BricksPrime.
+    documentation are handed over to Neev.
 
 ## 7. Excluded from the Initial MVP
 
@@ -519,7 +519,7 @@ launch gate.
 
 ## 10. Project Governance and Ownership
 
--   BricksPrime Khushi Pvt Ltd owns the source code and project
+-   Neev Khushi Pvt Ltd owns the source code and project
     intellectual property as agreed in the development contract.
 -   The contract must define deliverables, milestones, acceptance tests,
     payment conditions, warranty, maintenance, security
@@ -529,7 +529,7 @@ launch gate.
 -   Do not impose a compulsory long-term maintenance subscription.
 -   Provide technical documentation, deployment instructions, database
     schema, and staff training.
--   BricksPrime must be able to appoint another developer or service
+-   Neev must be able to appoint another developer or service
     provider.
 
 ## 11. Open Decisions Before the PRD Is Frozen

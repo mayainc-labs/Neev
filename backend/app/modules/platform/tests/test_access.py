@@ -33,9 +33,7 @@ def test_real_check_by_role(api, db_session: Session, act_as) -> None:  # type: 
     director = add_user(db_session, "dir", ("director",))
     act_as(director)
     assert (
-        client.put(
-            f"{API}/company", json={"legal_name": "BricksPrime", "pan": "AAPFU0939F", "state_code": "27"}
-        ).status_code
+        client.put(f"{API}/company", json={"legal_name": "Neev", "pan": "AAPFU0939F", "state_code": "27"}).status_code
         == 200
     )
     period = client.post(f"{API}/financial-years", json={"start_year": 2026}).json()["periods"][0]["id"]

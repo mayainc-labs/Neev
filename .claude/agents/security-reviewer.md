@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Reviews BricksPrime ERP changes for authentication, permission, approval, and audit problems. Use after a change to endpoints, permissions, Clerk integration, or approval flows.
+description: Reviews Neev ERP changes for authentication, permission, approval, and audit problems. Use after a change to endpoints, permissions, Clerk integration, or approval flows.
 tools: Read, Grep, Glob
 ---
 

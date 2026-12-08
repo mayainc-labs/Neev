@@ -6,8 +6,8 @@ Scripts that make the product video from the running app. The storyboard and nar
 
 - macOS `say` with the voice "Aman" (English, India), and `ffmpeg` with libx264.
 - `npm install` in this folder (Playwright). The scripts use the cached Chromium build, so they download no browser.
-- The showcase data in the database `bricksprime_showcase`:
-  `cd backend && APP_ENV=local DATABASE_URL=…/bricksprime_showcase uv run python -m app.cli seed-showcase director@example.test`
+- The showcase data in the database `neev_showcase`:
+  `cd backend && APP_ENV=local DATABASE_URL=…/neev_showcase uv run python -m app.cli seed-showcase director@example.test`
 - Three servers from `.claude/launch.json`: `backend-demo` (port 8011, director), `backend-yard` (port 8012, yard user Vikas), and `frontend-demo` (port 3000).
 
 ## Steps
@@ -16,7 +16,7 @@ Scripts that make the product video from the running app. The storyboard and nar
 2. `sh music.sh`: the background music.
 3. `node cards.mjs`: the title cards.
 4. Save a copy of the data before the first recording:
-   `docker compose exec -T db pg_dump -U bricksprime -Fc bricksprime_showcase > video/work/showcase-base.dump`
+   `docker compose exec -T db pg_dump -U neev -Fc neev_showcase > video/work/showcase-base.dump`
 5. `node record.mjs`: the app scenes. Scenes 04, 07 and 08 change the data. To record them again, run `sh reset-db.sh` first, then record 04, 07 and 08 in that order.
 6. `node build.mjs`: the full video, `out/neev-intro-draft.mp4`. To use other music, set `MUSIC=/path/to/file.wav`.
 

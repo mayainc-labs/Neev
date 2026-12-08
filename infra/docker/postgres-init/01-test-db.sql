@@ -1,2 +1,2 @@
 -- Create a separate database for automated tests.
-CREATE DATABASE bricksprime_test;
+CREATE DATABASE neev_test;
