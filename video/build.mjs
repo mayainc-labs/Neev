@@ -6,7 +6,9 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const dir = new URL(".", import.meta.url).pathname;
 const W = `${dir}work/`;
-const SEG = `${W}segments/`;
+const HI = process.env.LANG_CODE === "hi";
+const SEG = `${W}${HI ? "segments-hi" : "segments"}/`;
+const CARDS = `${W}${HI ? "cards-hi" : "cards"}/`;
 mkdirSync(SEG, { recursive: true });
 mkdirSync(`${dir}out`, { recursive: true });
 
@@ -20,7 +22,7 @@ const probe = (file) =>
     execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).toString().trim(),
   );
 
-const voice = (id) => `${W}voice/${id}.wav`;
+const voice = (id) => `${W}${HI ? "voice-hi" : "voice"}/${id}.wav`;
 const vlen = (id) => probe(voice(id));
 
 // Video filters that every segment ends with: same size, rate and pixel format; a short fade at both ends.
@@ -70,7 +72,7 @@ function phoneScene(id) {
   const hold = Math.max(0, len - have + 0.5);
   const out = `${SEG}${id}.mp4`;
   ff([
-    "-loop", "1", "-framerate", String(FPS), "-i", `${W}cards/07-phone-bg.png`,
+    "-loop", "1", "-framerate", String(FPS), "-i", `${CARDS}07-phone-bg.png`,
     "-ss", start.toFixed(3), "-i", video,
     "-i", voice(id),
     "-filter_complex",
@@ -92,7 +94,7 @@ function problem(id) {
   const total = vlen(id) + LEAD + TAIL;
   const parts = [total * 0.28, total * 0.3, total * 0.42];
   const names = parts.map((len, i) => {
-    const png = `${W}cards/02-problem-${i + 1}.png`;
+    const png = `${CARDS}02-problem-${i + 1}.png`;
     return segment(`${id}-${i + 1}`, ["-loop", "1", "-framerate", String(FPS), "-i", png],
       `scale=1920:1080,fps=${FPS},format=yuv420p${i === 0 ? ",fade=t=in:st=0:d=0.35:color=0xfaf9f6" : ""}${i === 2 ? `,fade=t=out:st=${(len - 0.35).toFixed(3)}:d=0.35:color=0xfaf9f6` : ""}`,
       len, null);
@@ -111,7 +113,7 @@ function problem(id) {
 
 const only = process.argv[2]; // optional: rebuild one segment, for example "07-receipt"
 const plan = [
-  ["01-title", () => card("01-title", `${W}cards/01-title.png`, "01-title", 5)],
+  ["01-title", () => card("01-title", `${CARDS}01-title.png`, "01-title", 5)],
   ["02-problem", () => problem("02-problem")],
   ["03-setup", () => scene("03-setup")],
   ["04-masters", () => scene("04-masters")],
@@ -120,8 +122,8 @@ const plan = [
   ["07-receipt", () => phoneScene("07-receipt")],
   ["08-approvals", () => scene("08-approvals", { voiceId: "08-director" })],
   ["09-accounts", () => scene("09-accounts")],
-  ["10-status", () => card("10-status", `${W}cards/10-status.png`, "10-status")],
-  ["11-end", () => card("11-end", `${W}cards/11-end.png`, "11-end", 5)],
+  ["10-status", () => card("10-status", `${CARDS}10-status.png`, "10-status")],
+  ["11-end", () => card("11-end", `${CARDS}11-end.png`, "11-end", 5)],
 ];
 const segs = plan.map(([name, make]) => {
   const file = `${SEG}${name}.mp4`;
@@ -135,7 +137,7 @@ writeFileSync(list, segs.map((s) => `file '${s}'`).join("\n"));
 const joined = `${W}joined.mp4`;
 ff(["-f", "concat", "-safe", "0", "-i", list, "-c", "copy", joined]);
 const total = probe(joined);
-const out = `${dir}out/neev-intro-draft.mp4`;
+const out = `${dir}out/${HI ? "neev-intro-hi-draft" : "neev-intro-draft"}.mp4`;
 ff([
   "-i", joined, "-i", process.env.MUSIC ?? `${W}music.wav`,
   "-filter_complex",

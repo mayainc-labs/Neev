@@ -23,3 +23,12 @@ Scripts that make the product video from the running app. The storyboard and nar
 ## Change the voice
 
 Put your own recordings in `work/voice/<scene-id>.wav` (the ids are in `narration.json`) and run `node build.mjs` again. Each scene becomes as long as its narration.
+
+## Hindi version
+
+The Hindi voice comes from Indic Parler-TTS (`ai4bharat/indic-parler-tts`, Apache 2.0). The script uses the Parler worker and the Python environments of the Drumroll project (`~/Developer/drumroll`, or set `DRUMROLL=`). The app scenes are the same; the cards and the voice are in Hindi.
+
+1. `node voice-hi.mjs`: Hindi narration from `narration-hi.json`, one sentence at a time, in `work/voice-hi/`. Voice: `SPEAKER=Aman` (also Rohit, Divya, Rani).
+2. `~/Developer/drumroll/.venv/bin/python -I check-hi.py`: Whisper listens to each sentence and compares it with the text. Whisper writes English trade words (GST, claim) in Latin letters, so such a line can get a low score and still be correct. To make one scene again: `SEED=11 node voice-hi.mjs 06-trip`.
+3. `LANG_CODE=hi node cards.mjs`: Hindi cards in `work/cards-hi/`.
+4. `LANG_CODE=hi node build.mjs`: `out/neev-intro-hi-draft.mp4`.
