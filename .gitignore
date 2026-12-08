@@ -30,3 +30,6 @@ test-results/
 
 # Claude local settings
 .claude/settings.local.json
+
+# Agent worktrees (local only)
+.claude/worktrees/
