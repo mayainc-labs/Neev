@@ -6,6 +6,7 @@ Settlement of a claim (debit note, deduction) is Phase 4. Nothing posts here.
 """
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
@@ -14,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import business_today
 from app.core.errors import BusinessRuleError, NotFoundError
+from app.modules.catalog import Variant
 from app.modules.inventory import Location, user_location_ids
 from app.modules.parties import Party
 from app.modules.platform import (
@@ -29,7 +31,7 @@ from app.modules.platform import (
     snapshot,
     submit_for_approval,
 )
-from app.modules.purchasing.models import Claim, ClaimWriteOff, GoodsReceipt
+from app.modules.purchasing.models import Claim, ClaimWriteOff, GoodsReceipt, GoodsReceiptLine
 from app.modules.purchasing.receipts import _in_scope, _scope_location
 
 TYPE = "claim_write_off"
@@ -42,6 +44,41 @@ register_document_types({TYPE: DocumentType("Claim write-offs", "CWO")})
 
 def open_balance(claim: Claim) -> Decimal:
     return claim.amount - claim.written_off_amount
+
+
+@dataclass
+class ClaimDetails:
+    """Names and write-offs of claims, read in few queries."""
+
+    party_names: dict[int, str]
+    receipt_numbers: dict[int, str]
+    line_info: dict[int, tuple[int, str]]  # receipt line id -> (line number, item name)
+    write_offs: dict[int, list[ClaimWriteOff]]
+
+
+def details_for(session: Session, claims: Sequence[Claim]) -> ClaimDetails:
+    party_ids = {c.party_id for c in claims}
+    receipt_ids = {c.receipt_id for c in claims}
+    line_ids = {c.receipt_line_id for c in claims}
+    parties = session.execute(select(Party.id, Party.legal_name).where(Party.id.in_(party_ids)))
+    receipts = session.execute(select(GoodsReceipt.id, GoodsReceipt.number).where(GoodsReceipt.id.in_(receipt_ids)))
+    lines = session.execute(
+        select(GoodsReceiptLine.id, GoodsReceiptLine.line_no, Variant.name)
+        .join(Variant, Variant.id == GoodsReceiptLine.variant_id)
+        .where(GoodsReceiptLine.id.in_(line_ids))
+    )
+    write_offs: dict[int, list[ClaimWriteOff]] = {}
+    rows = session.scalars(
+        select(ClaimWriteOff).where(ClaimWriteOff.claim_id.in_([c.id for c in claims])).order_by(ClaimWriteOff.id)
+    )
+    for row in rows:
+        write_offs.setdefault(row.claim_id, []).append(row)
+    return ClaimDetails(
+        party_names={pid: name for pid, name in parties},
+        receipt_numbers={rid: number for rid, number in receipts},
+        line_info={lid: (no, name) for lid, no, name in lines},
+        write_offs=write_offs,
+    )
 
 
 def _receipt_location(session: Session, claim: Claim) -> int:

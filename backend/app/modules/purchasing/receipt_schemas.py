@@ -196,6 +196,20 @@ class LandedCostOut(BaseModel):
     totals: LandedTotalsOut
 
 
+class ClaimWriteOffOut(BaseModel):
+    """One write-off in the history of a claim."""
+
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    number: str
+    amount: Decimal
+    reason: str
+    status: WriteOffStatus
+    created_at: datetime
+    # The time of the decision. None while the write-off waits for approval.
+    decided_at: datetime | None = None
+
+
 class ClaimOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: int
@@ -210,6 +224,24 @@ class ClaimOut(BaseModel):
     created_at: datetime
     updated_at: datetime
     open_balance: Decimal = Decimal(0)
+    # Names for the screen. Filled by the router.
+    party_name: str = ""
+    receipt_number: str = ""
+    receipt_line_no: int = 0
+    variant_name: str = ""
+    write_offs: list[ClaimWriteOffOut] = []
+
+
+class ReceivableTripOut(BaseModel):
+    """A trip that can get a goods receipt now."""
+
+    id: int
+    number: str
+    kind: str
+    vehicle_number: str
+    driver_name: str
+    dispatch_date: date
+    line_count: int
 
 
 class WriteOffIn(BaseModel):

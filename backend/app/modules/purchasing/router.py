@@ -12,9 +12,9 @@ from app.core.db import get_session
 from app.modules.platform import CurrentUser, IdempotencyHeader, require_permission, run_once
 from app.modules.purchasing import permissions as perm
 from app.modules.purchasing import receipts, service
-from app.modules.purchasing.constants import OrderStatus
+from app.modules.purchasing.constants import DestinationKind, OrderStatus
 from app.modules.purchasing.models import PurchaseOrder
-from app.modules.purchasing.schemas import ConfirmIn, OrderIn, OrderOut, OrderSummary, ReasonIn
+from app.modules.purchasing.schemas import ConfirmIn, OpenOrderLineOut, OrderIn, OrderOut, OrderSummary, ReasonIn
 
 router = APIRouter(prefix="/purchasing", tags=["purchasing"])
 
@@ -23,8 +23,16 @@ Viewer = Annotated[CurrentUser, Depends(require_permission(perm.VIEW))]
 Editor = Annotated[CurrentUser, Depends(require_permission(perm.ORDERS_EDIT))]
 
 
+def _name_destination(row: OrderSummary, order: PurchaseOrder, found: service.Destinations) -> None:
+    row.location_name = found.locations.get(order.location_id or 0, "")
+    site = found.sites.get(order.customer_site_id or 0)
+    if site is not None:
+        row.customer_site_name, row.customer_party_id, row.customer_name = site
+
+
 def _out(session: Session, order: PurchaseOrder) -> OrderOut:
     out = OrderOut.model_validate(order)
+    _name_destination(out, order, service.destinations(session, [order]))
     out.supplier_name = service.supplier_names(session, {order.supplier_party_id}).get(order.supplier_party_id, "")
     out.total_amount = service.total_amount(order)
     received = receipts.received_quantities(session, [line.id for line in order.lines])
@@ -45,13 +53,57 @@ def list_orders(
 ) -> list[OrderSummary]:
     orders = service.list_orders(session, user, status, supplier_party_id, date_from, date_to, limit)
     names = service.supplier_names(session, {o.supplier_party_id for o in orders})
+    found = service.destinations(session, orders)
     result = []
     for order in orders:
         row = OrderSummary.model_validate(order)
+        _name_destination(row, order, found)
         row.supplier_name = names.get(order.supplier_party_id, "")
         row.total_amount = service.total_amount(order)
         result.append(row)
     return result
+
+
+@router.get("/order-lines", response_model=list[OpenOrderLineOut])
+def list_order_lines(
+    user: Viewer,
+    session: SessionDep,
+    open: bool = False,
+    supplier_party_id: int | None = None,
+    variant_id: int | None = None,
+    destination_kind: DestinationKind | None = None,
+    location_id: int | None = None,
+    limit: Annotated[int, Query(ge=1, le=500)] = 200,
+) -> list[OpenOrderLineOut]:
+    """Lines of approved or confirmed orders (with `open=true`), for the receipt screen."""
+    rows = service.list_order_lines(
+        session, user, open, supplier_party_id, variant_id, destination_kind, location_id, limit
+    )
+    suppliers = service.supplier_names(session, {order.supplier_party_id for _, order in rows})
+    variants = service.variant_names(session, {line.variant_id for line, _ in rows})
+    received = receipts.received_quantities(session, [line.id for line, _ in rows])
+    return [
+        OpenOrderLineOut(
+            id=line.id,
+            line_no=line.line_no,
+            order_id=order.id,
+            order_number=order.number,
+            supplier_party_id=order.supplier_party_id,
+            supplier_name=suppliers.get(order.supplier_party_id, ""),
+            destination_kind=order.destination_kind,  # type: ignore[arg-type]
+            location_id=order.location_id,
+            customer_site_id=order.customer_site_id,
+            variant_id=line.variant_id,
+            variant_name=variants.get(line.variant_id, ""),
+            quantity=line.quantity,
+            received_quantity=received.get(line.id, Decimal(0)),
+            rate=line.rate,
+            freight_inclusion=line.freight_inclusion,  # type: ignore[arg-type]
+            unloading_inclusion=line.unloading_inclusion,  # type: ignore[arg-type]
+            other_inclusion=line.other_inclusion,  # type: ignore[arg-type]
+        )
+        for line, order in rows
+    ]
 
 
 @router.post("/orders", response_model=OrderOut, status_code=201)

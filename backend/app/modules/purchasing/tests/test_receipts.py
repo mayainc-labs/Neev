@@ -498,3 +498,59 @@ def test_manual_charge_split_is_stored(w: W) -> None:
     shares[1]["amount"] = "20"
     w.ok(w.client.put(f"{PUR}/receipts/{grn['id']}", json=w.body(trip, manual_shares=shares)))
     w.refused(w.client.post(f"{PUR}/receipts/{grn['id']}/submit"), "manual_share")
+
+
+def test_receivable_trips_list(w: W) -> None:
+    free = w.trip()
+    taken = w.trip()
+    w.grn(taken)
+    transfer = w.trip(kind="transfer")
+    cancelled = w.trip()
+    w.client.post(f"{LOG}/trips/{cancelled['id']}/cancel", json={"reason": "Wrong truck"})
+    w.act_as(w.clerk)
+    response = w.client.get(f"{PUR}/receivable-trips")
+    assert response.status_code == 200, response.text
+    rows = response.json()
+    assert [r["id"] for r in rows] == [free["id"]]
+    row = rows[0]
+    assert row["number"] == free["number"] and row["kind"] == "purchase" and row["vehicle_number"] == "MH12AB1234"
+    assert row["dispatch_date"] == TODAY and row["line_count"] == 2 and "driver_name" in row
+    assert transfer["id"] not in [r["id"] for r in rows]
+    # A cancelled receipt frees the trip again.
+    grn = w.client.get(f"{PUR}/receipts", params={"trip_id": taken["id"]}).json()[0]
+    w.ok(w.client.post(f"{PUR}/receipts/{grn['id']}/cancel", json={"reason": "Entered by mistake"}))
+    again = w.client.get(f"{PUR}/receivable-trips").json()
+    assert {r["id"] for r in again} == {free["id"], taken["id"]}
+    # The receipts list can be filtered by trip (for "Locked by GRN-...").
+    assert [r["trip_id"] for r in w.client.get(f"{PUR}/receipts", params={"trip_id": free["id"]}).json()] == []
+
+
+def test_receivable_trips_needs_permission(w: W) -> None:
+    nobody = add_user(w.session, "nobody")
+    w.act_as(nobody)
+    assert w.client.get(f"{PUR}/receivable-trips").status_code == 403
+
+
+def test_claim_has_names_and_write_off_history(w: W) -> None:
+    trip = w.trip()
+    lines = w.body(trip)["lines"]
+    lines[0].update(qty_accepted="90", claim_party="supplier")
+    grn = w.grn(trip, lines=lines)
+    w.submit(grn["id"])
+    assert w.decide("goods_receipt", grn["id"], override_reason="Supplier agreed").status_code == 200
+    w.act_as(w.clerk)
+    claim = w.client.get(f"{PUR}/claims").json()[0]
+    assert claim["party_name"] == "Test Supplier" and claim["receipt_number"] == grn["number"]
+    assert claim["receipt_line_no"] == 1 and claim["variant_name"] and claim["write_offs"] == []
+    first = w.ok(
+        w.client.post(f"{PUR}/claims/{claim['id']}/write-offs", json={"amount": "10", "reason": "Not paid"}), 201
+    )
+    pending = w.client.get(f"{PUR}/claims/{claim['id']}").json()["write_offs"]
+    assert [(x["id"], x["status"], x["decided_at"]) for x in pending] == [(first["id"], "pending", None)]
+    assert pending[0]["amount"] == "10.00" and pending[0]["reason"] == "Not paid" and pending[0]["created_at"]
+    assert w.decide("claim_write_off", first["id"], override_reason="Agreed with the owner").status_code == 200
+    w.act_as(w.clerk)
+    done = w.client.get(f"{PUR}/claims/{claim['id']}").json()["write_offs"][0]
+    assert done["status"] == "approved" and done["decided_at"] is not None
+    # The list carries the same history.
+    assert w.client.get(f"{PUR}/claims").json()[0]["write_offs"][0]["id"] == first["id"]

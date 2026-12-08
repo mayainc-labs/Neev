@@ -1,12 +1,14 @@
 "use client";
 
 import { AlertTriangle, Ban, Check, CornerUpLeft, ShieldCheck } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { Amount } from "@/components/erp/amount";
 import { StatusMark } from "@/components/erp/status-mark";
 import { WaitBar } from "@/components/erp/wait-bar";
 import { Button } from "@/components/ui/button";
+import { documentHref } from "@/lib/document-links";
 import { weightForAmount } from "@/lib/weight";
 
 import type { PendingDocument } from "./types";
@@ -41,6 +43,7 @@ export function DocumentDetail({
   const [reason, setReason] = useState("");
   const [error, setError] = useState("");
   const pending = doc.status === "pending_approval";
+  const href = doc.documentId !== undefined ? documentHref(doc.type, doc.documentId) : null;
 
   function submitReason() {
     if (reason.trim().length < 5) {
@@ -64,6 +67,11 @@ export function DocumentDetail({
         <p className="text-sm text-muted">
           {doc.typeNote} · submitted by {doc.submittedBy}
         </p>
+        {href ? (
+          <Link href={href} className="w-fit text-sm font-[650] underline">
+            Open the document
+          </Link>
+        ) : null}
       </header>
 
       {doc.flag && pending && (

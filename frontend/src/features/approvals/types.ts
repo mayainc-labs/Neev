@@ -11,6 +11,8 @@ export type DocumentLine = { label: string; amount: string };
 export type PendingDocument = {
   id: string;
   number: string;
+  /** The id of the document in its own module. With `type`, it makes the link to the document. */
+  documentId?: number;
   type: DocumentType;
   typeNote: string;
   /** The plural label of the type, for the tabs. */

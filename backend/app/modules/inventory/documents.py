@@ -46,7 +46,7 @@ EDITABLE = ("draft", "returned")
 NEGATIVE_KINDS = ("damage", "breakage", "shortage")
 
 register_document_types(
-    {TRANSFER: DocumentType("Stock transfer", "TRF"), ADJUSTMENT: DocumentType("Stock adjustment", "ADJ")}
+    {TRANSFER: DocumentType("Stock transfers", "TRF"), ADJUSTMENT: DocumentType("Stock adjustments", "ADJ")}
 )
 
 

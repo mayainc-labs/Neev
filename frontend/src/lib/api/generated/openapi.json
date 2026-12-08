@@ -408,7 +408,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReasonIn"
+                "$ref": "#/components/schemas/app__modules__platform__schemas__ReasonIn"
               }
             }
           }
@@ -1392,7 +1392,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReasonIn"
+                "$ref": "#/components/schemas/app__modules__platform__approvals_router__ReasonIn"
               }
             }
           }
@@ -1449,7 +1449,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ReasonIn"
+                "$ref": "#/components/schemas/app__modules__platform__approvals_router__ReasonIn"
               }
             }
           }
@@ -3635,6 +3635,2553 @@
         }
       }
     },
+    "/api/v1/inventory/transfers": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "List Transfers",
+        "operationId": "list_transfers_api_v1_inventory_transfers_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "pending",
+                    "returned",
+                    "rejected",
+                    "approved",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "location_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TransferOut"
+                  },
+                  "title": "Response List Transfers Api V1 Inventory Transfers Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Create Transfer",
+        "operationId": "create_transfer_api_v1_inventory_transfers_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/transfers/{transfer_id}": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Get Transfer",
+        "operationId": "get_transfer_api_v1_inventory_transfers__transfer_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Transfer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Update Transfer",
+        "operationId": "update_transfer_api_v1_inventory_transfers__transfer_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Transfer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/transfers/{transfer_id}/submit": {
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Submit Transfer",
+        "operationId": "submit_transfer_api_v1_inventory_transfers__transfer_id__submit_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Transfer Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/transfers/{transfer_id}/cancel": {
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Cancel Transfer",
+        "operationId": "cancel_transfer_api_v1_inventory_transfers__transfer_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Transfer Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/adjustments": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "List Adjustments",
+        "operationId": "list_adjustments_api_v1_inventory_adjustments_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "pending",
+                    "returned",
+                    "rejected",
+                    "approved",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "location_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AdjustmentOut"
+                  },
+                  "title": "Response List Adjustments Api V1 Inventory Adjustments Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Create Adjustment",
+        "operationId": "create_adjustment_api_v1_inventory_adjustments_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustmentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdjustmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/adjustments/{adjustment_id}": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Get Adjustment",
+        "operationId": "get_adjustment_api_v1_inventory_adjustments__adjustment_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "adjustment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Adjustment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdjustmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Update Adjustment",
+        "operationId": "update_adjustment_api_v1_inventory_adjustments__adjustment_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "adjustment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Adjustment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustmentIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdjustmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/adjustments/{adjustment_id}/submit": {
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Submit Adjustment",
+        "operationId": "submit_adjustment_api_v1_inventory_adjustments__adjustment_id__submit_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "adjustment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Adjustment Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdjustmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/adjustments/{adjustment_id}/cancel": {
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Cancel Adjustment",
+        "operationId": "cancel_adjustment_api_v1_inventory_adjustments__adjustment_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "adjustment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Adjustment Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdjustmentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/orders": {
+      "get": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "List Orders",
+        "operationId": "list_orders_api_v1_purchasing_orders_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "pending",
+                    "returned",
+                    "rejected",
+                    "approved",
+                    "confirmed",
+                    "closed",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "supplier_party_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Supplier Party Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OrderSummary"
+                  },
+                  "title": "Response List Orders Api V1 Purchasing Orders Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Create Order",
+        "operationId": "create_order_api_v1_purchasing_orders_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/order-lines": {
+      "get": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "List Order Lines",
+        "description": "Lines of approved or confirmed orders (with `open=true`), for the receipt screen.",
+        "operationId": "list_order_lines_api_v1_purchasing_order_lines_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "open",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Open"
+            }
+          },
+          {
+            "name": "supplier_party_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Supplier Party Id"
+            }
+          },
+          {
+            "name": "variant_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Variant Id"
+            }
+          },
+          {
+            "name": "destination_kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "yard",
+                    "direct_delivery"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Destination Kind"
+            }
+          },
+          {
+            "name": "location_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Location Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/OpenOrderLineOut"
+                  },
+                  "title": "Response List Order Lines Api V1 Purchasing Order Lines Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/orders/{order_id}": {
+      "get": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Get Order",
+        "operationId": "get_order_api_v1_purchasing_orders__order_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Update Order",
+        "operationId": "update_order_api_v1_purchasing_orders__order_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/orders/{order_id}/submit": {
+      "post": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Submit Order",
+        "operationId": "submit_order_api_v1_purchasing_orders__order_id__submit_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/orders/{order_id}/confirm": {
+      "post": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Confirm Order",
+        "operationId": "confirm_order_api_v1_purchasing_orders__order_id__confirm_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/orders/{order_id}/close": {
+      "post": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Close Order",
+        "operationId": "close_order_api_v1_purchasing_orders__order_id__close_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__purchasing__schemas__ReasonIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/orders/{order_id}/cancel": {
+      "post": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Cancel Order",
+        "operationId": "cancel_order_api_v1_purchasing_orders__order_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__purchasing__schemas__ReasonIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/receipts": {
+      "get": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "List Receipts",
+        "operationId": "list_receipts_api_v1_purchasing_receipts_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "pending",
+                    "returned",
+                    "rejected",
+                    "approved",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "supplier_party_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Supplier Party Id"
+            }
+          },
+          {
+            "name": "trip_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Trip Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ReceiptSummary"
+                  },
+                  "title": "Response List Receipts Api V1 Purchasing Receipts Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Create Receipt",
+        "operationId": "create_receipt_api_v1_purchasing_receipts_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/receivable-trips": {
+      "get": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "List Receivable Trips",
+        "description": "Trips that can get a goods receipt now: open, purchase or direct, no live receipt.",
+        "operationId": "list_receivable_trips_api_v1_purchasing_receivable_trips_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReceivableTripOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Receivable Trips Api V1 Purchasing Receivable Trips Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/purchasing/receipts/{receipt_id}": {
+      "get": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Get Receipt",
+        "operationId": "get_receipt_api_v1_purchasing_receipts__receipt_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Receipt Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Update Receipt",
+        "operationId": "update_receipt_api_v1_purchasing_receipts__receipt_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Receipt Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReceiptIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/receipts/{receipt_id}/submit": {
+      "post": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Submit Receipt",
+        "operationId": "submit_receipt_api_v1_purchasing_receipts__receipt_id__submit_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Receipt Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/receipts/{receipt_id}/cancel": {
+      "post": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Cancel Receipt",
+        "operationId": "cancel_receipt_api_v1_purchasing_receipts__receipt_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Receipt Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__purchasing__receipt_schemas__ReasonIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReceiptOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/receipts/{receipt_id}/landed-cost": {
+      "get": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Get Landed Cost",
+        "operationId": "get_landed_cost_api_v1_purchasing_receipts__receipt_id__landed_cost_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "receipt_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Receipt Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LandedCostOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/claims": {
+      "get": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "List Claims",
+        "operationId": "list_claims_api_v1_purchasing_claims_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "partly_written_off",
+                    "written_off",
+                    "settled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "party_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Party Id"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ClaimOut"
+                  },
+                  "title": "Response List Claims Api V1 Purchasing Claims Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/claims/{claim_id}": {
+      "get": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Get Claim",
+        "operationId": "get_claim_api_v1_purchasing_claims__claim_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Claim Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/claims/{claim_id}/write-offs": {
+      "post": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Create Write Off",
+        "operationId": "create_write_off_api_v1_purchasing_claims__claim_id__write_offs_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "claim_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Claim Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WriteOffIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WriteOffOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/bills": {
+      "get": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "List Bills",
+        "operationId": "list_bills_api_v1_purchasing_bills_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "draft",
+                    "pending",
+                    "returned",
+                    "rejected",
+                    "approved",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "supplier_party_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Supplier Party Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BillSummary"
+                  },
+                  "title": "Response List Bills Api V1 Purchasing Bills Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Create Bill",
+        "operationId": "create_bill_api_v1_purchasing_bills_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/bills/billable": {
+      "get": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Get Billable",
+        "operationId": "get_billable_api_v1_purchasing_bills_billable_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "supplier_party_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Supplier Party Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillableOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/bills/{bill_id}": {
+      "get": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Get Bill",
+        "operationId": "get_bill_api_v1_purchasing_bills__bill_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bill_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bill Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Update Bill",
+        "operationId": "update_bill_api_v1_purchasing_bills__bill_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bill_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bill Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/bills/{bill_id}/submit": {
+      "post": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Submit Bill",
+        "operationId": "submit_bill_api_v1_purchasing_bills__bill_id__submit_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bill_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bill Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/bills/{bill_id}/cancel": {
+      "post": {
+        "tags": [
+          "purchasing"
+        ],
+        "summary": "Cancel Bill",
+        "operationId": "cancel_bill_api_v1_purchasing_bills__bill_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "bill_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Bill Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/app__modules__purchasing__bill_schemas__ReasonIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/accounting/accounts": {
       "get": {
         "tags": [
@@ -3800,6 +6347,386 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AccountOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/logistics/trips": {
+      "get": {
+        "tags": [
+          "logistics"
+        ],
+        "summary": "List Trips",
+        "operationId": "list_trips_api_v1_logistics_trips_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "purchase",
+                    "direct",
+                    "transfer",
+                    "outbound"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "open",
+                    "locked",
+                    "cancelled"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "transporter_party_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Transporter Party Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date To"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TripListOut"
+                  },
+                  "title": "Response List Trips Api V1 Logistics Trips Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "logistics"
+        ],
+        "summary": "Create Trip",
+        "operationId": "create_trip_api_v1_logistics_trips_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 64
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/logistics/trips/{trip_id}": {
+      "get": {
+        "tags": [
+          "logistics"
+        ],
+        "summary": "Get Trip",
+        "operationId": "get_trip_api_v1_logistics_trips__trip_id__get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trip_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Trip Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "logistics"
+        ],
+        "summary": "Update Trip",
+        "operationId": "update_trip_api_v1_logistics_trips__trip_id__put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trip_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Trip Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/logistics/trips/{trip_id}/cancel": {
+      "post": {
+        "tags": [
+          "logistics"
+        ],
+        "summary": "Cancel Trip",
+        "operationId": "cancel_trip_api_v1_logistics_trips__trip_id__cancel_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "trip_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Trip Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TripCancelIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TripOut"
                 }
               }
             }
@@ -3992,6 +6919,171 @@
         },
         "type": "object",
         "title": "AccountPatch"
+      },
+      "AdjustmentIn": {
+        "properties": {
+          "adjustment_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Adjustment Date"
+          },
+          "location_id": {
+            "type": "integer",
+            "title": "Location Id"
+          },
+          "reason_kind": {
+            "type": "string",
+            "enum": [
+              "damage",
+              "breakage",
+              "shortage",
+              "excess",
+              "count_correction"
+            ],
+            "title": "Reason Kind"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/AdjustmentLineIn"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "adjustment_date",
+          "location_id",
+          "reason_kind",
+          "reason",
+          "lines"
+        ],
+        "title": "AdjustmentIn"
+      },
+      "AdjustmentLineIn": {
+        "properties": {
+          "variant_id": {
+            "type": "integer",
+            "title": "Variant Id"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity",
+            "description": "Signed. Minus takes stock out, plus puts stock in. Not zero"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variant_id",
+          "quantity"
+        ],
+        "title": "AdjustmentLineIn"
+      },
+      "AdjustmentLineOut": {
+        "properties": {
+          "line_no": {
+            "type": "integer",
+            "title": "Line No"
+          },
+          "variant_id": {
+            "type": "integer",
+            "title": "Variant Id"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line_no",
+          "variant_id",
+          "quantity"
+        ],
+        "title": "AdjustmentLineOut"
+      },
+      "AdjustmentOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "adjustment_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Adjustment Date"
+          },
+          "location_id": {
+            "type": "integer",
+            "title": "Location Id"
+          },
+          "reason_kind": {
+            "type": "string",
+            "enum": [
+              "damage",
+              "breakage",
+              "shortage",
+              "excess",
+              "count_correction"
+            ],
+            "title": "Reason Kind"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "returned",
+              "rejected",
+              "approved",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "return_reason": {
+            "type": "string",
+            "title": "Return Reason"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/AdjustmentLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "adjustment_date",
+          "location_id",
+          "reason_kind",
+          "reason",
+          "status",
+          "return_reason",
+          "lines"
+        ],
+        "title": "AdjustmentOut"
       },
       "ApprovalLimitIn": {
         "properties": {
@@ -4305,6 +7397,834 @@
         ],
         "title": "AuditOut"
       },
+      "BillIn": {
+        "properties": {
+          "supplier_party_id": {
+            "type": "integer",
+            "title": "Supplier Party Id"
+          },
+          "supplier_gstin_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Gstin Id"
+          },
+          "company_gst_registration_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Gst Registration Id"
+          },
+          "supplier_document_kind": {
+            "type": "string",
+            "enum": [
+              "gst_invoice",
+              "other_commercial_document"
+            ],
+            "title": "Supplier Document Kind"
+          },
+          "supplier_bill_number": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Supplier Bill Number"
+          },
+          "supplier_bill_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Supplier Bill Date"
+          },
+          "bill_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill Date"
+          },
+          "reverse_charge": {
+            "type": "boolean",
+            "title": "Reverse Charge",
+            "default": false
+          },
+          "place_of_supply_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Of Supply State"
+          },
+          "supplier_irn": {
+            "type": "string",
+            "maxLength": 64,
+            "title": "Supplier Irn",
+            "default": ""
+          },
+          "cgst": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Cgst",
+            "default": "0"
+          },
+          "sgst": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Sgst",
+            "default": "0"
+          },
+          "igst": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Igst",
+            "default": "0"
+          },
+          "cess": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Cess",
+            "default": "0"
+          },
+          "round_off": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Round Off",
+            "default": "0"
+          },
+          "bill_total": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Bill Total"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Notes",
+            "default": ""
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/BillLineIn"
+            },
+            "type": "array",
+            "title": "Lines",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "supplier_party_id",
+          "supplier_document_kind",
+          "supplier_bill_number",
+          "supplier_bill_date",
+          "bill_total"
+        ],
+        "title": "BillIn"
+      },
+      "BillLineIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "goods",
+              "charge"
+            ],
+            "title": "Kind"
+          },
+          "receipt_line_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Line Id"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "bill_rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill Rate"
+          },
+          "receipt_charge_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Charge Id"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "BillLineIn"
+      },
+      "BillLineOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "line_no": {
+            "type": "integer",
+            "title": "Line No"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "goods",
+              "charge"
+            ],
+            "title": "Kind"
+          },
+          "receipt_line_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Line Id"
+          },
+          "receipt_charge_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Charge Id"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "bill_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill Rate"
+          },
+          "grn_rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grn Rate"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "difference": {
+            "type": "string",
+            "title": "Difference"
+          },
+          "receipt_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Receipt Id"
+          },
+          "receipt_number": {
+            "type": "string",
+            "title": "Receipt Number",
+            "default": ""
+          },
+          "billable_quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billable Quantity"
+          },
+          "quantity_short": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantity Short"
+          },
+          "open_claim_quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Claim Quantity"
+          },
+          "open_claim_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Open Claim Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "line_no",
+          "kind",
+          "receipt_line_id",
+          "receipt_charge_id",
+          "quantity",
+          "bill_rate",
+          "grn_rate",
+          "amount",
+          "difference"
+        ],
+        "title": "BillLineOut"
+      },
+      "BillOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "returned",
+              "rejected",
+              "approved",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "supplier_party_id": {
+            "type": "integer",
+            "title": "Supplier Party Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name",
+            "default": ""
+          },
+          "supplier_document_kind": {
+            "type": "string",
+            "enum": [
+              "gst_invoice",
+              "other_commercial_document"
+            ],
+            "title": "Supplier Document Kind"
+          },
+          "supplier_bill_number": {
+            "type": "string",
+            "title": "Supplier Bill Number"
+          },
+          "supplier_bill_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Supplier Bill Date"
+          },
+          "bill_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Bill Date"
+          },
+          "taxable_value": {
+            "type": "string",
+            "title": "Taxable Value"
+          },
+          "bill_total": {
+            "type": "string",
+            "title": "Bill Total"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "supplier_gstin_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Gstin Id"
+          },
+          "company_gst_registration_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Company Gst Registration Id"
+          },
+          "reverse_charge": {
+            "type": "boolean",
+            "title": "Reverse Charge"
+          },
+          "place_of_supply_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Of Supply State"
+          },
+          "supplier_irn": {
+            "type": "string",
+            "title": "Supplier Irn"
+          },
+          "cgst": {
+            "type": "string",
+            "title": "Cgst"
+          },
+          "sgst": {
+            "type": "string",
+            "title": "Sgst"
+          },
+          "igst": {
+            "type": "string",
+            "title": "Igst"
+          },
+          "cess": {
+            "type": "string",
+            "title": "Cess"
+          },
+          "round_off": {
+            "type": "string",
+            "title": "Round Off"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "return_reason": {
+            "type": "string",
+            "title": "Return Reason"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/BillLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "flag": {
+            "type": "string",
+            "title": "Flag",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "status",
+          "supplier_party_id",
+          "supplier_document_kind",
+          "supplier_bill_number",
+          "supplier_bill_date",
+          "bill_date",
+          "taxable_value",
+          "bill_total",
+          "created_at",
+          "updated_at",
+          "supplier_gstin_id",
+          "company_gst_registration_id",
+          "reverse_charge",
+          "place_of_supply_state",
+          "supplier_irn",
+          "cgst",
+          "sgst",
+          "igst",
+          "cess",
+          "round_off",
+          "notes",
+          "return_reason",
+          "lines"
+        ],
+        "title": "BillOut"
+      },
+      "BillSummary": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "returned",
+              "rejected",
+              "approved",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "supplier_party_id": {
+            "type": "integer",
+            "title": "Supplier Party Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name",
+            "default": ""
+          },
+          "supplier_document_kind": {
+            "type": "string",
+            "enum": [
+              "gst_invoice",
+              "other_commercial_document"
+            ],
+            "title": "Supplier Document Kind"
+          },
+          "supplier_bill_number": {
+            "type": "string",
+            "title": "Supplier Bill Number"
+          },
+          "supplier_bill_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Supplier Bill Date"
+          },
+          "bill_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Bill Date"
+          },
+          "taxable_value": {
+            "type": "string",
+            "title": "Taxable Value"
+          },
+          "bill_total": {
+            "type": "string",
+            "title": "Bill Total"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "status",
+          "supplier_party_id",
+          "supplier_document_kind",
+          "supplier_bill_number",
+          "supplier_bill_date",
+          "bill_date",
+          "taxable_value",
+          "bill_total",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "BillSummary"
+      },
+      "BillableChargeOut": {
+        "properties": {
+          "receipt_charge_id": {
+            "type": "integer",
+            "title": "Receipt Charge Id"
+          },
+          "receipt_id": {
+            "type": "integer",
+            "title": "Receipt Id"
+          },
+          "receipt_number": {
+            "type": "string",
+            "title": "Receipt Number"
+          },
+          "receipt_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Receipt Date"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "billed_amount": {
+            "type": "string",
+            "title": "Billed Amount"
+          },
+          "unbilled_amount": {
+            "type": "string",
+            "title": "Unbilled Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receipt_charge_id",
+          "receipt_id",
+          "receipt_number",
+          "receipt_date",
+          "kind",
+          "amount",
+          "billed_amount",
+          "unbilled_amount"
+        ],
+        "title": "BillableChargeOut"
+      },
+      "BillableLineOut": {
+        "properties": {
+          "receipt_line_id": {
+            "type": "integer",
+            "title": "Receipt Line Id"
+          },
+          "receipt_id": {
+            "type": "integer",
+            "title": "Receipt Id"
+          },
+          "receipt_number": {
+            "type": "string",
+            "title": "Receipt Number"
+          },
+          "receipt_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Receipt Date"
+          },
+          "variant_id": {
+            "type": "integer",
+            "title": "Variant Id"
+          },
+          "grn_rate": {
+            "type": "string",
+            "title": "Grn Rate"
+          },
+          "base_quantity": {
+            "type": "string",
+            "title": "Base Quantity"
+          },
+          "billed_quantity": {
+            "type": "string",
+            "title": "Billed Quantity"
+          },
+          "billable_quantity": {
+            "type": "string",
+            "title": "Billable Quantity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receipt_line_id",
+          "receipt_id",
+          "receipt_number",
+          "receipt_date",
+          "variant_id",
+          "grn_rate",
+          "base_quantity",
+          "billed_quantity",
+          "billable_quantity"
+        ],
+        "title": "BillableLineOut"
+      },
+      "BillableOut": {
+        "properties": {
+          "supplier_party_id": {
+            "type": "integer",
+            "title": "Supplier Party Id"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/BillableLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/BillableChargeOut"
+            },
+            "type": "array",
+            "title": "Charges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "supplier_party_id",
+          "lines",
+          "charges"
+        ],
+        "title": "BillableOut"
+      },
       "BrandIn": {
         "properties": {
           "name": {
@@ -4537,6 +8457,203 @@
         ],
         "title": "BusinessGroupOut"
       },
+      "CancelIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "CancelIn"
+      },
+      "ChargeShareOut": {
+        "properties": {
+          "receipt_line_id": {
+            "type": "integer",
+            "title": "Receipt Line Id"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receipt_line_id",
+          "amount"
+        ],
+        "title": "ChargeShareOut"
+      },
+      "ClaimOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "receipt_id": {
+            "type": "integer",
+            "title": "Receipt Id"
+          },
+          "receipt_line_id": {
+            "type": "integer",
+            "title": "Receipt Line Id"
+          },
+          "party_kind": {
+            "type": "string",
+            "enum": [
+              "supplier",
+              "transporter"
+            ],
+            "title": "Party Kind"
+          },
+          "party_id": {
+            "type": "integer",
+            "title": "Party Id"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "written_off_amount": {
+            "type": "string",
+            "title": "Written Off Amount"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "partly_written_off",
+              "written_off",
+              "settled"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "open_balance": {
+            "type": "string",
+            "title": "Open Balance",
+            "default": "0"
+          },
+          "party_name": {
+            "type": "string",
+            "title": "Party Name",
+            "default": ""
+          },
+          "receipt_number": {
+            "type": "string",
+            "title": "Receipt Number",
+            "default": ""
+          },
+          "receipt_line_no": {
+            "type": "integer",
+            "title": "Receipt Line No",
+            "default": 0
+          },
+          "variant_name": {
+            "type": "string",
+            "title": "Variant Name",
+            "default": ""
+          },
+          "write_offs": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimWriteOffOut"
+            },
+            "type": "array",
+            "title": "Write Offs",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "receipt_id",
+          "receipt_line_id",
+          "party_kind",
+          "party_id",
+          "quantity",
+          "amount",
+          "written_off_amount",
+          "status",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ClaimOut"
+      },
+      "ClaimWriteOffOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "returned"
+            ],
+            "title": "Status"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "amount",
+          "reason",
+          "status",
+          "created_at"
+        ],
+        "title": "ClaimWriteOffOut",
+        "description": "One write-off in the history of a claim."
+      },
       "CompanyIn": {
         "properties": {
           "legal_name": {
@@ -4630,6 +8747,27 @@
           "state_code"
         ],
         "title": "CompanyOut"
+      },
+      "ConfirmIn": {
+        "properties": {
+          "reference": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Reference",
+            "description": "The reference that the supplier gave"
+          },
+          "confirmed_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Confirmed On"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reference",
+          "confirmed_on"
+        ],
+        "title": "ConfirmIn"
       },
       "ConversionIn": {
         "properties": {
@@ -5101,6 +9239,328 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "LandedChargeOut": {
+        "properties": {
+          "trip_charge_id": {
+            "type": "integer",
+            "title": "Trip Charge Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "shares": {
+            "items": {
+              "$ref": "#/components/schemas/ChargeShareOut"
+            },
+            "type": "array",
+            "title": "Shares"
+          },
+          "removed_receipt_line_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Removed Receipt Line Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trip_charge_id",
+          "kind",
+          "amount",
+          "method",
+          "shares",
+          "removed_receipt_line_ids"
+        ],
+        "title": "LandedChargeOut"
+      },
+      "LandedCostOut": {
+        "properties": {
+          "receipt_id": {
+            "type": "integer",
+            "title": "Receipt Id"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "flag": {
+            "type": "string",
+            "title": "Flag"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LandedLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/LandedChargeOut"
+            },
+            "type": "array",
+            "title": "Charges"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/LandedTotalsOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receipt_id",
+          "source",
+          "flag",
+          "lines",
+          "charges",
+          "totals"
+        ],
+        "title": "LandedCostOut"
+      },
+      "LandedLineOut": {
+        "properties": {
+          "receipt_line_id": {
+            "type": "integer",
+            "title": "Receipt Line Id"
+          },
+          "line_no": {
+            "type": "integer",
+            "title": "Line No"
+          },
+          "trip_line_id": {
+            "type": "integer",
+            "title": "Trip Line Id"
+          },
+          "variant_id": {
+            "type": "integer",
+            "title": "Variant Id"
+          },
+          "base_quantity": {
+            "type": "string",
+            "title": "Base Quantity"
+          },
+          "normal_loss_qty": {
+            "type": "string",
+            "title": "Normal Loss Qty"
+          },
+          "abnormal_loss_qty": {
+            "type": "string",
+            "title": "Abnormal Loss Qty"
+          },
+          "excess": {
+            "type": "boolean",
+            "title": "Excess"
+          },
+          "weight_per_unit_kg": {
+            "type": "string",
+            "title": "Weight Per Unit Kg"
+          },
+          "tolerance_pct": {
+            "type": "string",
+            "title": "Tolerance Pct"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
+          "goods_value": {
+            "type": "string",
+            "title": "Goods Value"
+          },
+          "non_creditable_tax": {
+            "type": "string",
+            "title": "Non Creditable Tax"
+          },
+          "line_costs": {
+            "type": "string",
+            "title": "Line Costs"
+          },
+          "charge_share": {
+            "type": "string",
+            "title": "Charge Share"
+          },
+          "total_cost": {
+            "type": "string",
+            "title": "Total Cost"
+          },
+          "abnormal_value": {
+            "type": "string",
+            "title": "Abnormal Value"
+          },
+          "landed_value": {
+            "type": "string",
+            "title": "Landed Value"
+          },
+          "landed_unit_cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landed Unit Cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receipt_line_id",
+          "line_no",
+          "trip_line_id",
+          "variant_id",
+          "base_quantity",
+          "normal_loss_qty",
+          "abnormal_loss_qty",
+          "excess",
+          "weight_per_unit_kg",
+          "tolerance_pct",
+          "rate",
+          "goods_value",
+          "non_creditable_tax",
+          "line_costs",
+          "charge_share",
+          "total_cost",
+          "abnormal_value",
+          "landed_value",
+          "landed_unit_cost"
+        ],
+        "title": "LandedLineOut"
+      },
+      "LandedTotalsOut": {
+        "properties": {
+          "goods_value": {
+            "type": "string",
+            "title": "Goods Value"
+          },
+          "non_creditable_tax": {
+            "type": "string",
+            "title": "Non Creditable Tax"
+          },
+          "line_costs": {
+            "type": "string",
+            "title": "Line Costs"
+          },
+          "charge_share": {
+            "type": "string",
+            "title": "Charge Share"
+          },
+          "total_cost": {
+            "type": "string",
+            "title": "Total Cost"
+          },
+          "abnormal_value": {
+            "type": "string",
+            "title": "Abnormal Value"
+          },
+          "landed_value": {
+            "type": "string",
+            "title": "Landed Value"
+          }
+        },
+        "type": "object",
+        "required": [
+          "goods_value",
+          "non_creditable_tax",
+          "line_costs",
+          "charge_share",
+          "total_cost",
+          "abnormal_value",
+          "landed_value"
+        ],
+        "title": "LandedTotalsOut"
+      },
+      "LineCostIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "freight",
+              "trip_charge",
+              "unloading_labour",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "payee_party_id": {
+            "type": "integer",
+            "title": "Payee Party Id"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "payee_party_id",
+          "amount"
+        ],
+        "title": "LineCostIn"
+      },
+      "LineCostOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "freight",
+              "trip_charge",
+              "unloading_labour",
+              "other"
+            ],
+            "title": "Kind"
+          },
+          "payee_party_id": {
+            "type": "integer",
+            "title": "Payee Party Id"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "payee_party_id",
+          "amount",
+          "description"
+        ],
+        "title": "LineCostOut"
+      },
       "LocationIn": {
         "properties": {
           "code": {
@@ -5257,6 +9717,61 @@
         "type": "object",
         "title": "LocationPatch"
       },
+      "ManualShareIn": {
+        "properties": {
+          "trip_charge_id": {
+            "type": "integer",
+            "title": "Trip Charge Id"
+          },
+          "trip_line_id": {
+            "type": "integer",
+            "title": "Trip Line Id"
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trip_charge_id",
+          "trip_line_id",
+          "amount"
+        ],
+        "title": "ManualShareIn",
+        "description": "The share of a `manual` trip charge on one trip line."
+      },
+      "ManualShareOut": {
+        "properties": {
+          "trip_charge_id": {
+            "type": "integer",
+            "title": "Trip Charge Id"
+          },
+          "trip_line_id": {
+            "type": "integer",
+            "title": "Trip Line Id"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "trip_charge_id",
+          "trip_line_id",
+          "amount"
+        ],
+        "title": "ManualShareOut"
+      },
       "MeOut": {
         "properties": {
           "id": {
@@ -5296,6 +9811,751 @@
           "full_name"
         ],
         "title": "MeOut"
+      },
+      "OpenOrderLineOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "line_no": {
+            "type": "integer",
+            "title": "Line No"
+          },
+          "order_id": {
+            "type": "integer",
+            "title": "Order Id"
+          },
+          "order_number": {
+            "type": "string",
+            "title": "Order Number"
+          },
+          "supplier_party_id": {
+            "type": "integer",
+            "title": "Supplier Party Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name"
+          },
+          "destination_kind": {
+            "type": "string",
+            "enum": [
+              "yard",
+              "direct_delivery"
+            ],
+            "title": "Destination Kind"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "customer_site_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Site Id"
+          },
+          "variant_id": {
+            "type": "integer",
+            "title": "Variant Id"
+          },
+          "variant_name": {
+            "type": "string",
+            "title": "Variant Name"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "received_quantity": {
+            "type": "string",
+            "title": "Received Quantity"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
+          "freight_inclusion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "included",
+                  "separate",
+                  "not_applicable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freight Inclusion"
+          },
+          "unloading_inclusion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "included",
+                  "separate",
+                  "not_applicable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unloading Inclusion"
+          },
+          "other_inclusion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "included",
+                  "separate",
+                  "not_applicable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Inclusion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "line_no",
+          "order_id",
+          "order_number",
+          "supplier_party_id",
+          "supplier_name",
+          "destination_kind",
+          "location_id",
+          "customer_site_id",
+          "variant_id",
+          "variant_name",
+          "quantity",
+          "received_quantity",
+          "rate",
+          "freight_inclusion",
+          "unloading_inclusion",
+          "other_inclusion"
+        ],
+        "title": "OpenOrderLineOut",
+        "description": "One line of an approved or confirmed order, with the order facts. For the receipt screen."
+      },
+      "OrderIn": {
+        "properties": {
+          "supplier_party_id": {
+            "type": "integer",
+            "title": "Supplier Party Id"
+          },
+          "order_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Order Date"
+          },
+          "expected_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Date"
+          },
+          "destination_kind": {
+            "type": "string",
+            "enum": [
+              "yard",
+              "direct_delivery"
+            ],
+            "title": "Destination Kind"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "customer_site_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Site Id"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Notes",
+            "default": ""
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/OrderLineIn"
+            },
+            "type": "array",
+            "title": "Lines",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "supplier_party_id",
+          "order_date",
+          "destination_kind"
+        ],
+        "title": "OrderIn"
+      },
+      "OrderLineIn": {
+        "properties": {
+          "variant_id": {
+            "type": "integer",
+            "title": "Variant Id"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Rate"
+          },
+          "freight_inclusion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "included",
+                  "separate",
+                  "not_applicable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freight Inclusion"
+          },
+          "unloading_inclusion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "included",
+                  "separate",
+                  "not_applicable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unloading Inclusion"
+          },
+          "other_inclusion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "included",
+                  "separate",
+                  "not_applicable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Inclusion"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variant_id",
+          "quantity",
+          "rate"
+        ],
+        "title": "OrderLineIn"
+      },
+      "OrderLineOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "line_no": {
+            "type": "integer",
+            "title": "Line No"
+          },
+          "variant_id": {
+            "type": "integer",
+            "title": "Variant Id"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "freight_inclusion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "included",
+                  "separate",
+                  "not_applicable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freight Inclusion"
+          },
+          "unloading_inclusion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "included",
+                  "separate",
+                  "not_applicable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unloading Inclusion"
+          },
+          "other_inclusion": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "included",
+                  "separate",
+                  "not_applicable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Other Inclusion"
+          },
+          "received_quantity": {
+            "type": "string",
+            "title": "Received Quantity",
+            "default": "0"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "line_no",
+          "variant_id",
+          "quantity",
+          "rate",
+          "amount",
+          "freight_inclusion",
+          "unloading_inclusion",
+          "other_inclusion"
+        ],
+        "title": "OrderLineOut"
+      },
+      "OrderOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "supplier_party_id": {
+            "type": "integer",
+            "title": "Supplier Party Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name",
+            "default": ""
+          },
+          "order_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Order Date"
+          },
+          "expected_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Date"
+          },
+          "destination_kind": {
+            "type": "string",
+            "enum": [
+              "yard",
+              "direct_delivery"
+            ],
+            "title": "Destination Kind"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "customer_site_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Site Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "returned",
+              "rejected",
+              "approved",
+              "confirmed",
+              "closed",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "supplier_confirmation_ref": {
+            "type": "string",
+            "title": "Supplier Confirmation Ref"
+          },
+          "supplier_confirmed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Confirmed On"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "return_reason": {
+            "type": "string",
+            "title": "Return Reason"
+          },
+          "total_amount": {
+            "type": "string",
+            "title": "Total Amount",
+            "default": "0"
+          },
+          "location_name": {
+            "type": "string",
+            "title": "Location Name",
+            "default": ""
+          },
+          "customer_party_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Party Id"
+          },
+          "customer_name": {
+            "type": "string",
+            "title": "Customer Name",
+            "default": ""
+          },
+          "customer_site_name": {
+            "type": "string",
+            "title": "Customer Site Name",
+            "default": ""
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/OrderLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "supplier_party_id",
+          "order_date",
+          "expected_date",
+          "destination_kind",
+          "location_id",
+          "customer_site_id",
+          "status",
+          "supplier_confirmation_ref",
+          "supplier_confirmed_on",
+          "notes",
+          "return_reason",
+          "created_at",
+          "updated_at",
+          "lines"
+        ],
+        "title": "OrderOut"
+      },
+      "OrderSummary": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "supplier_party_id": {
+            "type": "integer",
+            "title": "Supplier Party Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name",
+            "default": ""
+          },
+          "order_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Order Date"
+          },
+          "expected_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Date"
+          },
+          "destination_kind": {
+            "type": "string",
+            "enum": [
+              "yard",
+              "direct_delivery"
+            ],
+            "title": "Destination Kind"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "customer_site_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Site Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "returned",
+              "rejected",
+              "approved",
+              "confirmed",
+              "closed",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "supplier_confirmation_ref": {
+            "type": "string",
+            "title": "Supplier Confirmation Ref"
+          },
+          "supplier_confirmed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Confirmed On"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "return_reason": {
+            "type": "string",
+            "title": "Return Reason"
+          },
+          "total_amount": {
+            "type": "string",
+            "title": "Total Amount",
+            "default": "0"
+          },
+          "location_name": {
+            "type": "string",
+            "title": "Location Name",
+            "default": ""
+          },
+          "customer_party_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Party Id"
+          },
+          "customer_name": {
+            "type": "string",
+            "title": "Customer Name",
+            "default": ""
+          },
+          "customer_site_name": {
+            "type": "string",
+            "title": "Customer Site Name",
+            "default": ""
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "supplier_party_id",
+          "order_date",
+          "expected_date",
+          "destination_kind",
+          "location_id",
+          "customer_site_id",
+          "status",
+          "supplier_confirmation_ref",
+          "supplier_confirmed_on",
+          "notes",
+          "return_reason",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "OrderSummary"
       },
       "PartyDetailOut": {
         "properties": {
@@ -5950,20 +11210,757 @@
         "type": "object",
         "title": "ProductPatch"
       },
-      "ReasonIn": {
+      "ReceiptIn": {
         "properties": {
-          "reason": {
+          "trip_id": {
+            "type": "integer",
+            "title": "Trip Id"
+          },
+          "receipt_date": {
             "type": "string",
-            "maxLength": 500,
-            "minLength": 5,
-            "title": "Reason"
+            "format": "date",
+            "title": "Receipt Date"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Location Id"
+          },
+          "supplier_document_kind": {
+            "type": "string",
+            "enum": [
+              "gst_invoice",
+              "other_commercial_document",
+              "none"
+            ],
+            "title": "Supplier Document Kind",
+            "default": "none"
+          },
+          "supplier_document_number": {
+            "type": "string",
+            "maxLength": 100,
+            "title": "Supplier Document Number",
+            "default": ""
+          },
+          "supplier_document_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Document Date"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "title": "Notes",
+            "default": ""
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLineIn"
+            },
+            "type": "array",
+            "title": "Lines",
+            "default": []
+          },
+          "manual_shares": {
+            "items": {
+              "$ref": "#/components/schemas/ManualShareIn"
+            },
+            "type": "array",
+            "title": "Manual Shares",
+            "default": []
           }
         },
         "type": "object",
         "required": [
-          "reason"
+          "trip_id",
+          "receipt_date"
         ],
-        "title": "ReasonIn"
+        "title": "ReceiptIn"
+      },
+      "ReceiptLineIn": {
+        "properties": {
+          "trip_line_id": {
+            "type": "integer",
+            "title": "Trip Line Id"
+          },
+          "order_line_id": {
+            "type": "integer",
+            "title": "Order Line Id"
+          },
+          "qty_declared": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty Declared"
+          },
+          "qty_accepted": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Qty Accepted"
+          },
+          "qty_damaged": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Qty Damaged",
+            "default": "0"
+          },
+          "qty_received": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qty Received"
+          },
+          "non_creditable_tax": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Non Creditable Tax",
+            "default": "0"
+          },
+          "claim_party": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "supplier",
+                  "transporter"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim Party"
+          },
+          "costs": {
+            "items": {
+              "$ref": "#/components/schemas/LineCostIn"
+            },
+            "type": "array",
+            "title": "Costs",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "trip_line_id",
+          "order_line_id",
+          "qty_accepted"
+        ],
+        "title": "ReceiptLineIn"
+      },
+      "ReceiptLineOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "line_no": {
+            "type": "integer",
+            "title": "Line No"
+          },
+          "trip_line_id": {
+            "type": "integer",
+            "title": "Trip Line Id"
+          },
+          "order_line_id": {
+            "type": "integer",
+            "title": "Order Line Id"
+          },
+          "variant_id": {
+            "type": "integer",
+            "title": "Variant Id"
+          },
+          "qty_declared": {
+            "type": "string",
+            "title": "Qty Declared"
+          },
+          "qty_received": {
+            "type": "string",
+            "title": "Qty Received"
+          },
+          "qty_accepted": {
+            "type": "string",
+            "title": "Qty Accepted"
+          },
+          "qty_damaged": {
+            "type": "string",
+            "title": "Qty Damaged"
+          },
+          "non_creditable_tax": {
+            "type": "string",
+            "title": "Non Creditable Tax"
+          },
+          "claim_party": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "supplier",
+                  "transporter"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Claim Party"
+          },
+          "costs": {
+            "items": {
+              "$ref": "#/components/schemas/LineCostOut"
+            },
+            "type": "array",
+            "title": "Costs"
+          },
+          "billed_quantity": {
+            "type": "string",
+            "title": "Billed Quantity",
+            "default": "0"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          },
+          "base_quantity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Base Quantity"
+          },
+          "normal_loss_qty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Normal Loss Qty"
+          },
+          "abnormal_loss_qty": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abnormal Loss Qty"
+          },
+          "weight_per_unit_kg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Per Unit Kg"
+          },
+          "tolerance_pct": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tolerance Pct"
+          },
+          "goods_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Goods Value"
+          },
+          "line_costs": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line Costs"
+          },
+          "charge_share": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Charge Share"
+          },
+          "total_cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Cost"
+          },
+          "abnormal_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Abnormal Value"
+          },
+          "landed_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landed Value"
+          },
+          "landed_unit_cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landed Unit Cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "line_no",
+          "trip_line_id",
+          "order_line_id",
+          "variant_id",
+          "qty_declared",
+          "qty_received",
+          "qty_accepted",
+          "qty_damaged",
+          "non_creditable_tax",
+          "claim_party",
+          "costs",
+          "rate",
+          "base_quantity",
+          "normal_loss_qty",
+          "abnormal_loss_qty",
+          "weight_per_unit_kg",
+          "tolerance_pct",
+          "goods_value",
+          "line_costs",
+          "charge_share",
+          "total_cost",
+          "abnormal_value",
+          "landed_value",
+          "landed_unit_cost"
+        ],
+        "title": "ReceiptLineOut"
+      },
+      "ReceiptOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "trip_id": {
+            "type": "integer",
+            "title": "Trip Id"
+          },
+          "supplier_party_id": {
+            "type": "integer",
+            "title": "Supplier Party Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name",
+            "default": ""
+          },
+          "receipt_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Receipt Date"
+          },
+          "location_id": {
+            "type": "integer",
+            "title": "Location Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "returned",
+              "rejected",
+              "approved",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "total_cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Cost"
+          },
+          "total_abnormal_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Abnormal Value"
+          },
+          "total_landed_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Landed Value"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "supplier_document_kind": {
+            "type": "string",
+            "enum": [
+              "gst_invoice",
+              "other_commercial_document",
+              "none"
+            ],
+            "title": "Supplier Document Kind"
+          },
+          "supplier_document_number": {
+            "type": "string",
+            "title": "Supplier Document Number"
+          },
+          "supplier_document_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Document Date"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "return_reason": {
+            "type": "string",
+            "title": "Return Reason"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReceiptLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "manual_shares": {
+            "items": {
+              "$ref": "#/components/schemas/ManualShareOut"
+            },
+            "type": "array",
+            "title": "Manual Shares",
+            "default": []
+          },
+          "bill_status": {
+            "type": "string",
+            "enum": [
+              "unbilled",
+              "part_billed",
+              "billed"
+            ],
+            "title": "Bill Status",
+            "default": "unbilled"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "trip_id",
+          "supplier_party_id",
+          "receipt_date",
+          "location_id",
+          "status",
+          "total_cost",
+          "total_abnormal_value",
+          "total_landed_value",
+          "created_at",
+          "updated_at",
+          "supplier_document_kind",
+          "supplier_document_number",
+          "supplier_document_date",
+          "notes",
+          "return_reason",
+          "lines"
+        ],
+        "title": "ReceiptOut"
+      },
+      "ReceiptSummary": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "trip_id": {
+            "type": "integer",
+            "title": "Trip Id"
+          },
+          "supplier_party_id": {
+            "type": "integer",
+            "title": "Supplier Party Id"
+          },
+          "supplier_name": {
+            "type": "string",
+            "title": "Supplier Name",
+            "default": ""
+          },
+          "receipt_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Receipt Date"
+          },
+          "location_id": {
+            "type": "integer",
+            "title": "Location Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "returned",
+              "rejected",
+              "approved",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "total_cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Cost"
+          },
+          "total_abnormal_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Abnormal Value"
+          },
+          "total_landed_value": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total Landed Value"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "trip_id",
+          "supplier_party_id",
+          "receipt_date",
+          "location_id",
+          "status",
+          "total_cost",
+          "total_abnormal_value",
+          "total_landed_value",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "ReceiptSummary"
+      },
+      "ReceivableTripOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "vehicle_number": {
+            "type": "string",
+            "title": "Vehicle Number"
+          },
+          "driver_name": {
+            "type": "string",
+            "title": "Driver Name"
+          },
+          "dispatch_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Dispatch Date"
+          },
+          "line_count": {
+            "type": "integer",
+            "title": "Line Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "vehicle_number",
+          "driver_name",
+          "dispatch_date",
+          "line_count"
+        ],
+        "title": "ReceivableTripOut",
+        "description": "A trip that can get a goods receipt now."
       },
       "RoleIn": {
         "properties": {
@@ -6219,6 +12216,765 @@
         },
         "type": "object",
         "title": "SitePatch"
+      },
+      "TransferIn": {
+        "properties": {
+          "transfer_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Transfer Date"
+          },
+          "from_location_id": {
+            "type": "integer",
+            "title": "From Location Id"
+          },
+          "to_location_id": {
+            "type": "integer",
+            "title": "To Location Id"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "default": ""
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/TransferLineIn"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "transfer_date",
+          "from_location_id",
+          "to_location_id",
+          "lines"
+        ],
+        "title": "TransferIn"
+      },
+      "TransferLineIn": {
+        "properties": {
+          "variant_id": {
+            "type": "integer",
+            "title": "Variant Id"
+          },
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity"
+          },
+          "lot_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lot Id",
+            "description": "Needed only when the stock leaves 'in transit'"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variant_id",
+          "quantity"
+        ],
+        "title": "TransferLineIn"
+      },
+      "TransferLineOut": {
+        "properties": {
+          "line_no": {
+            "type": "integer",
+            "title": "Line No"
+          },
+          "variant_id": {
+            "type": "integer",
+            "title": "Variant Id"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "lot_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lot Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line_no",
+          "variant_id",
+          "quantity",
+          "lot_id"
+        ],
+        "title": "TransferLineOut"
+      },
+      "TransferOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "transfer_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Transfer Date"
+          },
+          "from_location_id": {
+            "type": "integer",
+            "title": "From Location Id"
+          },
+          "to_location_id": {
+            "type": "integer",
+            "title": "To Location Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "pending",
+              "returned",
+              "rejected",
+              "approved",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "return_reason": {
+            "type": "string",
+            "title": "Return Reason"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/TransferLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "transfer_date",
+          "from_location_id",
+          "to_location_id",
+          "status",
+          "reason",
+          "return_reason",
+          "lines"
+        ],
+        "title": "TransferOut"
+      },
+      "TripCancelIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "TripCancelIn"
+      },
+      "TripChargeIn": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "charge_kind": {
+            "type": "string",
+            "enum": [
+              "freight",
+              "trip_charge",
+              "unloading_labour",
+              "other"
+            ],
+            "title": "Charge Kind"
+          },
+          "payee_party_id": {
+            "type": "integer",
+            "title": "Payee Party Id"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "per_unit",
+              "per_trip",
+              "per_kg"
+            ],
+            "title": "Basis"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Rate"
+          },
+          "allocation_method": {
+            "type": "string",
+            "enum": [
+              "weight",
+              "quantity",
+              "value",
+              "manual"
+            ],
+            "title": "Allocation Method",
+            "default": "weight"
+          },
+          "allocation_reason": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Allocation Reason",
+            "default": ""
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Description",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "charge_kind",
+          "payee_party_id",
+          "basis",
+          "rate"
+        ],
+        "title": "TripChargeIn",
+        "description": "The client sends the rate. The server calculates the amount."
+      },
+      "TripChargeOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "charge_kind": {
+            "type": "string",
+            "enum": [
+              "freight",
+              "trip_charge",
+              "unloading_labour",
+              "other"
+            ],
+            "title": "Charge Kind"
+          },
+          "payee_party_id": {
+            "type": "integer",
+            "title": "Payee Party Id"
+          },
+          "basis": {
+            "type": "string",
+            "enum": [
+              "per_unit",
+              "per_trip",
+              "per_kg"
+            ],
+            "title": "Basis"
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "allocation_method": {
+            "type": "string",
+            "enum": [
+              "weight",
+              "quantity",
+              "value",
+              "manual"
+            ],
+            "title": "Allocation Method"
+          },
+          "allocation_reason": {
+            "type": "string",
+            "title": "Allocation Reason"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "charge_kind",
+          "payee_party_id",
+          "basis",
+          "rate",
+          "amount",
+          "allocation_method",
+          "allocation_reason",
+          "description"
+        ],
+        "title": "TripChargeOut"
+      },
+      "TripIn": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "purchase",
+              "direct",
+              "transfer",
+              "outbound"
+            ],
+            "title": "Kind"
+          },
+          "transporter_party_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transporter Party Id"
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Id"
+          },
+          "vehicle_number": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Vehicle Number",
+            "default": ""
+          },
+          "driver_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Driver Id"
+          },
+          "driver_name": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Driver Name",
+            "default": ""
+          },
+          "dispatch_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Dispatch Date"
+          },
+          "eway_bill_number": {
+            "type": "string",
+            "maxLength": 20,
+            "title": "Eway Bill Number",
+            "default": ""
+          },
+          "eway_bill_valid_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eway Bill Valid Until"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes",
+            "default": ""
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/TripLineIn"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Lines"
+          },
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/TripChargeIn"
+            },
+            "type": "array",
+            "title": "Charges",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "dispatch_date",
+          "lines"
+        ],
+        "title": "TripIn"
+      },
+      "TripLineIn": {
+        "properties": {
+          "line_no": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line No"
+          },
+          "variant_id": {
+            "type": "integer",
+            "title": "Variant Id"
+          },
+          "dispatched_quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Dispatched Quantity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variant_id",
+          "dispatched_quantity"
+        ],
+        "title": "TripLineIn"
+      },
+      "TripLineOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "line_no": {
+            "type": "integer",
+            "title": "Line No"
+          },
+          "variant_id": {
+            "type": "integer",
+            "title": "Variant Id"
+          },
+          "dispatched_quantity": {
+            "type": "string",
+            "title": "Dispatched Quantity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "line_no",
+          "variant_id",
+          "dispatched_quantity"
+        ],
+        "title": "TripLineOut"
+      },
+      "TripListOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "purchase",
+              "direct",
+              "transfer",
+              "outbound"
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "locked",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "transporter_party_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transporter Party Id"
+          },
+          "vehicle_number": {
+            "type": "string",
+            "title": "Vehicle Number"
+          },
+          "driver_name": {
+            "type": "string",
+            "title": "Driver Name"
+          },
+          "dispatch_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Dispatch Date"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "status",
+          "transporter_party_id",
+          "vehicle_number",
+          "driver_name",
+          "dispatch_date"
+        ],
+        "title": "TripListOut",
+        "description": "A row of the trip list, without lines and charges."
+      },
+      "TripOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "purchase",
+              "direct",
+              "transfer",
+              "outbound"
+            ],
+            "title": "Kind"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "locked",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "transporter_party_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transporter Party Id"
+          },
+          "vehicle_number": {
+            "type": "string",
+            "title": "Vehicle Number"
+          },
+          "driver_name": {
+            "type": "string",
+            "title": "Driver Name"
+          },
+          "dispatch_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Dispatch Date"
+          },
+          "vehicle_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Vehicle Id"
+          },
+          "driver_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Driver Id"
+          },
+          "eway_bill_number": {
+            "type": "string",
+            "title": "Eway Bill Number"
+          },
+          "eway_bill_valid_until": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eway Bill Valid Until"
+          },
+          "cancel_reason": {
+            "type": "string",
+            "title": "Cancel Reason"
+          },
+          "locked_by_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked By Type"
+          },
+          "locked_by_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Locked By Id"
+          },
+          "notes": {
+            "type": "string",
+            "title": "Notes"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/TripLineOut"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/TripChargeOut"
+            },
+            "type": "array",
+            "title": "Charges"
+          },
+          "total_quantity": {
+            "type": "string",
+            "title": "Total Quantity"
+          },
+          "total_weight_kg": {
+            "type": "string",
+            "title": "Total Weight Kg"
+          },
+          "total_charges": {
+            "type": "string",
+            "title": "Total Charges"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "status",
+          "transporter_party_id",
+          "vehicle_number",
+          "driver_name",
+          "dispatch_date",
+          "vehicle_id",
+          "driver_id",
+          "eway_bill_number",
+          "eway_bill_valid_until",
+          "cancel_reason",
+          "locked_by_type",
+          "locked_by_id",
+          "notes",
+          "lines",
+          "charges",
+          "total_quantity",
+          "total_weight_kg",
+          "total_charges"
+        ],
+        "title": "TripOut"
       },
       "UnitIn": {
         "properties": {
@@ -7044,6 +13800,160 @@
         },
         "type": "object",
         "title": "VehiclePatch"
+      },
+      "WriteOffIn": {
+        "properties": {
+          "amount": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Amount"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "amount",
+          "reason"
+        ],
+        "title": "WriteOffIn"
+      },
+      "WriteOffOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "claim_id": {
+            "type": "integer",
+            "title": "Claim Id"
+          },
+          "write_off_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Write Off Date"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "approved",
+              "rejected",
+              "returned"
+            ],
+            "title": "Status"
+          },
+          "return_reason": {
+            "type": "string",
+            "title": "Return Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "claim_id",
+          "write_off_date",
+          "amount",
+          "reason",
+          "status",
+          "return_reason"
+        ],
+        "title": "WriteOffOut"
+      },
+      "app__modules__platform__approvals_router__ReasonIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ReasonIn"
+      },
+      "app__modules__platform__schemas__ReasonIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 5,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ReasonIn"
+      },
+      "app__modules__purchasing__bill_schemas__ReasonIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ReasonIn"
+      },
+      "app__modules__purchasing__receipt_schemas__ReasonIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ReasonIn"
+      },
+      "app__modules__purchasing__schemas__ReasonIn": {
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reason"
+        ],
+        "title": "ReasonIn"
       }
     },
     "securitySchemes": {

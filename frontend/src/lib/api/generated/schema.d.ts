@@ -875,6 +875,515 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/transfers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Transfers */
+        get: operations["list_transfers_api_v1_inventory_transfers_get"];
+        put?: never;
+        /** Create Transfer */
+        post: operations["create_transfer_api_v1_inventory_transfers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/transfers/{transfer_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Transfer */
+        get: operations["get_transfer_api_v1_inventory_transfers__transfer_id__get"];
+        /** Update Transfer */
+        put: operations["update_transfer_api_v1_inventory_transfers__transfer_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/transfers/{transfer_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Transfer */
+        post: operations["submit_transfer_api_v1_inventory_transfers__transfer_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/transfers/{transfer_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Transfer */
+        post: operations["cancel_transfer_api_v1_inventory_transfers__transfer_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Adjustments */
+        get: operations["list_adjustments_api_v1_inventory_adjustments_get"];
+        put?: never;
+        /** Create Adjustment */
+        post: operations["create_adjustment_api_v1_inventory_adjustments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/adjustments/{adjustment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Adjustment */
+        get: operations["get_adjustment_api_v1_inventory_adjustments__adjustment_id__get"];
+        /** Update Adjustment */
+        put: operations["update_adjustment_api_v1_inventory_adjustments__adjustment_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/adjustments/{adjustment_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Adjustment */
+        post: operations["submit_adjustment_api_v1_inventory_adjustments__adjustment_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/adjustments/{adjustment_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Adjustment */
+        post: operations["cancel_adjustment_api_v1_inventory_adjustments__adjustment_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Orders */
+        get: operations["list_orders_api_v1_purchasing_orders_get"];
+        put?: never;
+        /** Create Order */
+        post: operations["create_order_api_v1_purchasing_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/order-lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Order Lines
+         * @description Lines of approved or confirmed orders (with `open=true`), for the receipt screen.
+         */
+        get: operations["list_order_lines_api_v1_purchasing_order_lines_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/orders/{order_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Order */
+        get: operations["get_order_api_v1_purchasing_orders__order_id__get"];
+        /** Update Order */
+        put: operations["update_order_api_v1_purchasing_orders__order_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/orders/{order_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Order */
+        post: operations["submit_order_api_v1_purchasing_orders__order_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/orders/{order_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm Order */
+        post: operations["confirm_order_api_v1_purchasing_orders__order_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/orders/{order_id}/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close Order */
+        post: operations["close_order_api_v1_purchasing_orders__order_id__close_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/orders/{order_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Order */
+        post: operations["cancel_order_api_v1_purchasing_orders__order_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Receipts */
+        get: operations["list_receipts_api_v1_purchasing_receipts_get"];
+        put?: never;
+        /** Create Receipt */
+        post: operations["create_receipt_api_v1_purchasing_receipts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/receivable-trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Receivable Trips
+         * @description Trips that can get a goods receipt now: open, purchase or direct, no live receipt.
+         */
+        get: operations["list_receivable_trips_api_v1_purchasing_receivable_trips_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/receipts/{receipt_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Receipt */
+        get: operations["get_receipt_api_v1_purchasing_receipts__receipt_id__get"];
+        /** Update Receipt */
+        put: operations["update_receipt_api_v1_purchasing_receipts__receipt_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/receipts/{receipt_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Receipt */
+        post: operations["submit_receipt_api_v1_purchasing_receipts__receipt_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/receipts/{receipt_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Receipt */
+        post: operations["cancel_receipt_api_v1_purchasing_receipts__receipt_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/receipts/{receipt_id}/landed-cost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Landed Cost */
+        get: operations["get_landed_cost_api_v1_purchasing_receipts__receipt_id__landed_cost_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Claims */
+        get: operations["list_claims_api_v1_purchasing_claims_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/claims/{claim_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Claim */
+        get: operations["get_claim_api_v1_purchasing_claims__claim_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/claims/{claim_id}/write-offs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Write Off */
+        post: operations["create_write_off_api_v1_purchasing_claims__claim_id__write_offs_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Bills */
+        get: operations["list_bills_api_v1_purchasing_bills_get"];
+        put?: never;
+        /** Create Bill */
+        post: operations["create_bill_api_v1_purchasing_bills_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/bills/billable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Billable */
+        get: operations["get_billable_api_v1_purchasing_bills_billable_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/bills/{bill_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Bill */
+        get: operations["get_bill_api_v1_purchasing_bills__bill_id__get"];
+        /** Update Bill */
+        put: operations["update_bill_api_v1_purchasing_bills__bill_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/bills/{bill_id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit Bill */
+        post: operations["submit_bill_api_v1_purchasing_bills__bill_id__submit_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/bills/{bill_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Bill */
+        post: operations["cancel_bill_api_v1_purchasing_bills__bill_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/accounting/accounts": {
         parameters: {
             query?: never;
@@ -908,6 +1417,59 @@ export interface paths {
         head?: never;
         /** Update Account */
         patch: operations["update_account_api_v1_accounting_accounts__account_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/logistics/trips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Trips */
+        get: operations["list_trips_api_v1_logistics_trips_get"];
+        put?: never;
+        /** Create Trip */
+        post: operations["create_trip_api_v1_logistics_trips_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/logistics/trips/{trip_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Trip */
+        get: operations["get_trip_api_v1_logistics_trips__trip_id__get"];
+        /** Update Trip */
+        put: operations["update_trip_api_v1_logistics_trips__trip_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/logistics/trips/{trip_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cancel Trip */
+        post: operations["cancel_trip_api_v1_logistics_trips__trip_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/health": {
@@ -978,6 +1540,74 @@ export interface components {
             parent_id?: number | null;
             /** Active */
             active?: boolean | null;
+        };
+        /** AdjustmentIn */
+        AdjustmentIn: {
+            /**
+             * Adjustment Date
+             * Format: date
+             */
+            adjustment_date: string;
+            /** Location Id */
+            location_id: number;
+            /**
+             * Reason Kind
+             * @enum {string}
+             */
+            reason_kind: "damage" | "breakage" | "shortage" | "excess" | "count_correction";
+            /** Reason */
+            reason: string;
+            /** Lines */
+            lines: components["schemas"]["AdjustmentLineIn"][];
+        };
+        /** AdjustmentLineIn */
+        AdjustmentLineIn: {
+            /** Variant Id */
+            variant_id: number;
+            /**
+             * Quantity
+             * @description Signed. Minus takes stock out, plus puts stock in. Not zero
+             */
+            quantity: number | string;
+        };
+        /** AdjustmentLineOut */
+        AdjustmentLineOut: {
+            /** Line No */
+            line_no: number;
+            /** Variant Id */
+            variant_id: number;
+            /** Quantity */
+            quantity: string;
+        };
+        /** AdjustmentOut */
+        AdjustmentOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /**
+             * Adjustment Date
+             * Format: date
+             */
+            adjustment_date: string;
+            /** Location Id */
+            location_id: number;
+            /**
+             * Reason Kind
+             * @enum {string}
+             */
+            reason_kind: "damage" | "breakage" | "shortage" | "excess" | "count_correction";
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "pending" | "returned" | "rejected" | "approved" | "cancelled";
+            /** Return Reason */
+            return_reason: string;
+            /** Lines */
+            lines: components["schemas"]["AdjustmentLineOut"][];
         };
         /** ApprovalLimitIn */
         ApprovalLimitIn: {
@@ -1104,6 +1734,323 @@ export interface components {
             /** Request Id */
             request_id: string;
         };
+        /** BillIn */
+        BillIn: {
+            /** Supplier Party Id */
+            supplier_party_id: number;
+            /** Supplier Gstin Id */
+            supplier_gstin_id?: number | null;
+            /** Company Gst Registration Id */
+            company_gst_registration_id?: number | null;
+            /**
+             * Supplier Document Kind
+             * @enum {string}
+             */
+            supplier_document_kind: "gst_invoice" | "other_commercial_document";
+            /** Supplier Bill Number */
+            supplier_bill_number: string;
+            /**
+             * Supplier Bill Date
+             * Format: date
+             */
+            supplier_bill_date: string;
+            /** Bill Date */
+            bill_date?: string | null;
+            /**
+             * Reverse Charge
+             * @default false
+             */
+            reverse_charge: boolean;
+            /** Place Of Supply State */
+            place_of_supply_state?: string | null;
+            /**
+             * Supplier Irn
+             * @default
+             */
+            supplier_irn: string;
+            /**
+             * Cgst
+             * @default 0
+             */
+            cgst: number | string;
+            /**
+             * Sgst
+             * @default 0
+             */
+            sgst: number | string;
+            /**
+             * Igst
+             * @default 0
+             */
+            igst: number | string;
+            /**
+             * Cess
+             * @default 0
+             */
+            cess: number | string;
+            /**
+             * Round Off
+             * @default 0
+             */
+            round_off: number | string;
+            /** Bill Total */
+            bill_total: number | string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Lines
+             * @default []
+             */
+            lines: components["schemas"]["BillLineIn"][];
+        };
+        /** BillLineIn */
+        BillLineIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "goods" | "charge";
+            /** Receipt Line Id */
+            receipt_line_id?: number | null;
+            /** Quantity */
+            quantity?: number | string | null;
+            /** Bill Rate */
+            bill_rate?: number | string | null;
+            /** Receipt Charge Id */
+            receipt_charge_id?: number | null;
+            /** Amount */
+            amount?: number | string | null;
+        };
+        /** BillLineOut */
+        BillLineOut: {
+            /** Id */
+            id: number;
+            /** Line No */
+            line_no: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "goods" | "charge";
+            /** Receipt Line Id */
+            receipt_line_id: number | null;
+            /** Receipt Charge Id */
+            receipt_charge_id: number | null;
+            /** Quantity */
+            quantity: string | null;
+            /** Bill Rate */
+            bill_rate: string | null;
+            /** Grn Rate */
+            grn_rate: string | null;
+            /** Amount */
+            amount: string;
+            /** Difference */
+            difference: string;
+            /** Receipt Id */
+            receipt_id?: number | null;
+            /**
+             * Receipt Number
+             * @default
+             */
+            receipt_number: string;
+            /** Billable Quantity */
+            billable_quantity?: string | null;
+            /** Quantity Short */
+            quantity_short?: string | null;
+            /** Open Claim Quantity */
+            open_claim_quantity?: string | null;
+            /** Open Claim Value */
+            open_claim_value?: string | null;
+        };
+        /** BillOut */
+        BillOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "pending" | "returned" | "rejected" | "approved" | "cancelled";
+            /** Supplier Party Id */
+            supplier_party_id: number;
+            /**
+             * Supplier Name
+             * @default
+             */
+            supplier_name: string;
+            /**
+             * Supplier Document Kind
+             * @enum {string}
+             */
+            supplier_document_kind: "gst_invoice" | "other_commercial_document";
+            /** Supplier Bill Number */
+            supplier_bill_number: string;
+            /**
+             * Supplier Bill Date
+             * Format: date
+             */
+            supplier_bill_date: string;
+            /**
+             * Bill Date
+             * Format: date
+             */
+            bill_date: string;
+            /** Taxable Value */
+            taxable_value: string;
+            /** Bill Total */
+            bill_total: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Supplier Gstin Id */
+            supplier_gstin_id: number | null;
+            /** Company Gst Registration Id */
+            company_gst_registration_id: number | null;
+            /** Reverse Charge */
+            reverse_charge: boolean;
+            /** Place Of Supply State */
+            place_of_supply_state: string | null;
+            /** Supplier Irn */
+            supplier_irn: string;
+            /** Cgst */
+            cgst: string;
+            /** Sgst */
+            sgst: string;
+            /** Igst */
+            igst: string;
+            /** Cess */
+            cess: string;
+            /** Round Off */
+            round_off: string;
+            /** Notes */
+            notes: string;
+            /** Return Reason */
+            return_reason: string;
+            /** Lines */
+            lines: components["schemas"]["BillLineOut"][];
+            /**
+             * Flag
+             * @default
+             */
+            flag: string;
+        };
+        /** BillSummary */
+        BillSummary: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "pending" | "returned" | "rejected" | "approved" | "cancelled";
+            /** Supplier Party Id */
+            supplier_party_id: number;
+            /**
+             * Supplier Name
+             * @default
+             */
+            supplier_name: string;
+            /**
+             * Supplier Document Kind
+             * @enum {string}
+             */
+            supplier_document_kind: "gst_invoice" | "other_commercial_document";
+            /** Supplier Bill Number */
+            supplier_bill_number: string;
+            /**
+             * Supplier Bill Date
+             * Format: date
+             */
+            supplier_bill_date: string;
+            /**
+             * Bill Date
+             * Format: date
+             */
+            bill_date: string;
+            /** Taxable Value */
+            taxable_value: string;
+            /** Bill Total */
+            bill_total: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** BillableChargeOut */
+        BillableChargeOut: {
+            /** Receipt Charge Id */
+            receipt_charge_id: number;
+            /** Receipt Id */
+            receipt_id: number;
+            /** Receipt Number */
+            receipt_number: string;
+            /**
+             * Receipt Date
+             * Format: date
+             */
+            receipt_date: string;
+            /** Kind */
+            kind: string;
+            /** Amount */
+            amount: string;
+            /** Billed Amount */
+            billed_amount: string;
+            /** Unbilled Amount */
+            unbilled_amount: string;
+        };
+        /** BillableLineOut */
+        BillableLineOut: {
+            /** Receipt Line Id */
+            receipt_line_id: number;
+            /** Receipt Id */
+            receipt_id: number;
+            /** Receipt Number */
+            receipt_number: string;
+            /**
+             * Receipt Date
+             * Format: date
+             */
+            receipt_date: string;
+            /** Variant Id */
+            variant_id: number;
+            /** Grn Rate */
+            grn_rate: string;
+            /** Base Quantity */
+            base_quantity: string;
+            /** Billed Quantity */
+            billed_quantity: string;
+            /** Billable Quantity */
+            billable_quantity: string;
+        };
+        /** BillableOut */
+        BillableOut: {
+            /** Supplier Party Id */
+            supplier_party_id: number;
+            /** Lines */
+            lines: components["schemas"]["BillableLineOut"][];
+            /** Charges */
+            charges: components["schemas"]["BillableChargeOut"][];
+        };
         /** BrandIn */
         BrandIn: {
             /** Name */
@@ -1189,6 +2136,111 @@ export interface components {
             /** Id */
             id: number;
         };
+        /** CancelIn */
+        CancelIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** ChargeShareOut */
+        ChargeShareOut: {
+            /** Receipt Line Id */
+            receipt_line_id: number;
+            /** Amount */
+            amount: string;
+        };
+        /** ClaimOut */
+        ClaimOut: {
+            /** Id */
+            id: number;
+            /** Receipt Id */
+            receipt_id: number;
+            /** Receipt Line Id */
+            receipt_line_id: number;
+            /**
+             * Party Kind
+             * @enum {string}
+             */
+            party_kind: "supplier" | "transporter";
+            /** Party Id */
+            party_id: number;
+            /** Quantity */
+            quantity: string;
+            /** Amount */
+            amount: string;
+            /** Written Off Amount */
+            written_off_amount: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "partly_written_off" | "written_off" | "settled";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Open Balance
+             * @default 0
+             */
+            open_balance: string;
+            /**
+             * Party Name
+             * @default
+             */
+            party_name: string;
+            /**
+             * Receipt Number
+             * @default
+             */
+            receipt_number: string;
+            /**
+             * Receipt Line No
+             * @default 0
+             */
+            receipt_line_no: number;
+            /**
+             * Variant Name
+             * @default
+             */
+            variant_name: string;
+            /**
+             * Write Offs
+             * @default []
+             */
+            write_offs: components["schemas"]["ClaimWriteOffOut"][];
+        };
+        /**
+         * ClaimWriteOffOut
+         * @description One write-off in the history of a claim.
+         */
+        ClaimWriteOffOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /** Amount */
+            amount: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected" | "returned";
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Decided At */
+            decided_at?: string | null;
+        };
         /** CompanyIn */
         CompanyIn: {
             /** Legal Name */
@@ -1238,6 +2290,19 @@ export interface components {
              * @enum {string}
              */
             default_costing_pool: "per_location" | "company_wide";
+        };
+        /** ConfirmIn */
+        ConfirmIn: {
+            /**
+             * Reference
+             * @description The reference that the supplier gave
+             */
+            reference: string;
+            /**
+             * Confirmed On
+             * Format: date
+             */
+            confirmed_on: string;
         };
         /** ConversionIn */
         ConversionIn: {
@@ -1427,6 +2492,126 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** LandedChargeOut */
+        LandedChargeOut: {
+            /** Trip Charge Id */
+            trip_charge_id: number;
+            /** Kind */
+            kind: string;
+            /** Amount */
+            amount: string;
+            /** Method */
+            method: string;
+            /** Shares */
+            shares: components["schemas"]["ChargeShareOut"][];
+            /** Removed Receipt Line Ids */
+            removed_receipt_line_ids: number[];
+        };
+        /** LandedCostOut */
+        LandedCostOut: {
+            /** Receipt Id */
+            receipt_id: number;
+            /** Source */
+            source: string;
+            /** Flag */
+            flag: string;
+            /** Lines */
+            lines: components["schemas"]["LandedLineOut"][];
+            /** Charges */
+            charges: components["schemas"]["LandedChargeOut"][];
+            totals: components["schemas"]["LandedTotalsOut"];
+        };
+        /** LandedLineOut */
+        LandedLineOut: {
+            /** Receipt Line Id */
+            receipt_line_id: number;
+            /** Line No */
+            line_no: number;
+            /** Trip Line Id */
+            trip_line_id: number;
+            /** Variant Id */
+            variant_id: number;
+            /** Base Quantity */
+            base_quantity: string;
+            /** Normal Loss Qty */
+            normal_loss_qty: string;
+            /** Abnormal Loss Qty */
+            abnormal_loss_qty: string;
+            /** Excess */
+            excess: boolean;
+            /** Weight Per Unit Kg */
+            weight_per_unit_kg: string;
+            /** Tolerance Pct */
+            tolerance_pct: string;
+            /** Rate */
+            rate: string;
+            /** Goods Value */
+            goods_value: string;
+            /** Non Creditable Tax */
+            non_creditable_tax: string;
+            /** Line Costs */
+            line_costs: string;
+            /** Charge Share */
+            charge_share: string;
+            /** Total Cost */
+            total_cost: string;
+            /** Abnormal Value */
+            abnormal_value: string;
+            /** Landed Value */
+            landed_value: string;
+            /** Landed Unit Cost */
+            landed_unit_cost: string | null;
+        };
+        /** LandedTotalsOut */
+        LandedTotalsOut: {
+            /** Goods Value */
+            goods_value: string;
+            /** Non Creditable Tax */
+            non_creditable_tax: string;
+            /** Line Costs */
+            line_costs: string;
+            /** Charge Share */
+            charge_share: string;
+            /** Total Cost */
+            total_cost: string;
+            /** Abnormal Value */
+            abnormal_value: string;
+            /** Landed Value */
+            landed_value: string;
+        };
+        /** LineCostIn */
+        LineCostIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "freight" | "trip_charge" | "unloading_labour" | "other";
+            /** Payee Party Id */
+            payee_party_id: number;
+            /** Amount */
+            amount: number | string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+        };
+        /** LineCostOut */
+        LineCostOut: {
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "freight" | "trip_charge" | "unloading_labour" | "other";
+            /** Payee Party Id */
+            payee_party_id: number;
+            /** Amount */
+            amount: string;
+            /** Description */
+            description: string;
+        };
         /** LocationIn */
         LocationIn: {
             /**
@@ -1483,6 +2668,27 @@ export interface components {
             /** Active */
             active?: boolean | null;
         };
+        /**
+         * ManualShareIn
+         * @description The share of a `manual` trip charge on one trip line.
+         */
+        ManualShareIn: {
+            /** Trip Charge Id */
+            trip_charge_id: number;
+            /** Trip Line Id */
+            trip_line_id: number;
+            /** Amount */
+            amount: number | string;
+        };
+        /** ManualShareOut */
+        ManualShareOut: {
+            /** Trip Charge Id */
+            trip_charge_id: number;
+            /** Trip Line Id */
+            trip_line_id: number;
+            /** Amount */
+            amount: string;
+        };
         /** MeOut */
         MeOut: {
             /** Id */
@@ -1502,6 +2708,273 @@ export interface components {
              * @default []
              */
             permissions: string[];
+        };
+        /**
+         * OpenOrderLineOut
+         * @description One line of an approved or confirmed order, with the order facts. For the receipt screen.
+         */
+        OpenOrderLineOut: {
+            /** Id */
+            id: number;
+            /** Line No */
+            line_no: number;
+            /** Order Id */
+            order_id: number;
+            /** Order Number */
+            order_number: string;
+            /** Supplier Party Id */
+            supplier_party_id: number;
+            /** Supplier Name */
+            supplier_name: string;
+            /**
+             * Destination Kind
+             * @enum {string}
+             */
+            destination_kind: "yard" | "direct_delivery";
+            /** Location Id */
+            location_id: number | null;
+            /** Customer Site Id */
+            customer_site_id: number | null;
+            /** Variant Id */
+            variant_id: number;
+            /** Variant Name */
+            variant_name: string;
+            /** Quantity */
+            quantity: string;
+            /** Received Quantity */
+            received_quantity: string;
+            /** Rate */
+            rate: string;
+            /** Freight Inclusion */
+            freight_inclusion: ("included" | "separate" | "not_applicable") | null;
+            /** Unloading Inclusion */
+            unloading_inclusion: ("included" | "separate" | "not_applicable") | null;
+            /** Other Inclusion */
+            other_inclusion: ("included" | "separate" | "not_applicable") | null;
+        };
+        /** OrderIn */
+        OrderIn: {
+            /** Supplier Party Id */
+            supplier_party_id: number;
+            /**
+             * Order Date
+             * Format: date
+             */
+            order_date: string;
+            /** Expected Date */
+            expected_date?: string | null;
+            /**
+             * Destination Kind
+             * @enum {string}
+             */
+            destination_kind: "yard" | "direct_delivery";
+            /** Location Id */
+            location_id?: number | null;
+            /** Customer Site Id */
+            customer_site_id?: number | null;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Lines
+             * @default []
+             */
+            lines: components["schemas"]["OrderLineIn"][];
+        };
+        /** OrderLineIn */
+        OrderLineIn: {
+            /** Variant Id */
+            variant_id: number;
+            /** Quantity */
+            quantity: number | string;
+            /** Rate */
+            rate: number | string;
+            /** Freight Inclusion */
+            freight_inclusion?: ("included" | "separate" | "not_applicable") | null;
+            /** Unloading Inclusion */
+            unloading_inclusion?: ("included" | "separate" | "not_applicable") | null;
+            /** Other Inclusion */
+            other_inclusion?: ("included" | "separate" | "not_applicable") | null;
+        };
+        /** OrderLineOut */
+        OrderLineOut: {
+            /** Id */
+            id: number;
+            /** Line No */
+            line_no: number;
+            /** Variant Id */
+            variant_id: number;
+            /** Quantity */
+            quantity: string;
+            /** Rate */
+            rate: string;
+            /** Amount */
+            amount: string;
+            /** Freight Inclusion */
+            freight_inclusion: ("included" | "separate" | "not_applicable") | null;
+            /** Unloading Inclusion */
+            unloading_inclusion: ("included" | "separate" | "not_applicable") | null;
+            /** Other Inclusion */
+            other_inclusion: ("included" | "separate" | "not_applicable") | null;
+            /**
+             * Received Quantity
+             * @default 0
+             */
+            received_quantity: string;
+        };
+        /** OrderOut */
+        OrderOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /** Supplier Party Id */
+            supplier_party_id: number;
+            /**
+             * Supplier Name
+             * @default
+             */
+            supplier_name: string;
+            /**
+             * Order Date
+             * Format: date
+             */
+            order_date: string;
+            /** Expected Date */
+            expected_date: string | null;
+            /**
+             * Destination Kind
+             * @enum {string}
+             */
+            destination_kind: "yard" | "direct_delivery";
+            /** Location Id */
+            location_id: number | null;
+            /** Customer Site Id */
+            customer_site_id: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "pending" | "returned" | "rejected" | "approved" | "confirmed" | "closed" | "cancelled";
+            /** Supplier Confirmation Ref */
+            supplier_confirmation_ref: string;
+            /** Supplier Confirmed On */
+            supplier_confirmed_on: string | null;
+            /** Notes */
+            notes: string;
+            /** Return Reason */
+            return_reason: string;
+            /**
+             * Total Amount
+             * @default 0
+             */
+            total_amount: string;
+            /**
+             * Location Name
+             * @default
+             */
+            location_name: string;
+            /** Customer Party Id */
+            customer_party_id?: number | null;
+            /**
+             * Customer Name
+             * @default
+             */
+            customer_name: string;
+            /**
+             * Customer Site Name
+             * @default
+             */
+            customer_site_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Lines */
+            lines: components["schemas"]["OrderLineOut"][];
+        };
+        /** OrderSummary */
+        OrderSummary: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /** Supplier Party Id */
+            supplier_party_id: number;
+            /**
+             * Supplier Name
+             * @default
+             */
+            supplier_name: string;
+            /**
+             * Order Date
+             * Format: date
+             */
+            order_date: string;
+            /** Expected Date */
+            expected_date: string | null;
+            /**
+             * Destination Kind
+             * @enum {string}
+             */
+            destination_kind: "yard" | "direct_delivery";
+            /** Location Id */
+            location_id: number | null;
+            /** Customer Site Id */
+            customer_site_id: number | null;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "pending" | "returned" | "rejected" | "approved" | "confirmed" | "closed" | "cancelled";
+            /** Supplier Confirmation Ref */
+            supplier_confirmation_ref: string;
+            /** Supplier Confirmed On */
+            supplier_confirmed_on: string | null;
+            /** Notes */
+            notes: string;
+            /** Return Reason */
+            return_reason: string;
+            /**
+             * Total Amount
+             * @default 0
+             */
+            total_amount: string;
+            /**
+             * Location Name
+             * @default
+             */
+            location_name: string;
+            /** Customer Party Id */
+            customer_party_id?: number | null;
+            /**
+             * Customer Name
+             * @default
+             */
+            customer_name: string;
+            /**
+             * Customer Site Name
+             * @default
+             */
+            customer_site_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /** PartyDetailOut */
         PartyDetailOut: {
@@ -1752,10 +3225,270 @@ export interface components {
             /** Active */
             active?: boolean | null;
         };
-        /** ReasonIn */
-        ReasonIn: {
-            /** Reason */
-            reason: string;
+        /** ReceiptIn */
+        ReceiptIn: {
+            /** Trip Id */
+            trip_id: number;
+            /**
+             * Receipt Date
+             * Format: date
+             */
+            receipt_date: string;
+            /** Location Id */
+            location_id?: number | null;
+            /**
+             * Supplier Document Kind
+             * @default none
+             * @enum {string}
+             */
+            supplier_document_kind: "gst_invoice" | "other_commercial_document" | "none";
+            /**
+             * Supplier Document Number
+             * @default
+             */
+            supplier_document_number: string;
+            /** Supplier Document Date */
+            supplier_document_date?: string | null;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /**
+             * Lines
+             * @default []
+             */
+            lines: components["schemas"]["ReceiptLineIn"][];
+            /**
+             * Manual Shares
+             * @default []
+             */
+            manual_shares: components["schemas"]["ManualShareIn"][];
+        };
+        /** ReceiptLineIn */
+        ReceiptLineIn: {
+            /** Trip Line Id */
+            trip_line_id: number;
+            /** Order Line Id */
+            order_line_id: number;
+            /** Qty Declared */
+            qty_declared?: number | string | null;
+            /** Qty Accepted */
+            qty_accepted: number | string;
+            /**
+             * Qty Damaged
+             * @default 0
+             */
+            qty_damaged: number | string;
+            /** Qty Received */
+            qty_received?: number | string | null;
+            /**
+             * Non Creditable Tax
+             * @default 0
+             */
+            non_creditable_tax: number | string;
+            /** Claim Party */
+            claim_party?: ("supplier" | "transporter") | null;
+            /**
+             * Costs
+             * @default []
+             */
+            costs: components["schemas"]["LineCostIn"][];
+        };
+        /** ReceiptLineOut */
+        ReceiptLineOut: {
+            /** Id */
+            id: number;
+            /** Line No */
+            line_no: number;
+            /** Trip Line Id */
+            trip_line_id: number;
+            /** Order Line Id */
+            order_line_id: number;
+            /** Variant Id */
+            variant_id: number;
+            /** Qty Declared */
+            qty_declared: string;
+            /** Qty Received */
+            qty_received: string;
+            /** Qty Accepted */
+            qty_accepted: string;
+            /** Qty Damaged */
+            qty_damaged: string;
+            /** Non Creditable Tax */
+            non_creditable_tax: string;
+            /** Claim Party */
+            claim_party: ("supplier" | "transporter") | null;
+            /** Costs */
+            costs: components["schemas"]["LineCostOut"][];
+            /**
+             * Billed Quantity
+             * @default 0
+             */
+            billed_quantity: string;
+            /** Rate */
+            rate: string | null;
+            /** Base Quantity */
+            base_quantity: string | null;
+            /** Normal Loss Qty */
+            normal_loss_qty: string | null;
+            /** Abnormal Loss Qty */
+            abnormal_loss_qty: string | null;
+            /** Weight Per Unit Kg */
+            weight_per_unit_kg: string | null;
+            /** Tolerance Pct */
+            tolerance_pct: string | null;
+            /** Goods Value */
+            goods_value: string | null;
+            /** Line Costs */
+            line_costs: string | null;
+            /** Charge Share */
+            charge_share: string | null;
+            /** Total Cost */
+            total_cost: string | null;
+            /** Abnormal Value */
+            abnormal_value: string | null;
+            /** Landed Value */
+            landed_value: string | null;
+            /** Landed Unit Cost */
+            landed_unit_cost: string | null;
+        };
+        /** ReceiptOut */
+        ReceiptOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /** Trip Id */
+            trip_id: number;
+            /** Supplier Party Id */
+            supplier_party_id: number;
+            /**
+             * Supplier Name
+             * @default
+             */
+            supplier_name: string;
+            /**
+             * Receipt Date
+             * Format: date
+             */
+            receipt_date: string;
+            /** Location Id */
+            location_id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "pending" | "returned" | "rejected" | "approved" | "cancelled";
+            /** Total Cost */
+            total_cost: string | null;
+            /** Total Abnormal Value */
+            total_abnormal_value: string | null;
+            /** Total Landed Value */
+            total_landed_value: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Supplier Document Kind
+             * @enum {string}
+             */
+            supplier_document_kind: "gst_invoice" | "other_commercial_document" | "none";
+            /** Supplier Document Number */
+            supplier_document_number: string;
+            /** Supplier Document Date */
+            supplier_document_date: string | null;
+            /** Notes */
+            notes: string;
+            /** Return Reason */
+            return_reason: string;
+            /** Lines */
+            lines: components["schemas"]["ReceiptLineOut"][];
+            /**
+             * Manual Shares
+             * @default []
+             */
+            manual_shares: components["schemas"]["ManualShareOut"][];
+            /**
+             * Bill Status
+             * @default unbilled
+             * @enum {string}
+             */
+            bill_status: "unbilled" | "part_billed" | "billed";
+        };
+        /** ReceiptSummary */
+        ReceiptSummary: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /** Trip Id */
+            trip_id: number;
+            /** Supplier Party Id */
+            supplier_party_id: number;
+            /**
+             * Supplier Name
+             * @default
+             */
+            supplier_name: string;
+            /**
+             * Receipt Date
+             * Format: date
+             */
+            receipt_date: string;
+            /** Location Id */
+            location_id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "pending" | "returned" | "rejected" | "approved" | "cancelled";
+            /** Total Cost */
+            total_cost: string | null;
+            /** Total Abnormal Value */
+            total_abnormal_value: string | null;
+            /** Total Landed Value */
+            total_landed_value: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * ReceivableTripOut
+         * @description A trip that can get a goods receipt now.
+         */
+        ReceivableTripOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /** Kind */
+            kind: string;
+            /** Vehicle Number */
+            vehicle_number: string;
+            /** Driver Name */
+            driver_name: string;
+            /**
+             * Dispatch Date
+             * Format: date
+             */
+            dispatch_date: string;
+            /** Line Count */
+            line_count: number;
         };
         /** RoleIn */
         RoleIn: {
@@ -1857,6 +3590,301 @@ export interface components {
             contact_phone?: string | null;
             /** Active */
             active?: boolean | null;
+        };
+        /** TransferIn */
+        TransferIn: {
+            /**
+             * Transfer Date
+             * Format: date
+             */
+            transfer_date: string;
+            /** From Location Id */
+            from_location_id: number;
+            /** To Location Id */
+            to_location_id: number;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+            /** Lines */
+            lines: components["schemas"]["TransferLineIn"][];
+        };
+        /** TransferLineIn */
+        TransferLineIn: {
+            /** Variant Id */
+            variant_id: number;
+            /** Quantity */
+            quantity: number | string;
+            /**
+             * Lot Id
+             * @description Needed only when the stock leaves 'in transit'
+             */
+            lot_id?: number | null;
+        };
+        /** TransferLineOut */
+        TransferLineOut: {
+            /** Line No */
+            line_no: number;
+            /** Variant Id */
+            variant_id: number;
+            /** Quantity */
+            quantity: string;
+            /** Lot Id */
+            lot_id: number | null;
+        };
+        /** TransferOut */
+        TransferOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /**
+             * Transfer Date
+             * Format: date
+             */
+            transfer_date: string;
+            /** From Location Id */
+            from_location_id: number;
+            /** To Location Id */
+            to_location_id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "pending" | "returned" | "rejected" | "approved" | "cancelled";
+            /** Reason */
+            reason: string;
+            /** Return Reason */
+            return_reason: string;
+            /** Lines */
+            lines: components["schemas"]["TransferLineOut"][];
+        };
+        /** TripCancelIn */
+        TripCancelIn: {
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * TripChargeIn
+         * @description The client sends the rate. The server calculates the amount.
+         */
+        TripChargeIn: {
+            /** Id */
+            id?: number | null;
+            /**
+             * Charge Kind
+             * @enum {string}
+             */
+            charge_kind: "freight" | "trip_charge" | "unloading_labour" | "other";
+            /** Payee Party Id */
+            payee_party_id: number;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "per_unit" | "per_trip" | "per_kg";
+            /** Rate */
+            rate: number | string;
+            /**
+             * Allocation Method
+             * @default weight
+             * @enum {string}
+             */
+            allocation_method: "weight" | "quantity" | "value" | "manual";
+            /**
+             * Allocation Reason
+             * @default
+             */
+            allocation_reason: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+        };
+        /** TripChargeOut */
+        TripChargeOut: {
+            /** Id */
+            id: number;
+            /**
+             * Charge Kind
+             * @enum {string}
+             */
+            charge_kind: "freight" | "trip_charge" | "unloading_labour" | "other";
+            /** Payee Party Id */
+            payee_party_id: number;
+            /**
+             * Basis
+             * @enum {string}
+             */
+            basis: "per_unit" | "per_trip" | "per_kg";
+            /** Rate */
+            rate: string;
+            /** Amount */
+            amount: string;
+            /**
+             * Allocation Method
+             * @enum {string}
+             */
+            allocation_method: "weight" | "quantity" | "value" | "manual";
+            /** Allocation Reason */
+            allocation_reason: string;
+            /** Description */
+            description: string;
+        };
+        /** TripIn */
+        TripIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "purchase" | "direct" | "transfer" | "outbound";
+            /** Transporter Party Id */
+            transporter_party_id?: number | null;
+            /** Vehicle Id */
+            vehicle_id?: number | null;
+            /**
+             * Vehicle Number
+             * @default
+             */
+            vehicle_number: string;
+            /** Driver Id */
+            driver_id?: number | null;
+            /**
+             * Driver Name
+             * @default
+             */
+            driver_name: string;
+            /**
+             * Dispatch Date
+             * Format: date
+             */
+            dispatch_date: string;
+            /**
+             * Eway Bill Number
+             * @default
+             */
+            eway_bill_number: string;
+            /** Eway Bill Valid Until */
+            eway_bill_valid_until?: string | null;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Lines */
+            lines: components["schemas"]["TripLineIn"][];
+            /**
+             * Charges
+             * @default []
+             */
+            charges: components["schemas"]["TripChargeIn"][];
+        };
+        /** TripLineIn */
+        TripLineIn: {
+            /** Line No */
+            line_no?: number | null;
+            /** Variant Id */
+            variant_id: number;
+            /** Dispatched Quantity */
+            dispatched_quantity: number | string;
+        };
+        /** TripLineOut */
+        TripLineOut: {
+            /** Id */
+            id: number;
+            /** Line No */
+            line_no: number;
+            /** Variant Id */
+            variant_id: number;
+            /** Dispatched Quantity */
+            dispatched_quantity: string;
+        };
+        /**
+         * TripListOut
+         * @description A row of the trip list, without lines and charges.
+         */
+        TripListOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "purchase" | "direct" | "transfer" | "outbound";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "locked" | "cancelled";
+            /** Transporter Party Id */
+            transporter_party_id: number | null;
+            /** Vehicle Number */
+            vehicle_number: string;
+            /** Driver Name */
+            driver_name: string;
+            /**
+             * Dispatch Date
+             * Format: date
+             */
+            dispatch_date: string;
+        };
+        /** TripOut */
+        TripOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "purchase" | "direct" | "transfer" | "outbound";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "locked" | "cancelled";
+            /** Transporter Party Id */
+            transporter_party_id: number | null;
+            /** Vehicle Number */
+            vehicle_number: string;
+            /** Driver Name */
+            driver_name: string;
+            /**
+             * Dispatch Date
+             * Format: date
+             */
+            dispatch_date: string;
+            /** Vehicle Id */
+            vehicle_id: number | null;
+            /** Driver Id */
+            driver_id: number | null;
+            /** Eway Bill Number */
+            eway_bill_number: string;
+            /** Eway Bill Valid Until */
+            eway_bill_valid_until: string | null;
+            /** Cancel Reason */
+            cancel_reason: string;
+            /** Locked By Type */
+            locked_by_type: string | null;
+            /** Locked By Id */
+            locked_by_id: number | null;
+            /** Notes */
+            notes: string;
+            /** Lines */
+            lines: components["schemas"]["TripLineOut"][];
+            /** Charges */
+            charges: components["schemas"]["TripChargeOut"][];
+            /** Total Quantity */
+            total_quantity: string;
+            /** Total Weight Kg */
+            total_weight_kg: string;
+            /** Total Charges */
+            total_charges: string;
         };
         /** UnitIn */
         UnitIn: {
@@ -2095,6 +4123,63 @@ export interface components {
             capacity_kg?: number | string | null;
             /** Active */
             active?: boolean | null;
+        };
+        /** WriteOffIn */
+        WriteOffIn: {
+            /** Amount */
+            amount: number | string;
+            /** Reason */
+            reason: string;
+        };
+        /** WriteOffOut */
+        WriteOffOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /** Claim Id */
+            claim_id: number;
+            /**
+             * Write Off Date
+             * Format: date
+             */
+            write_off_date: string;
+            /** Amount */
+            amount: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected" | "returned";
+            /** Return Reason */
+            return_reason: string;
+        };
+        /** ReasonIn */
+        app__modules__platform__approvals_router__ReasonIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** ReasonIn */
+        app__modules__platform__schemas__ReasonIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** ReasonIn */
+        app__modules__purchasing__bill_schemas__ReasonIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** ReasonIn */
+        app__modules__purchasing__receipt_schemas__ReasonIn: {
+            /** Reason */
+            reason: string;
+        };
+        /** ReasonIn */
+        app__modules__purchasing__schemas__ReasonIn: {
+            /** Reason */
+            reason: string;
         };
     };
     responses: never;
@@ -2363,7 +4448,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReasonIn"];
+                "application/json": components["schemas"]["app__modules__platform__schemas__ReasonIn"];
             };
         };
         responses: {
@@ -2902,7 +4987,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReasonIn"];
+                "application/json": components["schemas"]["app__modules__platform__approvals_router__ReasonIn"];
             };
         };
         responses: {
@@ -2937,7 +5022,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ReasonIn"];
+                "application/json": components["schemas"]["app__modules__platform__approvals_router__ReasonIn"];
             };
         };
         responses: {
@@ -4196,6 +6281,1302 @@ export interface operations {
             };
         };
     };
+    list_transfers_api_v1_inventory_transfers_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "pending" | "returned" | "rejected" | "approved" | "cancelled") | null;
+                location_id?: number | null;
+                date_from?: string | null;
+                date_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_transfer_api_v1_inventory_transfers_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_transfer_api_v1_inventory_transfers__transfer_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_transfer_api_v1_inventory_transfers__transfer_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_transfer_api_v1_inventory_transfers__transfer_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_transfer_api_v1_inventory_transfers__transfer_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                transfer_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_adjustments_api_v1_inventory_adjustments_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "pending" | "returned" | "rejected" | "approved" | "cancelled") | null;
+                location_id?: number | null;
+                date_from?: string | null;
+                date_to?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustmentOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_adjustment_api_v1_inventory_adjustments_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_adjustment_api_v1_inventory_adjustments__adjustment_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adjustment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_adjustment_api_v1_inventory_adjustments__adjustment_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adjustment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_adjustment_api_v1_inventory_adjustments__adjustment_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adjustment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_adjustment_api_v1_inventory_adjustments__adjustment_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                adjustment_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdjustmentOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_orders_api_v1_purchasing_orders_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "pending" | "returned" | "rejected" | "approved" | "confirmed" | "closed" | "cancelled") | null;
+                supplier_party_id?: number | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_order_api_v1_purchasing_orders_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_order_lines_api_v1_purchasing_order_lines_get: {
+        parameters: {
+            query?: {
+                open?: boolean;
+                supplier_party_id?: number | null;
+                variant_id?: number | null;
+                destination_kind?: ("yard" | "direct_delivery") | null;
+                location_id?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenOrderLineOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_order_api_v1_purchasing_orders__order_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_order_api_v1_purchasing_orders__order_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_order_api_v1_purchasing_orders__order_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    confirm_order_api_v1_purchasing_orders__order_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    close_order_api_v1_purchasing_orders__order_id__close_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__modules__purchasing__schemas__ReasonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_order_api_v1_purchasing_orders__order_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__modules__purchasing__schemas__ReasonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_receipts_api_v1_purchasing_receipts_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "pending" | "returned" | "rejected" | "approved" | "cancelled") | null;
+                supplier_party_id?: number | null;
+                trip_id?: number | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_receipt_api_v1_purchasing_receipts_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_receivable_trips_api_v1_purchasing_receivable_trips_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceivableTripOut"][];
+                };
+            };
+        };
+    };
+    get_receipt_api_v1_purchasing_receipts__receipt_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_receipt_api_v1_purchasing_receipts__receipt_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_receipt_api_v1_purchasing_receipts__receipt_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_receipt_api_v1_purchasing_receipts__receipt_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__modules__purchasing__receipt_schemas__ReasonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReceiptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_landed_cost_api_v1_purchasing_receipts__receipt_id__landed_cost_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                receipt_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LandedCostOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_claims_api_v1_purchasing_claims_get: {
+        parameters: {
+            query?: {
+                status?: ("open" | "partly_written_off" | "written_off" | "settled") | null;
+                party_id?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_claim_api_v1_purchasing_claims__claim_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_write_off_api_v1_purchasing_claims__claim_id__write_offs_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                claim_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WriteOffIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WriteOffOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_bills_api_v1_purchasing_bills_get: {
+        parameters: {
+            query?: {
+                status?: ("draft" | "pending" | "returned" | "rejected" | "approved" | "cancelled") | null;
+                supplier_party_id?: number | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillSummary"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_bill_api_v1_purchasing_bills_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_billable_api_v1_purchasing_bills_billable_get: {
+        parameters: {
+            query: {
+                supplier_party_id: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillableOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_bill_api_v1_purchasing_bills__bill_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bill_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_bill_api_v1_purchasing_bills__bill_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bill_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BillIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    submit_bill_api_v1_purchasing_bills__bill_id__submit_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bill_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_bill_api_v1_purchasing_bills__bill_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bill_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["app__modules__purchasing__bill_schemas__ReasonIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_accounts_api_v1_accounting_accounts_get: {
         parameters: {
             query?: {
@@ -4283,6 +7664,179 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AccountOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_trips_api_v1_logistics_trips_get: {
+        parameters: {
+            query?: {
+                kind?: ("purchase" | "direct" | "transfer" | "outbound") | null;
+                status?: ("open" | "locked" | "cancelled") | null;
+                transporter_party_id?: number | null;
+                date_from?: string | null;
+                date_to?: string | null;
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripListOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_trip_api_v1_logistics_trips_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_trip_api_v1_logistics_trips__trip_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_trip_api_v1_logistics_trips__trip_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_trip_api_v1_logistics_trips__trip_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                trip_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TripCancelIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TripOut"];
                 };
             };
             /** @description Validation Error */

@@ -1,5 +1,6 @@
 """Purchasing API: goods receipts, landed cost, claims, write-offs."""
 
+from collections.abc import Sequence
 from datetime import date
 from decimal import Decimal
 from typing import Annotated
@@ -16,12 +17,14 @@ from app.modules.purchasing.constants import ClaimStatus, ReceiptStatus
 from app.modules.purchasing.models import Claim, GoodsReceipt
 from app.modules.purchasing.receipt_schemas import (
     ClaimOut,
+    ClaimWriteOffOut,
     LandedCostOut,
     ManualShareOut,
     ReasonIn,
     ReceiptIn,
     ReceiptOut,
     ReceiptSummary,
+    ReceivableTripOut,
     WriteOffIn,
     WriteOffOut,
 )
@@ -68,6 +71,23 @@ def list_receipts(
     return result
 
 
+@router.get("/receivable-trips", response_model=list[ReceivableTripOut])
+def list_receivable_trips(_: Viewer, session: SessionDep) -> list[ReceivableTripOut]:
+    """Trips that can get a goods receipt now: open, purchase or direct, no live receipt."""
+    return [
+        ReceivableTripOut(
+            id=trip.id,
+            number=trip.number,
+            kind=trip.kind,
+            vehicle_number=trip.vehicle_number,
+            driver_name=trip.driver_name,
+            dispatch_date=trip.dispatch_date,
+            line_count=count,
+        )
+        for trip, count in receipts.receivable_trips(session)
+    ]
+
+
 @router.post("/receipts", response_model=ReceiptOut, status_code=201)
 def create_receipt(
     body: ReceiptIn, user: Editor, session: SessionDep, idempotency_key: IdempotencyHeader = None
@@ -109,10 +129,32 @@ def get_landed_cost(receipt_id: int, user: Viewer, session: SessionDep) -> Lande
     return LandedCostOut.model_validate(receipts.landed_cost(session, user, receipt_id))
 
 
-def _claim_out(claim: Claim) -> ClaimOut:
-    out = ClaimOut.model_validate(claim)
-    out.open_balance = claims.open_balance(claim)
-    return out
+def _claims_out(session: Session, rows: Sequence[Claim]) -> list[ClaimOut]:
+    details = claims.details_for(session, rows)
+    result = []
+    for claim in rows:
+        out = ClaimOut.model_validate(claim)
+        out.open_balance = claims.open_balance(claim)
+        out.party_name = details.party_names.get(claim.party_id, "")
+        out.receipt_number = details.receipt_numbers.get(claim.receipt_id, "")
+        line_no, variant_name = details.line_info.get(claim.receipt_line_id, (0, ""))
+        out.receipt_line_no = line_no
+        out.variant_name = variant_name
+        out.write_offs = [
+            ClaimWriteOffOut(
+                id=w.id,
+                number=w.number,
+                amount=w.amount,
+                reason=w.reason,
+                status=w.status,  # type: ignore[arg-type]
+                created_at=w.created_at,
+                # The write-off row changes only when it is decided.
+                decided_at=None if w.status == "pending" else w.updated_at,
+            )
+            for w in details.write_offs.get(claim.id, [])
+        ]
+        result.append(out)
+    return result
 
 
 @router.get("/claims", response_model=list[ClaimOut])
@@ -123,12 +165,12 @@ def list_claims(
     party_id: int | None = None,
     limit: Annotated[int, Query(ge=1, le=500)] = 200,
 ) -> list[ClaimOut]:
-    return [_claim_out(c) for c in claims.list_claims(session, user, status, party_id, limit)]
+    return _claims_out(session, claims.list_claims(session, user, status, party_id, limit))
 
 
 @router.get("/claims/{claim_id}", response_model=ClaimOut)
 def get_claim(claim_id: int, user: Viewer, session: SessionDep) -> ClaimOut:
-    return _claim_out(claims.get_claim(session, claim_id, user))
+    return _claims_out(session, [claims.get_claim(session, claim_id, user)])[0]
 
 
 @router.post("/claims/{claim_id}/write-offs", response_model=WriteOffOut, status_code=201)

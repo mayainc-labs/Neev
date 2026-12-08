@@ -6,6 +6,7 @@ Approval only moves the order to `approved`. Nothing posts: an order has no ledg
 """
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -91,6 +92,62 @@ def list_orders(
     if date_to:
         stmt = stmt.where(PurchaseOrder.order_date <= date_to)
     return session.scalars(stmt.order_by(PurchaseOrder.order_date.desc(), PurchaseOrder.id.desc()).limit(limit)).all()
+
+
+def list_order_lines(
+    session: Session,
+    user: CurrentUser,
+    open_only: bool,
+    supplier_party_id: int | None,
+    variant_id: int | None,
+    destination_kind: str | None,
+    location_id: int | None,
+    limit: int,
+) -> Sequence[tuple[PurchaseOrderLine, PurchaseOrder]]:
+    """Order lines with their order. Same location scope as `list_orders`."""
+    stmt = select(PurchaseOrderLine, PurchaseOrder).join(PurchaseOrder, PurchaseOrder.id == PurchaseOrderLine.order_id)
+    scope = user_location_ids(session, user.id)
+    if scope is not None:
+        stmt = stmt.where(or_(PurchaseOrder.location_id.is_(None), PurchaseOrder.location_id.in_(scope)))
+    if open_only:
+        stmt = stmt.where(PurchaseOrder.status.in_(("approved", "confirmed")))
+    if supplier_party_id is not None:
+        stmt = stmt.where(PurchaseOrder.supplier_party_id == supplier_party_id)
+    if variant_id is not None:
+        stmt = stmt.where(PurchaseOrderLine.variant_id == variant_id)
+    if destination_kind:
+        stmt = stmt.where(PurchaseOrder.destination_kind == destination_kind)
+    if location_id is not None:
+        stmt = stmt.where(PurchaseOrder.location_id == location_id)
+    stmt = stmt.order_by(PurchaseOrder.order_date.desc(), PurchaseOrder.id.desc(), PurchaseOrderLine.line_no).limit(
+        limit
+    )
+    return [(line, order) for line, order in session.execute(stmt).all()]
+
+
+@dataclass
+class Destinations:
+    """Names of the yards and the customer sites of some orders."""
+
+    locations: dict[int, str]
+    sites: dict[int, tuple[str, int, str]]  # site id -> (site name, customer id, customer name)
+
+
+def destinations(session: Session, orders: Sequence[PurchaseOrder]) -> Destinations:
+    location_ids = {o.location_id for o in orders if o.location_id is not None}
+    site_ids = {o.customer_site_id for o in orders if o.customer_site_id is not None}
+    locations = dict(session.execute(select(Location.id, Location.name).where(Location.id.in_(location_ids))).all())
+    rows = session.execute(
+        select(Site.id, Site.name, Party.id, Party.legal_name)
+        .join(Party, Party.id == Site.party_id)
+        .where(Site.id.in_(site_ids))
+    )
+    return Destinations(locations, {sid: (sname, pid, pname) for sid, sname, pid, pname in rows})
+
+
+def variant_names(session: Session, variant_ids: set[int]) -> dict[int, str]:
+    rows = session.execute(select(Variant.id, Variant.name).where(Variant.id.in_(variant_ids)))
+    return {vid: name for vid, name in rows}
 
 
 def supplier_names(session: Session, party_ids: set[int]) -> dict[int, str]:

@@ -118,6 +118,22 @@ def list_receipts(
     return session.scalars(stmt.order_by(GoodsReceipt.receipt_date.desc(), GoodsReceipt.id.desc()).limit(limit)).all()
 
 
+def receivable_trips(session: Session) -> list[tuple[Trip, int]]:
+    """Open purchase or direct trips without a live receipt, each with its line count.
+
+    Purchasing owns the receipt table, so this query lives here. It reads trips through the
+    logistics package. Trips have no location scope (as in the trip list).
+    """
+    live = select(GoodsReceipt.trip_id).where(GoodsReceipt.trip_id == Trip.id, GoodsReceipt.status.not_in(DEAD))
+    trips = session.scalars(
+        select(Trip)
+        .options(selectinload(Trip.lines))
+        .where(Trip.status == "open", Trip.kind.in_(("purchase", "direct")), ~live.exists())
+        .order_by(Trip.dispatch_date.desc(), Trip.id.desc())
+    ).all()
+    return [(trip, len(trip.lines)) for trip in trips]
+
+
 def received_quantities(session: Session, order_line_ids: Sequence[int]) -> dict[int, Decimal]:
     """The accepted quantity of each order line on approved receipts."""
     if not order_line_ids:

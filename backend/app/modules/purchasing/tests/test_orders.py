@@ -521,3 +521,49 @@ def test_yard_scope(w: World) -> None:
     # The order of the other yard is unchanged.
     w.act_as(w.clerk)
     assert w.get(in_b["id"])["status"] == "draft"
+
+
+def test_order_lines_list_open_lines_with_order_facts(w: World) -> None:
+    approved = w.approved()
+    w.create(lines=[w.brick_line()])  # a draft order: not open
+    w.act_as(w.clerk)
+    rows = w.client.get(f"{API.replace('/orders', '/order-lines')}", params={"open": "true"}).json()
+    assert [r["order_id"] for r in rows] == [approved["id"]]
+    row = rows[0]
+    assert row["order_number"] == approved["number"] and row["supplier_name"] == "Test Supplier"
+    assert row["variant_id"] == w.aac and row["variant_name"] and row["destination_kind"] == "yard"
+    assert row["location_id"] == w.yard and row["customer_site_id"] is None
+    assert Decimal(row["quantity"]) == 100 and Decimal(row["received_quantity"]) == 0 and Decimal(row["rate"]) == 50
+    assert row["freight_inclusion"] == "included" and row["other_inclusion"] == "not_applicable"
+    # Without `open`, the draft order's line shows too.
+    assert len(w.client.get(API.replace("/orders", "/order-lines")).json()) == 2
+
+
+def test_order_lines_filters_and_permission(w: World) -> None:
+    w.approved()
+    url = API.replace("/orders", "/order-lines")
+    w.act_as(w.clerk)
+    assert w.client.get(url, params={"open": "true", "variant_id": w.aac}).json() != []
+    assert w.client.get(url, params={"open": "true", "variant_id": w.bjm}).json() == []
+    assert w.client.get(url, params={"open": "true", "supplier_party_id": w.supplier + 99}).json() == []
+    assert w.client.get(url, params={"open": "true", "destination_kind": "direct_delivery"}).json() == []
+    assert w.client.get(url, params={"open": "true", "destination_kind": "yard", "location_id": w.yard}).json() != []
+    assert w.client.get(url, params={"open": "true", "location_id": w.yard + 99}).json() == []
+    # no permission: refused
+    nobody = add_user(w.session, "nobody")
+    w.act_as(nobody)
+    assert w.client.get(url).status_code == 403
+
+
+def test_order_names_the_yard_and_the_customer_site(w: World) -> None:
+    yard_order = w.create()
+    direct = w.create(destination_kind="direct_delivery", location_id=None, customer_site_id=w.customer_site)
+    w.act_as(w.clerk)
+    one = w.client.get(f"{API}/{yard_order['id']}").json()
+    assert one["location_name"] == "Yard 1" and one["customer_site_name"] == "" and one["customer_party_id"] is None
+    two = w.client.get(f"{API}/{direct['id']}").json()
+    assert two["location_name"] == "" and two["customer_site_name"] == "Wakad"
+    assert two["customer_name"] == "Patil Constructions" and two["customer_party_id"] is not None
+    rows = {r["id"]: r for r in w.client.get(API).json()}
+    assert rows[yard_order["id"]]["location_name"] == "Yard 1"
+    assert rows[direct["id"]]["customer_site_name"] == "Wakad"

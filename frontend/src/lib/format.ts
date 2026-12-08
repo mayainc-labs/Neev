@@ -69,3 +69,8 @@ export function financialYear(day: Date = new Date()): string {
   const start = day.getMonth() >= 3 ? day.getFullYear() : day.getFullYear() - 1;
   return `${start}-${String((start + 1) % 100).padStart(2, "0")}`;
 }
+
+/** Today's date in India as an ISO date (YYYY-MM-DD). It reads the clock: call it in an effect, an event, or a state initialiser inside <Suspense>. */
+export function todayIso(): string {
+  return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+}

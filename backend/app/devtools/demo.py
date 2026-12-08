@@ -5,6 +5,7 @@ only when APP_ENV is "local". The demo accounts (code DEMO-...) are not a chart 
 gives the real accounts (rule 9). A demo document posts its amount to DEMO-STOCK and DEMO-SUPPLIERS.
 """
 
+from dataclasses import dataclass
 from datetime import timedelta
 from decimal import Decimal
 from typing import Any
@@ -14,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import business_today, get_settings
 from app.core.errors import BusinessRuleError
+from app.core.money import money
 from app.modules.accounting.service import create_account
 from app.modules.catalog.service import (
     create_brand,
@@ -23,24 +25,33 @@ from app.modules.catalog.service import (
     list_qualities,
 )
 from app.modules.inventory.service import create_location
-from app.modules.parties.service import create_party, create_vehicle
+from app.modules.logistics.schemas import TripChargeIn, TripIn, TripLineIn
+from app.modules.logistics.service import create_trip
+from app.modules.parties.models import PartyGstin
+from app.modules.parties.service import add_gstin, create_party, create_vehicle
 from app.modules.platform import (
     CurrentUser,
     Decision,
     DocumentState,
     DocumentType,
-    Submission,
     latest_request,
-    next_number,
     register_approval_handler,
     register_document_types,
-    submit_for_approval,
 )
+from app.modules.platform.approvals import approve
 from app.modules.platform.models import Company, Role, User, UserRole
 from app.modules.platform.service import add_gst_registration, create_financial_year, save_company
+from app.modules.purchasing.bill_schemas import BillIn, BillLineIn
+from app.modules.purchasing.bills import create_bill, submit_bill
+from app.modules.purchasing.receipt_schemas import ReceiptIn, ReceiptLineIn
+from app.modules.purchasing.receipts import create_receipt, submit_receipt
+from app.modules.purchasing.schemas import OrderIn, OrderLineIn
+from app.modules.purchasing.service import create_order, submit_order
 from app.posting import JournalLineIn, LotIn, PostingBatch, StockMovementIn, post, register_source_types
 
 TYPE = "demo_document"
+# A valid GSTIN of a supplier in another state (the check character is correct).
+SUPPLIER_GSTIN = "29AAGCB7383J1Z4"
 
 
 class DemoHandler:
@@ -109,6 +120,151 @@ def _user(session: Session, email: str, name: str, role: str) -> CurrentUser:
     return CurrentUser(user.id, user.clerk_user_id, user.email, user.full_name)
 
 
+@dataclass
+class _Cast:
+    """The people and master data that the demo documents use."""
+
+    director: CurrentUser
+    clerk: CurrentUser
+    yard_user: CurrentUser
+    yard_id: int
+    gst_id: int
+    supplier_id: int
+    brick_supplier_id: int
+    transporter_id: int
+    aac_id: int
+    bjm_id: int
+    brick_id: int
+
+
+def _approve(session: Session, director: CurrentUser, document_type: str, document_id: int, reason: str = "") -> None:
+    request = latest_request(session, document_type, document_id)
+    assert request is not None
+    approve(session, director, request.id, override_reason=reason, has_permission=lambda _code: True)
+
+
+def _trip(session: Session, c: _Cast, lines: list[tuple[int, str]], freight: str, days: int = 0) -> Any:
+    """An open purchase trip with one freight charge. The server works out the amount."""
+    data = TripIn(
+        kind="purchase",
+        transporter_party_id=c.transporter_id,
+        vehicle_number="MH14CK8820",
+        driver_name="Ramesh Pawar",
+        dispatch_date=business_today() - timedelta(days=days),
+        lines=[TripLineIn(variant_id=v, dispatched_quantity=Decimal(q)) for v, q in lines],
+        charges=[
+            TripChargeIn(
+                charge_kind="freight", payee_party_id=c.transporter_id, basis="per_trip", rate=Decimal(freight)
+            )
+        ],
+    )
+    return create_trip(session, c.yard_user, data.model_dump())
+
+
+def _receipt(session: Session, c: _Cast, trip: Any, order_lines: list[Any], accepted: list[str], claim: bool) -> Any:
+    lines = []
+    for n, (trip_line, order_line) in enumerate(zip(trip.lines, order_lines, strict=True)):
+        lines.append(
+            ReceiptLineIn(
+                trip_line_id=trip_line.id,
+                order_line_id=order_line.id,
+                qty_accepted=Decimal(accepted[n]),
+                claim_party="supplier" if claim and n == 0 else None,
+            )
+        )
+    data = ReceiptIn(trip_id=trip.id, receipt_date=business_today(), lines=lines)
+    return create_receipt(session, c.yard_user, data.model_dump())
+
+
+def _seed_purchasing(session: Session, c: _Cast) -> int:
+    """Phase 2 documents, made by the real services. Returns the number of documents in the queue."""
+    today = business_today()
+    order_date = today - timedelta(days=3)
+    # 1. An approved order: AAC and BJM from the AAC supplier, to the first yard.
+    order = create_order(
+        session,
+        c.clerk,
+        OrderIn(
+            supplier_party_id=c.supplier_id,
+            order_date=order_date,
+            expected_date=today + timedelta(days=7),
+            destination_kind="yard",
+            location_id=c.yard_id,
+            notes="Monthly AAC and BJM supply",
+            lines=[
+                OrderLineIn(
+                    variant_id=c.aac_id,
+                    quantity=Decimal("10000"),
+                    rate=Decimal("80"),
+                    freight_inclusion="separate",
+                    unloading_inclusion="separate",
+                    other_inclusion="not_applicable",
+                ),
+                OrderLineIn(variant_id=c.bjm_id, quantity=Decimal("120"), rate=Decimal("340")),
+            ],
+        ).model_dump(),
+    )
+    submit_order(session, c.clerk, order.id)
+    _approve(session, c.director, "purchase_order", order.id)
+    aac_line, bjm_line = order.lines
+
+    # 2. An approved receipt with an abnormal loss on the AAC line. It makes a claim.
+    lost = _trip(session, c, [(c.aac_id, "4000"), (c.bjm_id, "20")], "5000", days=2)
+    grn = _receipt(session, c, lost, [aac_line, bjm_line], ["3880", "20"], claim=True)
+    submit_receipt(session, c.yard_user, grn.id)
+    _approve(session, c.director, "goods_receipt", grn.id, "Short load. Claim made on the supplier")
+
+    # 3. An approved supplier bill for that receipt. The GST values are typed, as a user would.
+    lines = [
+        BillLineIn(kind="goods", receipt_line_id=x.id, quantity=x.base_quantity, bill_rate=x.rate)
+        for x in grn.lines
+        if x.base_quantity is not None and x.rate is not None
+    ]
+    taxable = sum((money(x.quantity * x.bill_rate) for x in lines if x.quantity and x.bill_rate), Decimal(0))
+    igst = money(taxable * Decimal("0.05"))
+    supplier_gstin = session.scalar(select(PartyGstin.id).where(PartyGstin.gstin == SUPPLIER_GSTIN))
+    bill = create_bill(
+        session,
+        c.clerk,
+        BillIn(
+            supplier_party_id=c.supplier_id,
+            supplier_gstin_id=supplier_gstin,
+            company_gst_registration_id=c.gst_id,
+            supplier_document_kind="gst_invoice",
+            supplier_bill_number="SAB/2627/0412",
+            supplier_bill_date=today - timedelta(days=1),
+            igst=igst,
+            bill_total=taxable + igst,
+            lines=lines,
+        ).model_dump(),
+    )
+    submit_bill(session, c.clerk, bill.id)
+    _approve(session, c.director, "supplier_bill", bill.id, "Checked against the supplier invoice")
+
+    # 4. An open trip that waits for its receipt (the phone flow starts here).
+    _trip(session, c, [(c.aac_id, "2000"), (c.bjm_id, "30")], "4500")
+
+    # 5. A second open trip with a draft receipt.
+    drafted = _trip(session, c, [(c.aac_id, "1000"), (c.bjm_id, "50")], "3800")
+    _receipt(session, c, drafted, [aac_line, bjm_line], ["1000", "50"], claim=False)
+
+    # 6. A pending order for bricks. It waits in the approval queue.
+    pending = create_order(
+        session,
+        c.clerk,
+        OrderIn(
+            supplier_party_id=c.brick_supplier_id,
+            order_date=today,
+            expected_date=today + timedelta(days=5),
+            destination_kind="yard",
+            location_id=c.yard_id,
+            lines=[OrderLineIn(variant_id=c.brick_id, quantity=Decimal("20000"), rate=Decimal("7"))],
+        ).model_dump(),
+    )
+    submit_order(session, c.clerk, pending.id)
+    return 1
+
+
 def seed(session: Session, director_email: str) -> str:
     if get_settings().app_env != "local":
         return "seed-demo runs only with APP_ENV=local."
@@ -136,6 +292,7 @@ def seed(session: Session, director_email: str) -> str:
     create_location(session, director, {"code": "TRANSIT", "name": "In transit", "kind": "in_transit"})
 
     sunrise = create_party(session, director, {"legal_name": "Sunrise AAC Blocks", "kinds": ["supplier"]})
+    add_gstin(session, director, sunrise.id, SUPPLIER_GSTIN, "Bengaluru")
     bhatta = create_party(
         session, director, {"legal_name": "Shree Ganesh Bhatta", "kinds": ["supplier"], "phone": "98220 00001"}
     )
@@ -184,7 +341,7 @@ def seed(session: Session, director_email: str) -> str:
             "loss_tolerance_pct": "1",
         },
     )
-    create_variant(
+    bjm_40 = create_variant(
         session,
         director,
         {
@@ -219,86 +376,13 @@ def seed(session: Session, director_email: str) -> str:
         },
     )
 
-    documents: list[dict[str, Any]] = [
-        {
-            "by": yard,
-            "party": sunrise,
-            "amount": "312400.00",
-            "days": 1,
-            "variant": aac_600,
-            "qty": "3880",
-            "flag": "Short 120 pcs",
-            "note": "Goods receipt · AAC 600x200x150",
-            "facts": [["Truck", "MH14CK8820 · Sai Roadlines"], ["Declared", "4,000 pcs"], ["Accepted", "3,880 pcs"]],
-        },
-        {
-            "by": yard,
-            "party": bhatta,
-            "amount": "84000.00",
-            "days": 0,
-            "variant": brick_1n,
-            "qty": "12000",
-            "note": "Goods receipt · bricks 1N",
-            "facts": [["Mark", "Ganesh 1N"], ["Pieces", "12,000"]],
-        },
-        {
-            "by": clerk,
-            "party": bhatta,
-            "amount": "126000.00",
-            "days": 2,
-            "variant": brick_1n,
-            "qty": "18000",
-            "note": "Goods receipt · bricks 1N",
-            "facts": [["Mark", "Ganesh 1N"], ["Pieces", "18,000"]],
-        },
-        {
-            "by": clerk,
-            "party": sunrise,
-            "amount": "54000.00",
-            "days": 3,
-            "variant": aac_600,
-            "qty": "750",
-            "note": "Goods receipt · AAC 600x200x150",
-            "facts": [["Pieces", "750"]],
-        },
-        {
-            "by": clerk,
-            "party": sunrise,
-            "amount": "9800.00",
-            "days": 0,
-            "variant": None,
-            "qty": "0",
-            "note": "Demo voucher, no stock",
-            "facts": [["Note", "Accounts only"]],
-        },
-    ]
-    for i, d in enumerate(documents, start=1):
-        day = max(today - timedelta(days=d["days"]), today.replace(month=4, day=1) if today.month >= 4 else today)
-        summary: dict[str, Any] = {
-            "type_note": d["note"],
-            "party_note": yard1.name,
-            "facts": [{"label": k, "value": v} for k, v in d["facts"]],
-            "lines": [{"label": d["note"], "amount": d["amount"]}],
-        }
-        if d["variant"] is not None:
-            summary["demo_stock"] = {"variant_id": d["variant"].id, "location_id": yard1.id, "quantity": d["qty"]}
-        submit_for_approval(
-            session,
-            d["by"],
-            Submission(
-                TYPE,
-                i,
-                next_number(session, TYPE, day),
-                day,
-                Decimal(d["amount"]),
-                party_id=d["party"].id,
-                party_name=d["party"].legal_name,
-                flag=d.get("flag", ""),
-                location_id=yard1.id,
-                summary=summary,
-            ),
-        )
     session.commit()
-    return (
-        f"Demo data is ready. Director: {director_email}. {len(documents)} demo documents wait in the approval queue."
+    session.expire_all()  # the services below read the master data fresh, as an API call does
+    documents = _seed_purchasing(
+        session,
+        _Cast(
+            director, clerk, yard, yard1.id, gst.id, sunrise.id, bhatta.id, sai.id, aac_600.id, bjm_40.id, brick_1n.id
+        ),
     )
+    session.commit()
+    return f"Demo data is ready. Director: {director_email}. {documents} documents wait in the approval queue."

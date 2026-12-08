@@ -11,8 +11,6 @@ from app.core.config import get_settings
 from app.core.db import get_session
 from app.devtools import demo
 from app.main import app, create_app
-from app.modules.platform.approvals import bulk_approve
-from app.modules.platform.models import User
 from tests.fixtures import add_user
 
 DEV = "dev.director@example.test"
@@ -63,17 +61,38 @@ def test_app_does_not_start_with_dev_sign_in_outside_local(monkeypatch: pytest.M
         create_app()
 
 
-def test_seed_demo_fills_the_queue_and_documents_post(dev_settings: None, db_session: Session) -> None:
+def test_seed_demo_makes_phase_2_documents_and_a_pending_order(dev_settings: None, db_session: Session) -> None:
     message = demo.seed(db_session, DEV)
     assert "Demo data is ready" in message
     assert "exists already" in demo.seed(db_session, DEV)
-    director = db_session.query(User).filter_by(email=DEV).one()
-    pending = db_session.execute(text("SELECT id, flag FROM plat_approval_requests WHERE status = 'pending'")).all()
-    assert len(pending) == 5
-    from app.modules.platform import CurrentUser
 
-    user = CurrentUser(director.id, director.clerk_user_id, director.email, director.full_name)
-    results = bulk_approve(db_session, user, [p.id for p in pending], has_permission=lambda _c: True)
-    assert [r.result for r in results].count("posted") == 4  # the flagged one needs an override reason
-    stock = db_session.scalar(text("SELECT sum(quantity) FROM led_stock_movements"))
-    assert stock is not None and stock > 0
+    def count(sql: str) -> int:
+        return int(db_session.execute(text(sql)).scalar_one())
+
+    # The queue holds only real document types, never the fake demo type.
+    types = (
+        db_session.execute(text("SELECT document_type FROM plat_approval_requests WHERE status = 'pending'"))
+        .scalars()
+        .all()
+    )
+    assert types == ["purchase_order"]
+    assert count("SELECT count(*) FROM plat_approval_requests WHERE document_type = 'demo_document'") == 0
+    assert count("SELECT count(*) FROM pur_orders WHERE status = 'approved'") == 1
+    assert count("SELECT count(*) FROM pur_goods_receipts WHERE status = 'approved'") == 1
+    assert count("SELECT count(*) FROM pur_goods_receipts WHERE status = 'draft'") == 1
+    assert count("SELECT count(*) FROM pur_bills WHERE status = 'approved'") == 1
+    assert count("SELECT count(*) FROM pur_claims WHERE status = 'open'") == 1
+    # Two open trips wait: one has a draft receipt, one has none.
+    assert count("SELECT count(*) FROM log_trips WHERE status = 'open'") == 2
+    assert count("SELECT count(*) FROM log_trips WHERE status = 'locked'") == 1
+
+
+def test_approval_type_labels_are_plural() -> None:
+    from app.main import app as _app  # noqa: F401 - importing the app registers every module
+    from app.modules.platform.permissions import DOCUMENT_TYPES
+
+    labels = {code: t.label for code, t in DOCUMENT_TYPES.items() if code != "demo_document"}
+    assert labels["stock_transfer"] == "Stock transfers" and labels["stock_adjustment"] == "Stock adjustments"
+    assert labels["purchase_order"] == "Purchase orders" and labels["goods_receipt"] == "Goods receipts"
+    assert labels["supplier_bill"] == "Supplier bills" and labels["claim_write_off"] == "Claim write-offs"
+    assert labels["trip"] == "Trips"

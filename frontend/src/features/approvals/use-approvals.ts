@@ -25,6 +25,7 @@ export function toPendingDocument(row: ApprovalOut): PendingDocument {
   return {
     id: String(row.id),
     number: row.number,
+    documentId: row.document_id,
     type: row.document_type,
     typeLabel: row.document_type_label,
     typeNote: summary.type_note ?? row.document_type_label,

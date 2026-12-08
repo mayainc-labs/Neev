@@ -16,17 +16,36 @@ const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 export const DEV_AUTH_USER =
   process.env.NODE_ENV === "development" ? (process.env.NEXT_PUBLIC_DEV_AUTH_USER ?? "") : "";
 
-/** An API error as a message that a person can read. */
-export function apiError(error: unknown): Error {
+/** An API error. `code` is the business rule code ("claim_party_required"); `field` is the input that failed. */
+export class ApiError extends Error {
+  code: string;
+  field: string;
+  constructor(message: string, code = "", field = "") {
+    super(message);
+    this.name = "ApiError";
+    this.code = code;
+    this.field = field;
+  }
+}
+
+/**
+ * An API error as an Error that a person can read. It keeps the business rule `code` and the field
+ * (for a validation error, the path after "body", for example "lines.0.quantity").
+ */
+export function apiError(error: unknown): ApiError {
   if (error && typeof error === "object") {
-    const e = error as { message?: unknown; detail?: unknown };
-    if (typeof e.message === "string") return new Error(e.message);
-    if (typeof e.detail === "string") return new Error(e.detail);
+    const e = error as { message?: unknown; detail?: unknown; code?: unknown; field?: unknown };
+    const code = typeof e.code === "string" ? e.code : "";
+    const field = typeof e.field === "string" ? e.field : "";
+    if (typeof e.message === "string") return new ApiError(e.message, code, field);
+    if (typeof e.detail === "string") return new ApiError(e.detail, code, field);
     if (Array.isArray(e.detail) && e.detail[0] && typeof e.detail[0].msg === "string") {
-      return new Error(e.detail[0].msg);
+      const loc: unknown[] = Array.isArray(e.detail[0].loc) ? e.detail[0].loc : [];
+      const path = loc.filter((x) => x !== "body").join(".");
+      return new ApiError(e.detail[0].msg, code || "validation", field || path);
     }
   }
-  return new Error("The server did not accept the request.");
+  return new ApiError("The server did not accept the request.");
 }
 
 function makeClient(getToken: () => Promise<string | null>) {
