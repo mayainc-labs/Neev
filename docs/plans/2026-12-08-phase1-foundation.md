@@ -89,7 +89,7 @@ Rules:
 - Escalation rules (WP2 security review): only a director gives or removes the director role, or changes a director user. A non-director cannot change their own roles. `platform.period.reopen`, `platform.roles.manage`, and `platform.approval_limits.manage` belong only to the director and cannot be given to another role.
 - Approval limits fail closed: no limit row for a document type = the role cannot approve it. Document types are registered in code, like permission codes.
 - Read endpoints for the company, GST registrations, financial years, and settings are open to every active user: forms need the dates and periods. Write endpoints need a permission.
-- The location scope of a user role (`location`, null = all locations) is added in WP6, when locations exist.
+- The location scope is on the user, not on each role (changed in WP6). Table `inv_user_locations`: a user with no row works at all locations. Reason: the inventory module owns locations, so the platform module does not depend on it. A user with two roles at two different locations is not possible; if this is necessary later, add a location to `plat_user_roles`.
 - The `director` role has every permission. A new user starts disabled. `uv run python -m app.cli make-director <email>` makes the first director.
 - Clerk only authenticates. The API reads roles and permissions from these tables (rule 5, ADR-0005).
 - Each endpoint checks one permission with one dependency: `require("purchasing.create")`.
@@ -149,6 +149,8 @@ Rules:
 
 - A branch (scope 4.1) is a location of kind `yard` with its own GST registration. There is no separate branch table.
 - Phase 1 creates the account **structure** and a test seed only. The real chart of accounts comes from the CA (section 8).
+- Read endpoints for locations and accounts are open to every active user. Edits need `inventory.locations.edit` (director) or `accounting.accounts.edit` (director, accountant).
+- AAC and BJM brands share one table, `cat_brands` (changed in WP5).
 
 ### WP7 — `led_`
 
