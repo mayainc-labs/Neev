@@ -1,4 +1,6 @@
-from typing import Literal
+from datetime import date
+from decimal import Decimal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -39,3 +41,82 @@ class UserLocationsOut(BaseModel):
     user_id: int
     all_locations: bool
     location_ids: list[int]
+
+
+# --- Transfers and adjustments --------------------------------------------------------------
+
+DocumentStatus = Literal["draft", "pending", "returned", "rejected", "approved", "cancelled"]
+AdjustmentReasonKind = Literal["damage", "breakage", "shortage", "excess", "count_correction"]
+Quantity = Annotated[Decimal, Field(max_digits=18, decimal_places=4)]
+
+
+class TransferLineIn(BaseModel):
+    variant_id: int
+    quantity: Quantity
+    lot_id: int | None = Field(default=None, description="Needed only when the stock leaves 'in transit'")
+
+
+class TransferIn(BaseModel):
+    transfer_date: date
+    from_location_id: int
+    to_location_id: int
+    reason: str = ""
+    lines: list[TransferLineIn]
+
+
+class TransferLineOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    line_no: int
+    variant_id: int
+    quantity: Decimal
+    lot_id: int | None
+
+
+class TransferOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    number: str
+    transfer_date: date
+    from_location_id: int
+    to_location_id: int
+    status: DocumentStatus
+    reason: str
+    return_reason: str
+    lines: list[TransferLineOut]
+
+
+class AdjustmentLineIn(BaseModel):
+    variant_id: int
+    quantity: Quantity = Field(description="Signed. Minus takes stock out, plus puts stock in. Not zero")
+
+
+class AdjustmentIn(BaseModel):
+    adjustment_date: date
+    location_id: int
+    reason_kind: AdjustmentReasonKind
+    reason: str
+    lines: list[AdjustmentLineIn]
+
+
+class AdjustmentLineOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    line_no: int
+    variant_id: int
+    quantity: Decimal
+
+
+class AdjustmentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    number: str
+    adjustment_date: date
+    location_id: int
+    reason_kind: AdjustmentReasonKind
+    reason: str
+    status: DocumentStatus
+    return_reason: str
+    lines: list[AdjustmentLineOut]
+
+
+class CancelIn(BaseModel):
+    reason: str

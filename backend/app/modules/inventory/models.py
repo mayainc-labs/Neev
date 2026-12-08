@@ -1,12 +1,19 @@
 """Inventory tables. Prefix: inv_. Stock movements are ledger rows in app.posting (led_)."""
 
-from sqlalchemy import Boolean, CheckConstraint, ForeignKey, String, Text, text
-from sqlalchemy.orm import Mapped, mapped_column
+from datetime import date
+from decimal import Decimal
+
+from sqlalchemy import Boolean, CheckConstraint, Date, ForeignKey, Numeric, String, Text, UniqueConstraint, text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
 from app.modules.platform import Audited
 
 LOCATION_KINDS = ("yard", "in_transit", "site")
+DOCUMENT_STATUSES = ("draft", "pending", "returned", "rejected", "approved", "cancelled")
+ADJUSTMENT_REASON_KINDS = ("damage", "breakage", "shortage", "excess", "count_correction")
+
+_STATUS_CHECK = "status IN ('draft', 'pending', 'returned', 'rejected', 'approved', 'cancelled')"
 
 
 class Location(Audited, Base):
@@ -35,3 +42,80 @@ class UserLocation(Base):
 
     user_id: Mapped[int] = mapped_column(ForeignKey("plat_users.id"), primary_key=True)
     location_id: Mapped[int] = mapped_column(ForeignKey("inv_locations.id"), primary_key=True)
+
+
+class Transfer(Audited, Base):
+    """Stock moves from one location to another. Work package 14 keeps the life cycle only: no posting."""
+
+    __tablename__ = "inv_transfers"
+    __table_args__ = (
+        CheckConstraint(_STATUS_CHECK, name="status"),
+        CheckConstraint("from_location_id <> to_location_id", name="locations_differ"),
+        # A trip link (kind "transfer") is added with the logistics work package.
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    number: Mapped[str] = mapped_column(String(32), unique=True)
+    transfer_date: Mapped[date] = mapped_column(Date, index=True)
+    from_location_id: Mapped[int] = mapped_column(ForeignKey("inv_locations.id"), index=True)
+    to_location_id: Mapped[int] = mapped_column(ForeignKey("inv_locations.id"), index=True)
+    status: Mapped[str] = mapped_column(String(12), server_default="draft", index=True)
+    reason: Mapped[str] = mapped_column(Text, server_default="")
+    return_reason: Mapped[str] = mapped_column(Text, server_default="")
+    lines: Mapped[list["TransferLine"]] = relationship(order_by="TransferLine.line_no", cascade="all, delete-orphan")
+
+
+class TransferLine(Base):
+    __tablename__ = "inv_transfer_lines"
+    __table_args__ = (
+        UniqueConstraint("transfer_id", "line_no", name="uq_inv_transfer_lines_no"),
+        CheckConstraint("quantity > 0", name="quantity"),
+        CheckConstraint("line_no > 0", name="line_no"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    transfer_id: Mapped[int] = mapped_column(ForeignKey("inv_transfers.id"), index=True)
+    line_no: Mapped[int]
+    variant_id: Mapped[int] = mapped_column(ForeignKey("cat_variants.id"))
+    quantity: Mapped[Decimal] = mapped_column(Numeric(18, 4))
+    lot_id: Mapped[int | None] = mapped_column(ForeignKey("led_lots.id"))
+
+
+class Adjustment(Audited, Base):
+    """A correction of stock at one location (damage, breakage, shortage, excess, count). No posting yet."""
+
+    __tablename__ = "inv_adjustments"
+    __table_args__ = (
+        CheckConstraint(_STATUS_CHECK, name="status"),
+        CheckConstraint(
+            "reason_kind IN ('damage', 'breakage', 'shortage', 'excess', 'count_correction')", name="reason_kind"
+        ),
+        CheckConstraint("char_length(btrim(reason)) >= 5", name="reason_length"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    number: Mapped[str] = mapped_column(String(32), unique=True)
+    adjustment_date: Mapped[date] = mapped_column(Date, index=True)
+    location_id: Mapped[int] = mapped_column(ForeignKey("inv_locations.id"), index=True)
+    reason_kind: Mapped[str] = mapped_column(String(16))
+    reason: Mapped[str] = mapped_column(Text)
+    status: Mapped[str] = mapped_column(String(12), server_default="draft", index=True)
+    return_reason: Mapped[str] = mapped_column(Text, server_default="")
+    lines: Mapped[list["AdjustmentLine"]] = relationship(
+        order_by="AdjustmentLine.line_no", cascade="all, delete-orphan"
+    )
+
+
+class AdjustmentLine(Base):
+    __tablename__ = "inv_adjustment_lines"
+    __table_args__ = (
+        UniqueConstraint("adjustment_id", "line_no", name="uq_inv_adjustment_lines_no"),
+        CheckConstraint("quantity <> 0", name="quantity"),
+        CheckConstraint("line_no > 0", name="line_no"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    adjustment_id: Mapped[int] = mapped_column(ForeignKey("inv_adjustments.id"), index=True)
+    line_no: Mapped[int]
+    variant_id: Mapped[int] = mapped_column(ForeignKey("cat_variants.id"))
+    quantity: Mapped[Decimal] = mapped_column(Numeric(18, 4), doc="Signed: minus takes stock out, plus puts it in")
