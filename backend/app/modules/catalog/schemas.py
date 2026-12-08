@@ -81,10 +81,14 @@ class VariantIn(BaseModel):
     height_mm: int | None = Field(default=None, gt=0, le=5000)
     kg_per_bag: Decimal | None = Field(default=None, gt=0, max_digits=18, decimal_places=4)
     standard_weight_kg: Decimal = Field(gt=0, max_digits=18, decimal_places=4, description="Weight of one base unit")
+    loss_tolerance_pct: Decimal = Field(
+        default=Decimal("0"), ge=0, le=100, max_digits=7, decimal_places=4, description="Normal loss in percent"
+    )
 
 
 class VariantPatch(BaseModel):
     standard_weight_kg: Decimal | None = Field(default=None, gt=0, max_digits=18, decimal_places=4)
+    loss_tolerance_pct: Decimal | None = Field(default=None, ge=0, le=100, max_digits=7, decimal_places=4)
     active: bool | None = None
 
 
@@ -115,6 +119,7 @@ class VariantOut(_Out):
     cbm_per_piece: Decimal | None
     kg_per_bag: Decimal | None
     standard_weight_kg: Decimal
+    loss_tolerance_pct: Decimal
     active: bool
 
 

@@ -6559,6 +6559,10 @@
             "type": "string",
             "title": "Standard Weight Kg"
           },
+          "loss_tolerance_pct": {
+            "type": "string",
+            "title": "Loss Tolerance Pct"
+          },
           "active": {
             "type": "boolean",
             "title": "Active"
@@ -6586,6 +6590,7 @@
           "cbm_per_piece",
           "kg_per_bag",
           "standard_weight_kg",
+          "loss_tolerance_pct",
           "active",
           "conversions"
         ],
@@ -6696,6 +6701,21 @@
             ],
             "title": "Standard Weight Kg",
             "description": "Weight of one base unit"
+          },
+          "loss_tolerance_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Loss Tolerance Pct",
+            "description": "Normal loss in percent",
+            "default": "0"
           }
         },
         "type": "object",
@@ -6821,6 +6841,10 @@
             "type": "string",
             "title": "Standard Weight Kg"
           },
+          "loss_tolerance_pct": {
+            "type": "string",
+            "title": "Loss Tolerance Pct"
+          },
           "active": {
             "type": "boolean",
             "title": "Active"
@@ -6841,6 +6865,7 @@
           "cbm_per_piece",
           "kg_per_bag",
           "standard_weight_kg",
+          "loss_tolerance_pct",
           "active"
         ],
         "title": "VariantOut"
@@ -6861,6 +6886,22 @@
               }
             ],
             "title": "Standard Weight Kg"
+          },
+          "loss_tolerance_pct": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Loss Tolerance Pct"
           },
           "active": {
             "anyOf": [

@@ -163,7 +163,13 @@ def seed(session: Session, director_email: str) -> str:
     brick_1n = create_variant(
         session,
         director,
-        {"product_id": brick.id, "brick_mark_id": mark.id, "brick_quality_id": q1.id, "standard_weight_kg": "3.2"},
+        {
+            "product_id": brick.id,
+            "brick_mark_id": mark.id,
+            "brick_quality_id": q1.id,
+            "standard_weight_kg": "3.2",
+            "loss_tolerance_pct": "2",
+        },
     )
     aac_600 = create_variant(
         session,
@@ -175,12 +181,19 @@ def seed(session: Session, director_email: str) -> str:
             "width_mm": 200,
             "height_mm": 150,
             "standard_weight_kg": "11.5",
+            "loss_tolerance_pct": "1",
         },
     )
     create_variant(
         session,
         director,
-        {"product_id": bjm.id, "brand_id": magic.id, "kg_per_bag": "40", "standard_weight_kg": "40"},
+        {
+            "product_id": bjm.id,
+            "brand_id": magic.id,
+            "kg_per_bag": "40",
+            "standard_weight_kg": "40",
+            "loss_tolerance_pct": "0.5",
+        },
     )
 
     assets = create_account(

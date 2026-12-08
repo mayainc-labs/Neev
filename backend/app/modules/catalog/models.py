@@ -75,6 +75,7 @@ class Variant(Audited, Base):
     __table_args__ = (
         UniqueConstraint("product_id", "spec_key", name="uq_cat_variants_product_spec"),
         CheckConstraint("standard_weight_kg > 0", name="standard_weight_kg"),
+        CheckConstraint("loss_tolerance_pct >= 0 AND loss_tolerance_pct <= 100", name="loss_tolerance_pct"),
         CheckConstraint(
             "(kind = 'brick' AND brick_mark_id IS NOT NULL AND brick_quality_id IS NOT NULL AND brand_id IS NULL"
             " AND ((length_mm IS NULL AND width_mm IS NULL AND height_mm IS NULL AND cbm_per_piece IS NULL)"
@@ -102,6 +103,8 @@ class Variant(Audited, Base):
     kg_per_bag: Mapped[Decimal | None] = mapped_column(Numeric(18, 4))
     # Standard weight of one base unit (D12). Used to share truck cost by weight (D3).
     standard_weight_kg: Mapped[Decimal] = mapped_column(Numeric(18, 4))
+    # Normal loss in percent of the declared quantity (decision D6). Real values are open decision D13.
+    loss_tolerance_pct: Mapped[Decimal] = mapped_column(Numeric(7, 4), server_default=text("0"))
     active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
 
     conversions: Mapped[list["UnitConversion"]] = relationship(order_by="UnitConversion.id")

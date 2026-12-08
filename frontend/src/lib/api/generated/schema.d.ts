@@ -1968,6 +1968,8 @@ export interface components {
             kg_per_bag: string | null;
             /** Standard Weight Kg */
             standard_weight_kg: string;
+            /** Loss Tolerance Pct */
+            loss_tolerance_pct: string;
             /** Active */
             active: boolean;
             /** Conversions */
@@ -1999,6 +2001,12 @@ export interface components {
              * @description Weight of one base unit
              */
             standard_weight_kg: number | string;
+            /**
+             * Loss Tolerance Pct
+             * @description Normal loss in percent
+             * @default 0
+             */
+            loss_tolerance_pct: number | string;
         };
         /** VariantOut */
         VariantOut: {
@@ -2031,6 +2039,8 @@ export interface components {
             kg_per_bag: string | null;
             /** Standard Weight Kg */
             standard_weight_kg: string;
+            /** Loss Tolerance Pct */
+            loss_tolerance_pct: string;
             /** Active */
             active: boolean;
         };
@@ -2038,6 +2048,8 @@ export interface components {
         VariantPatch: {
             /** Standard Weight Kg */
             standard_weight_kg?: number | string | null;
+            /** Loss Tolerance Pct */
+            loss_tolerance_pct?: number | string | null;
             /** Active */
             active?: boolean | null;
         };

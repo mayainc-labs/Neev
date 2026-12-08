@@ -72,6 +72,11 @@ export function CatalogScreen() {
       cell: (v) => <span className="tabular-nums">{formatQty(v.standard_weight_kg)}</span>,
       className: "text-right",
     },
+    {
+      label: "Loss %",
+      cell: (v) => <span className="tabular-nums">{formatQty(v.loss_tolerance_pct)}</span>,
+      className: "hidden md:table-cell text-right",
+    },
   ];
   const productColumns: Column<Product>[] = [
     { label: "Product", cell: (p) => p.name },
@@ -235,7 +240,8 @@ function VariantForm({ onDone }: { onDone: () => void }) {
     const num = (k: string) => (f.get(k) ? Number(f.get(k)) : null);
     const text = (k: string) => (f.get(k) ? String(f.get(k)) : null);
     const filled = SIZE.filter(([k]) => f.get(k)).length;
-    if (kind === "brick" && filled > 0 && filled < 3) return setError("Give all three size numbers, or none.");
+    if (kind === "brick" && filled > 0 && filled < 3)
+      return setError("Give all three size numbers, or none.");
     const sized = kind === "aac" || (kind === "brick" && filled === 3);
     createVariant.mutate(
       {
@@ -248,6 +254,7 @@ function VariantForm({ onDone }: { onDone: () => void }) {
         height_mm: sized ? num("height_mm") : null,
         kg_per_bag: kind === "bjm" ? text("kg_per_bag") : null,
         standard_weight_kg: String(f.get("standard_weight_kg")),
+        loss_tolerance_pct: text("loss_tolerance_pct") ?? "0",
       },
       { onSuccess: onDone, onError: (err) => setError(err.message) },
     );
@@ -317,21 +324,35 @@ function VariantForm({ onDone }: { onDone: () => void }) {
           <div className="grid grid-cols-3 gap-3">
             {SIZE.map(([k, label]) => (
               <Field key={k} label={label}>
-                {(p) => <TextInput {...p} name={k} type="number" min={1} max={5000} required={kind === "aac"} />}
+                {(p) => (
+                  <TextInput {...p} name={k} type="number" min={1} max={5000} required={kind === "aac"} />
+                )}
               </Field>
             ))}
           </div>
           {kind === "brick" && (
-            <p className="text-[13px] text-muted">Size is optional for bricks. Give all three, or leave all empty.</p>
+            <p className="text-[13px] text-muted">
+              Size is optional for bricks. Give all three, or leave all empty.
+            </p>
           )}
         </fieldset>
       )}
       {kind === "bjm" && (
         <Field label="Kg per bag">{(p) => <TextInput {...p} name="kg_per_bag" {...decimal} />}</Field>
       )}
-      <Field label="Weight of one unit, kg" hint="Used for truck loads and freight">
-        {(p) => <TextInput {...p} name="standard_weight_kg" {...decimal} />}
-      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Weight of one unit, kg" hint="Used for truck loads and freight">
+          {(p) => <TextInput {...p} name="standard_weight_kg" {...decimal} />}
+        </Field>
+        <Field
+          label="Normal loss %"
+          hint="Loss up to this share of the declared quantity stays in cost. Above it, a claim is made."
+        >
+          {(p) => (
+            <TextInput {...p} name="loss_tolerance_pct" {...decimal} required={false} placeholder="0" />
+          )}
+        </Field>
+      </div>
       <Button type="submit" variant="primary" pending={createVariant.isPending} pendingLabel="Saving…">
         Save item
       </Button>

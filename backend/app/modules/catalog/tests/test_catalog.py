@@ -4,6 +4,7 @@ from collections.abc import Callable
 from decimal import Decimal
 
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.modules.catalog.service import cbm_per_piece
@@ -183,3 +184,55 @@ def test_product_hsn_is_checked(api: Api) -> None:
     grant(all=True)
     r = client.post(f"{API}/products", json={"kind": "brick", "name": "X", "hsn_code": "69", "base_unit": "piece"})
     assert r.status_code == 422
+
+
+def _bjm_body(client: TestClient, **extra: str) -> dict:  # type: ignore[type-arg]
+    product = _post(client, "products", {"kind": "bjm", "name": "BJM", "hsn_code": "3214", "base_unit": "bag"})
+    brand = _post(client, "brands", {"name": "UltraBond"})
+    return {
+        "product_id": product["id"],
+        "brand_id": brand["id"],
+        "kg_per_bag": "40",
+        "standard_weight_kg": "40",
+        **extra,
+    }
+
+
+def test_loss_tolerance_defaults_to_zero(api: Api) -> None:
+    client, grant = api
+    grant(all=True)
+    v = _post(client, "variants", _bjm_body(client))
+    assert Decimal(v["loss_tolerance_pct"]) == 0
+
+
+def test_loss_tolerance_is_stored_and_returned(api: Api) -> None:
+    client, grant = api
+    grant(all=True)
+    v = _post(client, "variants", _bjm_body(client, loss_tolerance_pct="1.5"))
+    assert Decimal(v["loss_tolerance_pct"]) == Decimal("1.5")
+    assert Decimal(client.get(f"{API}/variants/{v['id']}").json()["loss_tolerance_pct"]) == Decimal("1.5")
+
+
+def test_loss_tolerance_patch_writes_audit(api: Api, db_session: Session) -> None:
+    client, grant = api
+    grant(all=True)
+    v = _post(client, "variants", _bjm_body(client))
+    r = client.patch(f"{API}/variants/{v['id']}", json={"loss_tolerance_pct": "2.25"})
+    assert r.status_code == 200, r.text
+    assert Decimal(r.json()["loss_tolerance_pct"]) == Decimal("2.25")
+    rows = db_session.execute(
+        text("SELECT after FROM plat_audit_log WHERE entity_type = 'variant' AND action = 'variant.update'")
+    ).all()
+    assert len(rows) == 1
+    assert Decimal(str(rows[0].after["loss_tolerance_pct"])) == Decimal("2.25")
+
+
+def test_loss_tolerance_out_of_range_is_refused(api: Api) -> None:
+    client, grant = api
+    grant(all=True)
+    body = _bjm_body(client)
+    assert client.post(f"{API}/variants", json={**body, "loss_tolerance_pct": "-1"}).status_code == 422
+    assert client.post(f"{API}/variants", json={**body, "loss_tolerance_pct": "101"}).status_code == 422
+    v = _post(client, "variants", body)
+    for bad in ("-1", "101"):
+        assert client.patch(f"{API}/variants/{v['id']}", json={"loss_tolerance_pct": bad}).status_code == 422

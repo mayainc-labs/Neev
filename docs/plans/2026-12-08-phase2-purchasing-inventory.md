@@ -1,6 +1,6 @@
 # Plan: Phase 2 — Purchasing and Inventory
 
-**Status:** Draft, reviewed by the Opus advisor. Waits for approval by the Product Owner.
+**Status:** Approved by the Product Owner on 8 December 2026. Reviewed by the Opus advisor.
 **Date:** 8 December 2026
 **Modules:** `purchasing` (`pur_`), `logistics` (`log_`), `inventory` (`inv_`), `catalog` (one new field), and the posting engine (`app/posting/`, the costing step). Labour charges are cost lines that name a labour contractor; the `labour` module (`lab_`) starts in Phase 4 with labour payments.
 **Way of work:** An Opus advisor reviews each architectural decision. Sonnet executors build each work package from this plan. Each work package is one branch, `make check` green, and a fast-forward merge into `main`.

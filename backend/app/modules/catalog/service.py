@@ -238,6 +238,7 @@ def create_variant(session: Session, user: CurrentUser, data: dict[str, Any]) ->
         name=name,
         spec_key=key,
         standard_weight_kg=data["standard_weight_kg"],
+        loss_tolerance_pct=data.get("loss_tolerance_pct", Decimal("0")),
         **clean,
     )
     _create(session, user, variant, "variant")
