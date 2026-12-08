@@ -3,7 +3,8 @@
 export type DocumentStatus =
   "pending_approval" | "returned" | "rejected" | "approved" | "posted" | "reversed";
 
-export type DocumentType = "goods_receipt" | "sales_invoice" | "delivery" | "payment" | "receipt" | "expense";
+/** A document type code from the API, for example "goods_receipt". */
+export type DocumentType = string;
 
 export type DocumentLine = { label: string; amount: string };
 
@@ -12,6 +13,8 @@ export type PendingDocument = {
   number: string;
   type: DocumentType;
   typeNote: string;
+  /** The plural label of the type, for the tabs. */
+  typeLabel?: string;
   party: string;
   partyNote: string;
   amount: string;
@@ -26,11 +29,20 @@ export type PendingDocument = {
   returnReason?: string;
 };
 
-export const TYPE_LABEL: Record<DocumentType, string> = {
+export const TYPE_LABEL: Record<string, string> = {
   goods_receipt: "Goods receipts",
   sales_invoice: "Invoices",
   delivery: "Deliveries",
   payment: "Payments",
   receipt: "Receipts",
   expense: "Expenses",
+};
+
+/** What the queue reports after an approval: the documents that posted and the ones that failed. */
+export type ApproveResult = { posted: string[]; failed: { id: string; number: string; message: string }[] };
+
+/** The API calls of the queue. Without them the queue changes only its local state (design preview). */
+export type QueueActions = {
+  approve: (ids: string[], overrideReason?: string) => Promise<ApproveResult>;
+  decide: (id: string, decision: "return" | "reject", reason: string) => Promise<void>;
 };

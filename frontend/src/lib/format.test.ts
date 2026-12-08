@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDate, formatMoney, formatQty, sumMoney, compareMoney } from "./format";
+import { compareMoney, financialYear, formatDate, formatDateTime, formatMoney, formatQty, sumMoney } from "./format";
 
 describe("format", () => {
   it("uses Indian digit groups for money", () => {
@@ -11,6 +11,7 @@ describe("format", () => {
   });
   it("formats dates as DD-MM-YYYY", () => {
     expect(formatDate("2026-12-08")).toBe("08-12-2026");
+    expect(formatDateTime("2026-12-08T20:00:00Z")).toBe("09-12-2026 01:30");
   });
 });
 
@@ -27,5 +28,13 @@ describe("compareMoney", () => {
     expect(compareMoney("6250.00", "6250.00")).toBe(0);
     expect(compareMoney("0.10", "0.20")).toBe(-1);
     expect(compareMoney("-5.00", "1.00")).toBe(-1);
+  });
+});
+
+describe("financialYear", () => {
+  it("starts on 1 April", () => {
+    expect(financialYear(new Date(2026, 2, 31))).toBe("2025-26");
+    expect(financialYear(new Date(2026, 3, 1))).toBe("2026-27");
+    expect(financialYear(new Date(2099, 11, 8))).toBe("2099-00");
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { FyLabel } from "@/components/erp/fy-label";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -21,7 +22,14 @@ import { compareMoney, formatMoney, sumMoney } from "@/lib/format";
 import { weightForAmount } from "@/lib/weight";
 
 import { DocumentDetail } from "./document-detail";
-import { TYPE_LABEL, type DocumentStatus, type DocumentType, type PendingDocument } from "./types";
+import {
+  TYPE_LABEL,
+  type ApproveResult,
+  type DocumentStatus,
+  type DocumentType,
+  type PendingDocument,
+  type QueueActions,
+} from "./types";
 
 type Tab = "all" | DocumentType;
 type Sort = "amount" | "waiting";
@@ -51,12 +59,22 @@ export function ApprovalQueue({
   initial,
   state = "ready",
   onRetry,
+  actions,
 }: {
   initial: PendingDocument[];
   state?: "ready" | "loading" | "error";
   onRetry?: () => void;
+  /** API calls. Without them, decisions change only the local list (design preview). */
+  actions?: QueueActions;
 }) {
   const [docs, setDocs] = useState(initial);
+  const [busy, setBusy] = useState(false);
+  // New data from the API replaces the local list (React: "storing information from previous renders").
+  const [shown, setShown] = useState(initial);
+  if (shown !== initial) {
+    setShown(initial);
+    setDocs(initial);
+  }
   const [tab, setTab] = useState<Tab>("all");
   const [sort, setSort] = useState<Sort>("amount");
   const [checked, setChecked] = useState<Set<string>>(new Set());
@@ -70,10 +88,14 @@ export function ApprovalQueue({
 
   const tabs = (() => {
     const counts = new Map<DocumentType, number>();
-    for (const d of waiting) counts.set(d.type, (counts.get(d.type) ?? 0) + 1);
+    const labels = new Map<DocumentType, string>();
+    for (const d of waiting) {
+      counts.set(d.type, (counts.get(d.type) ?? 0) + 1);
+      labels.set(d.type, d.typeLabel ?? TYPE_LABEL[d.type] ?? d.type);
+    }
     return [
       { id: "all" as Tab, label: "All", count: waiting.length },
-      ...[...counts.entries()].map(([id, count]) => ({ id: id as Tab, label: TYPE_LABEL[id], count })),
+      ...[...counts.entries()].map(([id, count]) => ({ id: id as Tab, label: labels.get(id) ?? id, count })),
     ];
   })();
 
@@ -105,16 +127,40 @@ export function ApprovalQueue({
     setChecked((prev) => new Set([...prev].filter((id) => !ids.includes(id))));
   }
 
-  function approve(ids: string[], overrideReason?: string) {
+  async function approve(ids: string[], overrideReason?: string) {
     const targets = docs.filter((d) => ids.includes(d.id));
-    const ok = overrideReason ? targets : targets.filter((d) => !d.flag);
+    let ok = overrideReason ? targets : targets.filter((d) => !d.flag);
     const blocked = overrideReason ? [] : targets.filter((d) => d.flag);
-    if (ids.length === 1 && openKey === ids[0] && blocked.length === 0) nextAfter(ids);
+    let failed: ApproveResult["failed"] = [];
+    if (actions && ok.length > 0) {
+      setBusy(true);
+      try {
+        const result = await actions.approve(
+          ok.map((d) => d.id),
+          overrideReason,
+        );
+        ok = ok.filter((d) => result.posted.includes(d.id));
+        failed = result.failed;
+      } catch (error) {
+        setNotice({ tone: "partial", text: `Nothing was approved: ${messageOf(error)}` });
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
+    if (ids.length === 1 && openKey === ids[0] && blocked.length === 0 && failed.length === 0) nextAfter(ids);
     setStatus(
       ok.map((d) => d.id),
       "approved",
     );
-    if (overrideReason) {
+    if (failed.length > 0) {
+      const numberOf = (f: ApproveResult["failed"][number]) => docs.find((d) => d.id === f.id)?.number ?? f.number;
+      const names = failed.map((f) => `${numberOf(f)} (${f.message})`).join("; ");
+      setNotice({
+        tone: "partial",
+        text: `${ok.length} approved. ${failed.length} not approved: ${names}. They stay in the queue.`,
+      });
+    } else if (overrideReason) {
       setNotice({ tone: "done", text: `${targets[0]?.number} approved with override: ${overrideReason}` });
     } else if (blocked.length === 0) {
       setNotice({
@@ -128,6 +174,23 @@ export function ApprovalQueue({
         text: `${ok.length} approved. ${blocked.length} not approved: ${names}. Open each one and approve with an override reason, or return it.`,
       });
     }
+  }
+
+  async function decide(doc: PendingDocument, decision: "return" | "reject", reason: string, done: string) {
+    if (actions) {
+      setBusy(true);
+      try {
+        await actions.decide(doc.id, decision, reason);
+      } catch (error) {
+        setNotice({ tone: "partial", text: `${doc.number} did not change: ${messageOf(error)}` });
+        return;
+      } finally {
+        setBusy(false);
+      }
+    }
+    nextAfter([doc.id]);
+    setStatus([doc.id], decision === "return" ? "returned" : "rejected", reason);
+    setNotice({ tone: "done", text: done });
   }
 
   function toggleAll() {
@@ -164,7 +227,7 @@ export function ApprovalQueue({
           </span>
         </h1>
         <p className="mt-2 text-sm text-muted">
-          FY 2026-27 · Nothing posts to stock or accounts until you approve it.
+          <FyLabel /> · Nothing posts to stock or accounts until you approve it.
         </p>
         <div className="mt-4 flex items-end justify-between gap-4">
           <div
@@ -393,16 +456,10 @@ export function ApprovalQueue({
                 key={open.id}
                 doc={open}
                 onApprove={(overrideReason) => approve([open.id], overrideReason)}
-                onReturn={(reason) => {
-                  nextAfter([open.id]);
-                  setStatus([open.id], "returned", reason);
-                  setNotice({ tone: "done", text: `${open.number} returned to ${open.submittedBy}.` });
-                }}
-                onReject={(reason) => {
-                  nextAfter([open.id]);
-                  setStatus([open.id], "rejected", reason);
-                  setNotice({ tone: "done", text: `${open.number} rejected. It will never post.` });
-                }}
+                onReturn={(reason) =>
+                  decide(open, "return", reason, `${open.number} returned to ${open.submittedBy}.`)
+                }
+                onReject={(reason) => decide(open, "reject", reason, `${open.number} rejected. It will never post.`)}
               />
             </>
           ) : null}
@@ -415,7 +472,12 @@ export function ApprovalQueue({
             <span className="text-sm font-[750]">
               {selected.length} selected · <Amount value={sumMoney(selected.map((d) => d.amount))} />
             </span>
-            <Button variant="primary" size="sm" onClick={() => approve(selected.map((d) => d.id))}>
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={busy}
+              onClick={() => approve(selected.map((d) => d.id))}
+            >
               <Check className="size-4" aria-hidden /> Approve {selected.length}
             </Button>
             <Button variant="quiet" size="sm" onClick={() => setChecked(new Set())}>
@@ -425,8 +487,13 @@ export function ApprovalQueue({
         ) : (
           <span className="text-sm text-muted">Select documents to approve them together.</span>
         )}
-        <span className="label-mono ml-auto text-muted">Sample data</span>
+        {actions ? null : <span className="label-mono ml-auto text-muted">Sample data</span>}
       </footer>
     </div>
   );
+}
+
+function messageOf(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  return "the server did not answer. Try again.";
 }

@@ -35,3 +35,16 @@ export function StatusMark({ status, flag }: { status: DocumentStatus; flag?: st
     </span>
   );
 }
+
+/** A boxed word for master data: a kind, or "Inactive" (muted). Same shape as the status mark. */
+export function WordMark({ children, muted = false }: { children: React.ReactNode; muted?: boolean }) {
+  return (
+    <span
+      className={`inline-flex h-6 items-center rounded-xs border whitespace-nowrap px-2 text-xs font-[700] ${
+        muted ? "border-muted text-muted" : "border-ink text-ink"
+      }`}
+    >
+      {children}
+    </span>
+  );
+}

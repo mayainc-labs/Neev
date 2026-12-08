@@ -242,20 +242,24 @@ The design system is `DESIGN.md`. Use the impeccable skill for each new screen.
 
 | Screen | Path | Users |
 |---|---|---|
-| Approval queue (exists, on sample data) | `/approvals` | director |
-| Company and settings | `/settings/company` | director |
-| Financial years and periods | `/settings/periods` | director, accountant |
-| Users and roles | `/settings/users` | director |
-| Parties: list and form | `/parties` | accountant, manager |
-| Products and variants: list and form | `/catalog` | accountant, manager |
-| Locations | `/settings/locations` | director |
-| Audit trail | `/settings/audit` | director |
+| Approval queue (on API data) | `/approvals` | director, and users with `approvals.view` |
+| Parties: list, form, GSTINs, sites | `/parties` | accountant, manager |
+| Catalog: items, products, marks and brands | `/catalog` | accountant, manager |
+| Settings: company, periods, users, locations, audit trail | `/settings` (tabs) | director; each tab shows by permission |
 
 Tasks:
 
 - Replace the sample data in the approval queue with `useApi()` and TanStack Query. Use the loading and error states that exist.
 - Remove `features/approvals/sample-data.ts` and the "Sample data" label when the API is connected.
 - The rail shows only the modules that the user has permission for.
+
+### WP9 decisions (as built)
+
+- Settings is one page with tabs, not five pages. Each tab shows only when the user has its permission.
+- Company details are read-only on the screen in Phase 1. The `make-director` and setup commands write them.
+- Local demo without Clerk: `DEV_AUTH_USER` (backend) and `NEXT_PUBLIC_DEV_AUTH_USER` (frontend) with the same email. The backend accepts the `X-Dev-User` header only when `APP_ENV=local`, the email matches, and the request comes from a loopback address. The backend refuses to start when `DEV_AUTH_USER` is set outside local. `seed-demo <email>` makes demo data and 5 documents in the queue (APP_ENV=local only).
+- `.claude/launch.json` has `backend-demo` (port 8010) and `frontend-demo` (port 3000).
+- The FY label reads the clock, so it is in `<Suspense>` (Next.js 16 prerender rule).
 
 ## 7. Tests
 

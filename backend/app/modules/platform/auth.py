@@ -8,7 +8,7 @@ from functools import lru_cache
 from typing import Annotated, Any, Protocol
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -81,13 +81,40 @@ def _unauthorised() -> HTTPException:
     return HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
 
 
+LOOPBACK = {"127.0.0.1", "::1", "localhost"}
+
+
+def dev_user_email(request: Request) -> str | None:
+    """The local development sign-in (no Clerk). All these must be true, or it is off:
+
+    - APP_ENV is "local", and DEV_AUTH_USER has an email (create_app refuses other environments);
+    - the request comes from this computer (loopback address);
+    - the header X-Dev-User has the same email.
+    """
+    s = get_settings()
+    if s.app_env != "local" or not s.dev_auth_user:
+        return None
+    host = request.client.host if request.client else ""
+    if host not in LOOPBACK:
+        return None
+    email = request.headers.get("x-dev-user", "")
+    return email if email and email.lower() == s.dev_auth_user.lower() else None
+
+
 def get_current_user(
+    request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     verifier: Annotated[TokenVerifier, Depends(get_token_verifier)],
     session: Annotated[Session, Depends(get_session)],
 ) -> CurrentUser:
     if credentials is None:
-        raise _unauthorised()
+        email = dev_user_email(request)
+        if email is None:
+            raise _unauthorised()
+        dev = session.scalar(select(User).where(User.email == email, User.status == "active"))
+        if dev is None:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "User is not active in the ERP")
+        return CurrentUser(dev.id, dev.clerk_user_id, dev.email, dev.full_name)
     try:
         claims = verifier.verify(credentials.credentials)
     except jwt.PyJWTError as exc:

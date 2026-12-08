@@ -16,6 +16,12 @@ from app.core.request_context import request_id
 
 def create_app() -> FastAPI:
     settings = get_settings()
+    if settings.dev_auth_user and settings.app_env != "local":
+        raise RuntimeError("DEV_AUTH_USER is set outside APP_ENV=local. Remove it: it signs in without Clerk")
+    if settings.app_env == "local":
+        from app.devtools import demo
+
+        demo.register()
     app = FastAPI(title="BricksPrime ERP API", version="0.1.0")
     app.add_middleware(
         CORSMiddleware,

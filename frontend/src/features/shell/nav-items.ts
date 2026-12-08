@@ -1,5 +1,8 @@
 import {
   BookOpen,
+  Building2,
+  Settings,
+  Users,
   Boxes,
   ChartColumn,
   Landmark,
@@ -18,12 +21,16 @@ export type NavItem = {
   label: string;
   icon: LucideIcon;
   ready: boolean;
-  group?: "trade" | "books";
+  group?: "trade" | "books" | "admin";
+  /** The permission that shows the item. Without it, every signed-in user sees the item. */
+  permission?: string;
 };
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, ready: true },
-  { href: "/approvals", label: "Approvals", icon: Stamp, ready: true },
+  { href: "/approvals", label: "Approvals", icon: Stamp, ready: true, permission: "approvals.view" },
+  { href: "/parties", label: "Parties", icon: Users, ready: true, group: "trade", permission: "parties.view" },
+  { href: "/catalog", label: "Catalog", icon: Building2, ready: true, group: "trade", permission: "catalog.view" },
   { href: "/purchasing", label: "Purchasing", icon: PackagePlus, ready: false, group: "trade" },
   { href: "/logistics", label: "Logistics", icon: Truck, ready: false, group: "trade" },
   { href: "/inventory", label: "Inventory", icon: Boxes, ready: false, group: "trade" },
@@ -32,4 +39,5 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/expenses", label: "Expenses", icon: Wallet, ready: false, group: "books" },
   { href: "/tax", label: "GST registers", icon: Landmark, ready: false, group: "books" },
   { href: "/reporting", label: "Reports", icon: ChartColumn, ready: false, group: "books" },
+  { href: "/settings", label: "Settings", icon: Settings, ready: true, group: "admin" },
 ];

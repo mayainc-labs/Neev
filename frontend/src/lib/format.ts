@@ -26,6 +26,22 @@ export function formatDate(isoDate: string): string {
   return `${d}-${m}-${y}`;
 }
 
+const timeParts = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Asia/Kolkata",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Format a UTC timestamp as DD-MM-YYYY HH:mm in India time. */
+export function formatDateTime(iso: string): string {
+  const p = Object.fromEntries(timeParts.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
+  return `${p.day}-${p.month}-${p.year} ${p.hour}:${p.minute}`;
+}
+
 const ZERO = BigInt(0);
 const ONE = BigInt(1);
 const HUNDRED = BigInt(100);
@@ -46,4 +62,10 @@ export function sumMoney(values: string[]): string {
 export function compareMoney(a: string, b: string): number {
   const diff = sumMoney([a, b.startsWith("-") ? b.slice(1) : `-${b}`]);
   return diff === "0.00" ? 0 : diff.startsWith("-") ? -1 : 1;
+}
+
+/** The Indian financial year (1 April to 31 March) of a date, as "2026-27". */
+export function financialYear(day: Date = new Date()): string {
+  const start = day.getMonth() >= 3 ? day.getFullYear() : day.getFullYear() - 1;
+  return `${start}-${String((start + 1) % 100).padStart(2, "0")}`;
 }

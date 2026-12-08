@@ -6,29 +6,40 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState, type CSSProperties } from "react";
 
+import { FyLabel } from "@/components/erp/fy-label";
+
 import { NAV_ITEMS, type NavItem } from "./nav-items";
 
 const GROUPS: { id: NavItem["group"]; label: string }[] = [
   { id: undefined, label: "" },
   { id: "trade", label: "Trade" },
   { id: "books", label: "Books" },
+  { id: "admin", label: "Admin" },
 ];
 
 /** `--i` is the place of an item in the menu. The phone curtain uses it to show the items one after another. */
 const order = (n: number) => ({ "--i": n }) as CSSProperties;
 
-function NavList({ badges, onNavigate }: { badges: Record<string, number>; onNavigate?: () => void }) {
+function NavList({
+  badges,
+  visible,
+  onNavigate,
+}: {
+  badges: Record<string, number>;
+  visible: (item: NavItem) => boolean;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
   return (
     <nav aria-label="Main" className="flex flex-col">
-      {GROUPS.map((g, gi) => (
+      {GROUPS.filter((g) => NAV_ITEMS.some((i) => i.group === g.id && visible(i))).map((g, gi) => (
         <div key={g.label || "main"} className="flex flex-col">
           {g.label && (
             <p className="curtain-item label-mono px-5 pt-5 pb-1.5 text-rail-label" style={order(gi * 5)}>
               {g.label}
             </p>
           )}
-          {NAV_ITEMS.filter((i) => i.group === g.id).map((item) => {
+          {NAV_ITEMS.filter((i) => i.group === g.id && visible(i)).map((item) => {
             const Icon = item.icon;
             const n = NAV_ITEMS.indexOf(item) + gi + 1;
             const active = pathname.startsWith(item.href);
@@ -76,7 +87,16 @@ function NavList({ badges, onNavigate }: { badges: Record<string, number>; onNav
 }
 
 /** The ink shell: a fixed rail on desktop, a top bar with a drawer on phones. */
-export function AppRail({ badges, showUser }: { badges: Record<string, number>; showUser: boolean }) {
+export function AppRail({
+  badges,
+  showUser,
+  visible = () => true,
+}: {
+  badges: Record<string, number>;
+  showUser: boolean;
+  /** Which items the user can see (by permission). */
+  visible?: (item: NavItem) => boolean;
+}) {
   const [open, setOpen] = useState(false);
 
   // While the phone menu is open: Escape closes it, and the page behind it does not scroll.
@@ -99,7 +119,7 @@ export function AppRail({ badges, showUser }: { badges: Record<string, number>; 
       <aside className="sticky top-0 hidden h-dvh w-[232px] shrink-0 flex-col bg-rail py-5 text-white lg:flex">
         <div className="px-5 pb-6">{brand}</div>
         <Suspense fallback={null}>
-          <NavList badges={badges} />
+          <NavList badges={badges} visible={visible} />
         </Suspense>
         <div className="mt-auto flex items-center gap-3 px-5 pt-4 text-sm text-rail-text">
           {showUser && (
@@ -107,7 +127,9 @@ export function AppRail({ badges, showUser }: { badges: Record<string, number>; 
               <UserButton />
             </Suspense>
           )}
-          <span>FY 2026-27</span>
+          <span>
+            <FyLabel />
+          </span>
         </div>
       </aside>
 
@@ -132,7 +154,7 @@ export function AppRail({ badges, showUser }: { badges: Record<string, number>; 
         className="curtain fixed inset-x-0 top-12 bottom-0 z-50 overflow-auto bg-rail pb-6 text-white lg:hidden"
       >
         <Suspense fallback={null}>
-          <NavList badges={badges} onNavigate={() => setOpen(false)} />
+          <NavList badges={badges} visible={visible} onNavigate={() => setOpen(false)} />
         </Suspense>
       </div>
     </>

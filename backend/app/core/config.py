@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     clerk_authorized_parties: str = "http://localhost:3000"
     clerk_webhook_signing_secret: str = ""
 
+    # Local development only: sign in as this ERP user (email) without Clerk. See auth.py.
+    # The app refuses to start when it is set and app_env is not "local".
+    dev_auth_user: str = ""
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]

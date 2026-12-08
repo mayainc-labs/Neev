@@ -68,5 +68,7 @@ layers = [
 [[tool.importlinter.contracts]]
 name = "Only app.posting uses the ledger models and the ledger writer"
 type = "forbidden"
-source_modules = ["app.modules", "app.api", "app.main"]
+source_modules = ["app.modules", "app.api", "app.main", "app.devtools", "app.cli"]
 forbidden_modules = ["app.posting.models", "app.posting.ledger"]
+# Direct imports only: other code uses the public package `app.posting`, which imports the writer.
+allow_indirect_imports = true
