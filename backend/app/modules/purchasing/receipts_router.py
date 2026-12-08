@@ -72,8 +72,11 @@ def list_receipts(
 
 
 @router.get("/receivable-trips", response_model=list[ReceivableTripOut])
-def list_receivable_trips(_: Viewer, session: SessionDep) -> list[ReceivableTripOut]:
-    """Trips that can get a goods receipt now: open, purchase or direct, no live receipt."""
+def list_receivable_trips(_: Editor, session: SessionDep) -> list[ReceivableTripOut]:
+    """Trips that can get a goods receipt now: open, purchase or direct, no live receipt.
+
+    Only users who can make a receipt see this list (it shows trip and driver data).
+    """
     return [
         ReceivableTripOut(
             id=trip.id,

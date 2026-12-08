@@ -82,7 +82,7 @@ export function DocumentDetail({
           <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
           <span>
             <b className="font-[700]">{doc.flag}.</b> Approve needs an override reason. Or return the document
-            so the submitter opens a claim.
+            with a reason.
           </span>
         </p>
       )}

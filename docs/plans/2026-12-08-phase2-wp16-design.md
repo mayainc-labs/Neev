@@ -1,6 +1,6 @@
 # WP16 detailed design — Phase 2 screens
 
-**Status:** Approved for build, after the advisor check (items 1–16 are in this version).
+**Status:** Built (8 December 2026). The advisor check (items 1–16) is in this version.
 **Date:** 8 December 2026
 **Parent:** Phase 2 plan, section 7. Backend: WP11–WP14 and WP13b (merged).
 

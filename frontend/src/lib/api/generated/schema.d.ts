@@ -1167,6 +1167,8 @@ export interface paths {
         /**
          * List Receivable Trips
          * @description Trips that can get a goods receipt now: open, purchase or direct, no live receipt.
+         *
+         *     Only users who can make a receipt see this list (it shows trip and driver data).
          */
         get: operations["list_receivable_trips_api_v1_purchasing_receivable_trips_get"];
         put?: never;

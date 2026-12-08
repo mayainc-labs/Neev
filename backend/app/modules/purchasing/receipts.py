@@ -118,6 +118,10 @@ def list_receipts(
     return session.scalars(stmt.order_by(GoodsReceipt.receipt_date.desc(), GoodsReceipt.id.desc()).limit(limit)).all()
 
 
+# Open trips are few at a time; the newest 200 are enough to start a receipt.
+RECEIVABLE_TRIPS_LIMIT = 200
+
+
 def receivable_trips(session: Session) -> list[tuple[Trip, int]]:
     """Open purchase or direct trips without a live receipt, each with its line count.
 
@@ -130,6 +134,7 @@ def receivable_trips(session: Session) -> list[tuple[Trip, int]]:
         .options(selectinload(Trip.lines))
         .where(Trip.status == "open", Trip.kind.in_(("purchase", "direct")), ~live.exists())
         .order_by(Trip.dispatch_date.desc(), Trip.id.desc())
+        .limit(RECEIVABLE_TRIPS_LIMIT)
     ).all()
     return [(trip, len(trip.lines)) for trip in trips]
 
