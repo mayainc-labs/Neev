@@ -218,3 +218,24 @@ The approval queue shows the new types with their key numbers (quantity, landed 
 - The `ledger-reviewer` and `security-reviewer` agents report no open problem on WP13, WP14, and WP15.
 - A yard user can record a truck receipt on a phone.
 - **Launch gate:** no real purchase, receipt, transfer, or adjustment is entered before WP15 is merged (section 2).
+
+## 11. Build notes (as built)
+
+### WP10–WP14 (merged)
+
+- Each document type is approved only by a director until the director sets approval limits for it (limits fail closed).
+- `DocumentState` carries the amount and the flag. The date and the location come from the approval request.
+- Flags in use: `back_dated`, `large_adjustment` (adjustment line above 500 units; a constant now, a company setting later).
+- Trips are records, not approval documents. Trip edits and cancels take a row lock.
+
+### Must do in later packages
+
+| For | What |
+|---|---|
+| WP13 | Link `log_trip_lines` to `pur_order_lines` and to receipt lines. Add trip status `received` (new migration). Refuse cancel of a trip or an order that has a receipt (TODO comments in both services). The received-quantity query on order lines. Manual allocation amounts per line |
+| WP14 follow-up | Link `inv_transfers` to a trip of kind `transfer` |
+| WP15 | Give transfers and adjustments a real approval amount (the pool value). Until then the amount is 0, so a role with any limit for these types could approve any size: do not set such limits before WP15. Replace the approval handlers' `post()`. Stock checks and stock queries |
+| WP13 (security M2) | Trip charges become landed cost. When a GRN is submitted, the trip leaves `open` (no more charge edits), or the GRN `DocumentState` includes the trip charge total so a change makes approval refuse |
+| WP15 (security L1) | A transfer out of in transit checks that the lot is open and in that location |
+| Phase 3 (security L8) | Trips have no location scope. Look again when outbound trips start |
+| WP16 | Screens and `make gen-client` for purchasing, logistics, inventory documents |
