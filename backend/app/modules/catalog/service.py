@@ -152,6 +152,9 @@ def _describe(session: Session, product: Product, data: dict[str, Any]) -> tuple
     kind = product.kind
     fields = {"brick": {"brick_mark_id", "brick_quality_id"}, "aac": {"brand_id", "length_mm", "width_mm", "height_mm"}}
     needed = fields.get(kind, {"brand_id", "kg_per_bag"})
+    size_fields = {"length_mm", "width_mm", "height_mm"}
+    if kind == "brick" and any(data.get(f) is not None for f in size_fields):
+        needed = needed | size_fields  # A brick size is optional, but it needs all three numbers.
     all_spec = {"brick_mark_id", "brick_quality_id", "brand_id", "length_mm", "width_mm", "height_mm", "kg_per_bag"}
     missing = sorted(f for f in needed if data.get(f) is None)
     extra = sorted(f for f in all_spec - needed if data.get(f) is not None)
@@ -163,7 +166,12 @@ def _describe(session: Session, product: Product, data: dict[str, Any]) -> tuple
     if kind == "brick":
         mark = _get(session, BrickMark, data["brick_mark_id"], "Mark")
         quality = _get(session, BrickQuality, data["brick_quality_id"], "Quality")
-        return f"{product.name} - {mark.name} {quality.code}", f"m{mark.id}-q{quality.id}", clean
+        name, key = f"{product.name} - {mark.name} {quality.code}", f"m{mark.id}-q{quality.id}"
+        if "length_mm" in clean:
+            size = f"{data['length_mm']}x{data['width_mm']}x{data['height_mm']}"
+            clean["cbm_per_piece"] = cbm_per_piece(data["length_mm"], data["width_mm"], data["height_mm"])
+            name, key = f"{name} {size} mm", f"{key}-{size}"
+        return name, key, clean
     brand = _get(session, Brand, data["brand_id"], "Brand")
     if kind == "aac":
         size = f"{data['length_mm']}x{data['width_mm']}x{data['height_mm']}"

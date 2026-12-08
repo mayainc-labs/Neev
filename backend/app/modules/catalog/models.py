@@ -76,7 +76,9 @@ class Variant(Audited, Base):
         UniqueConstraint("product_id", "spec_key", name="uq_cat_variants_product_spec"),
         CheckConstraint("standard_weight_kg > 0", name="standard_weight_kg"),
         CheckConstraint(
-            "(kind = 'brick' AND brick_mark_id IS NOT NULL AND brick_quality_id IS NOT NULL AND brand_id IS NULL)"
+            "(kind = 'brick' AND brick_mark_id IS NOT NULL AND brick_quality_id IS NOT NULL AND brand_id IS NULL"
+            " AND ((length_mm IS NULL AND width_mm IS NULL AND height_mm IS NULL AND cbm_per_piece IS NULL)"
+            " OR (length_mm > 0 AND width_mm > 0 AND height_mm > 0 AND cbm_per_piece > 0)))"
             " OR (kind = 'aac' AND brand_id IS NOT NULL AND length_mm > 0 AND width_mm > 0 AND height_mm > 0"
             " AND cbm_per_piece > 0)"
             " OR (kind = 'bjm' AND brand_id IS NOT NULL AND kg_per_bag > 0)",

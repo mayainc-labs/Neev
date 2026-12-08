@@ -132,6 +132,36 @@ def test_brick_variant_needs_mark_and_quality(api: Api) -> None:
     assert r.status_code == 422
 
 
+def test_brick_variant_can_have_a_size(api: Api) -> None:
+    client, grant = api
+    grant(all=True)
+    product = _post(
+        client, "products", {"kind": "brick", "name": "Red Brick", "hsn_code": "6901", "base_unit": "piece"}
+    )
+    mark = _post(client, "brick-marks", {"name": "Shree"})
+    quality = client.get(f"{API}/brick-qualities").json()[0]
+    body = {
+        "product_id": product["id"],
+        "brick_mark_id": mark["id"],
+        "brick_quality_id": quality["id"],
+        "standard_weight_kg": "3.2",
+    }
+    sized = _post(client, "variants", {**body, "length_mm": 230, "width_mm": 110, "height_mm": 75})
+    assert sized["name"] == "Red Brick - Shree 1N 230x110x75 mm"
+    assert sized["cbm_per_piece"] == "0.001898"
+    r = client.get(
+        f"{API}/variants/{sized['id']}/convert", params={"quantity": "1000", "from_unit": "piece", "to_unit": "cbm"}
+    )
+    assert r.status_code == 200 and Decimal(r.json()["result"]) == Decimal("1.898")
+    # The same mark and quality in another size, and with no size, are different items.
+    _post(client, "variants", {**body, "length_mm": 190, "width_mm": 90, "height_mm": 90})
+    _post(client, "variants", body)
+    again = client.post(f"{API}/variants", json={**body, "length_mm": 230, "width_mm": 110, "height_mm": 75})
+    assert again.status_code == 422 and again.json()["code"] == "duplicate_variant"
+    part = client.post(f"{API}/variants", json={**body, "length_mm": 230, "width_mm": 110})
+    assert part.status_code == 422 and "height_mm" in part.text
+
+
 def test_bjm_weight_change_updates_kg_conversion(api: Api) -> None:
     client, grant = api
     grant(all=True)

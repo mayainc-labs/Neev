@@ -25,9 +25,14 @@ import {
 type Tab = "items" | "products" | "names";
 type Panel = "variant" | "product" | null;
 const KINDS = Object.keys(KIND_LABEL) as ProductKind[];
+const SIZE = [
+  ["length_mm", "Length mm"],
+  ["width_mm", "Width mm"],
+  ["height_mm", "Height mm"],
+] as const;
 
 function spec(v: Variant): string {
-  if (v.kind === "aac") return `${v.length_mm} × ${v.width_mm} × ${v.height_mm} mm`;
+  if (v.length_mm) return `${v.length_mm} × ${v.width_mm} × ${v.height_mm} mm`;
   if (v.kind === "bjm") return `${formatQty(v.kg_per_bag ?? "0")} kg bag`;
   return "";
 }
@@ -229,15 +234,18 @@ function VariantForm({ onDone }: { onDone: () => void }) {
     const f = new FormData(e.currentTarget);
     const num = (k: string) => (f.get(k) ? Number(f.get(k)) : null);
     const text = (k: string) => (f.get(k) ? String(f.get(k)) : null);
+    const filled = SIZE.filter(([k]) => f.get(k)).length;
+    if (kind === "brick" && filled > 0 && filled < 3) return setError("Give all three size numbers, or none.");
+    const sized = kind === "aac" || (kind === "brick" && filled === 3);
     createVariant.mutate(
       {
         product_id: product.id,
         brick_mark_id: kind === "brick" ? num("brick_mark_id") : null,
         brick_quality_id: kind === "brick" ? num("brick_quality_id") : null,
         brand_id: kind !== "brick" ? num("brand_id") : null,
-        length_mm: kind === "aac" ? num("length_mm") : null,
-        width_mm: kind === "aac" ? num("width_mm") : null,
-        height_mm: kind === "aac" ? num("height_mm") : null,
+        length_mm: sized ? num("length_mm") : null,
+        width_mm: sized ? num("width_mm") : null,
+        height_mm: sized ? num("height_mm") : null,
         kg_per_bag: kind === "bjm" ? text("kg_per_bag") : null,
         standard_weight_kg: String(f.get("standard_weight_kg")),
       },
@@ -304,14 +312,19 @@ function VariantForm({ onDone }: { onDone: () => void }) {
           )}
         </Field>
       )}
-      {kind === "aac" && (
-        <div className="grid grid-cols-3 gap-3">
-          {(["length_mm", "width_mm", "height_mm"] as const).map((k) => (
-            <Field key={k} label={k.split("_")[0] + " mm"}>
-              {(p) => <TextInput {...p} name={k} type="number" min={1} max={5000} required />}
-            </Field>
-          ))}
-        </div>
+      {(kind === "aac" || kind === "brick") && (
+        <fieldset className="flex flex-col gap-1.5">
+          <div className="grid grid-cols-3 gap-3">
+            {SIZE.map(([k, label]) => (
+              <Field key={k} label={label}>
+                {(p) => <TextInput {...p} name={k} type="number" min={1} max={5000} required={kind === "aac"} />}
+              </Field>
+            ))}
+          </div>
+          {kind === "brick" && (
+            <p className="text-[13px] text-muted">Size is optional for bricks. Give all three, or leave all empty.</p>
+          )}
+        </fieldset>
       )}
       {kind === "bjm" && (
         <Field label="Kg per bag">{(p) => <TextInput {...p} name="kg_per_bag" {...decimal} />}</Field>
