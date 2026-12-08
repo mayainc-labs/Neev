@@ -1,0 +1,155 @@
+"""Work package 5: catalog."""
+
+from collections.abc import Callable
+from decimal import Decimal
+
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session
+
+from app.modules.catalog.service import cbm_per_piece
+from app.modules.platform.auth import CurrentUser
+from tests.fixtures import PermissionSetter, add_user
+
+API = "/api/v1/catalog"
+Api = tuple[TestClient, PermissionSetter]
+
+
+def _post(client: TestClient, path: str, body: dict) -> dict:  # type: ignore[type-arg]
+    r = client.post(f"{API}/{path}", json=body)
+    assert r.status_code == 201, r.text
+    return r.json()  # type: ignore[no-any-return]
+
+
+def test_cbm_per_piece_is_l_w_h_in_metres() -> None:
+    assert cbm_per_piece(600, 200, 150) == Decimal("0.018000")
+    assert cbm_per_piece(625, 240, 100) == Decimal("0.015000")
+    assert cbm_per_piece(600, 200, 75) == Decimal("0.009000")
+    assert cbm_per_piece(230, 110, 75) == Decimal("0.001898")  # 0.0018975 rounds half up
+
+
+def test_seeded_units_and_qualities(api: Api) -> None:
+    client, grant = api
+    grant("catalog.view")
+    assert {u["code"] for u in client.get(f"{API}/units").json()} >= {"piece", "bag", "cbm", "kg"}
+    assert [q["code"] for q in client.get(f"{API}/brick-qualities").json()][:3] == ["1N", "2N", "3N"]
+
+
+def test_seeded_roles_have_catalog_and_party_permissions(
+    api: Api, db_session: Session, act_as: Callable[[CurrentUser], None]
+) -> None:
+    client, _ = api
+    act_as(add_user(db_session, "yard", roles=("yard_staff",)))
+    assert client.get(f"{API}/units").status_code == 200
+    assert client.get("/api/v1/parties").status_code == 200
+    assert client.post(f"{API}/units", json={"code": "tonne", "name": "Tonne"}).status_code == 403
+    act_as(add_user(db_session, "acct", roles=("accountant",)))
+    assert client.post(f"{API}/units", json={"code": "tonne", "name": "Tonne"}).status_code == 201
+
+
+def test_aac_variant_stores_cbm_and_converts(api: Api) -> None:
+    client, grant = api
+    grant(all=True)
+    product = _post(client, "products", {"kind": "aac", "name": "AAC Block", "hsn_code": "6810", "base_unit": "piece"})
+    brand = _post(client, "brands", {"name": "Magicrete"})
+    variant = _post(
+        client,
+        "variants",
+        {
+            "product_id": product["id"],
+            "brand_id": brand["id"],
+            "length_mm": 600,
+            "width_mm": 200,
+            "height_mm": 150,
+            "standard_weight_kg": "11.5",
+        },
+    )
+    assert variant["cbm_per_piece"] == "0.018000"
+    assert variant["name"] == "AAC Block - Magicrete 600x200x150 mm"
+    assert len(variant["conversions"]) == 2
+
+    def convert(q: str, f: str, t: str) -> str:
+        r = client.get(f"{API}/variants/{variant['id']}/convert", params={"quantity": q, "from_unit": f, "to_unit": t})
+        assert r.status_code == 200, r.text
+        return r.json()["result"]  # type: ignore[no-any-return]
+
+    assert Decimal(convert("1000", "piece", "cbm")) == Decimal("18")
+    assert Decimal(convert("18", "cbm", "piece")) == Decimal("1000")
+    assert Decimal(convert("1000", "piece", "kg")) == Decimal("11500")
+    assert Decimal(convert("1", "cbm", "kg")).quantize(Decimal("0.01")) == Decimal("638.89")
+
+    dup = client.post(
+        f"{API}/variants",
+        json={
+            "product_id": product["id"],
+            "brand_id": brand["id"],
+            "length_mm": 600,
+            "width_mm": 200,
+            "height_mm": 150,
+            "standard_weight_kg": "11",
+        },
+    )
+    assert dup.status_code == 422
+
+
+def test_brick_variant_needs_mark_and_quality(api: Api) -> None:
+    client, grant = api
+    grant(all=True)
+    product = _post(
+        client, "products", {"kind": "brick", "name": "Red Brick", "hsn_code": "6901", "base_unit": "piece"}
+    )
+    mark = _post(client, "brick-marks", {"name": "Shree"})
+    quality = client.get(f"{API}/brick-qualities").json()[0]
+    bad = client.post(
+        f"{API}/variants", json={"product_id": product["id"], "brick_mark_id": mark["id"], "standard_weight_kg": "3"}
+    )
+    assert bad.status_code == 422 and "brick_quality_id" in bad.text
+    extra = client.post(
+        f"{API}/variants",
+        json={
+            "product_id": product["id"],
+            "brick_mark_id": mark["id"],
+            "brick_quality_id": quality["id"],
+            "length_mm": 230,
+            "standard_weight_kg": "3",
+        },
+    )
+    assert extra.status_code == 422
+    ok = _post(
+        client,
+        "variants",
+        {
+            "product_id": product["id"],
+            "brick_mark_id": mark["id"],
+            "brick_quality_id": quality["id"],
+            "standard_weight_kg": "3.2",
+        },
+    )
+    assert ok["name"] == "Red Brick - Shree 1N"
+    assert ok["cbm_per_piece"] is None
+    r = client.get(
+        f"{API}/variants/{ok['id']}/convert", params={"quantity": "5", "from_unit": "piece", "to_unit": "cbm"}
+    )
+    assert r.status_code == 422
+
+
+def test_bjm_weight_change_updates_kg_conversion(api: Api) -> None:
+    client, grant = api
+    grant(all=True)
+    product = _post(client, "products", {"kind": "bjm", "name": "BJM", "hsn_code": "3214", "base_unit": "bag"})
+    brand = _post(client, "brands", {"name": "UltraBond"})
+    v = _post(
+        client,
+        "variants",
+        {"product_id": product["id"], "brand_id": brand["id"], "kg_per_bag": "40", "standard_weight_kg": "40"},
+    )
+    assert v["name"] == "BJM - UltraBond 40 kg"
+    r = client.patch(f"{API}/variants/{v['id']}", json={"standard_weight_kg": "40.5"})
+    assert r.status_code == 200
+    assert [c["factor"] for c in r.json()["conversions"]] == ["40.500000"]
+
+
+def test_product_hsn_is_checked(api: Api) -> None:
+    client, grant = api
+    grant(all=True)
+    r = client.post(f"{API}/products", json={"kind": "brick", "name": "X", "hsn_code": "69", "base_unit": "piece"})
+    assert r.status_code == 422

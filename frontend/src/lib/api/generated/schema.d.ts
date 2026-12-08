@@ -526,6 +526,183 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/catalog/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Units */
+        get: operations["list_units_api_v1_catalog_units_get"];
+        put?: never;
+        /** Create Unit */
+        post: operations["create_unit_api_v1_catalog_units_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/brick-marks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Marks */
+        get: operations["list_marks_api_v1_catalog_brick_marks_get"];
+        put?: never;
+        /** Create Mark */
+        post: operations["create_mark_api_v1_catalog_brick_marks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/brick-qualities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Qualities */
+        get: operations["list_qualities_api_v1_catalog_brick_qualities_get"];
+        put?: never;
+        /** Create Quality */
+        post: operations["create_quality_api_v1_catalog_brick_qualities_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/brands": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Brands */
+        get: operations["list_brands_api_v1_catalog_brands_get"];
+        put?: never;
+        /** Create Brand */
+        post: operations["create_brand_api_v1_catalog_brands_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/products": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Products */
+        get: operations["list_products_api_v1_catalog_products_get"];
+        put?: never;
+        /** Create Product */
+        post: operations["create_product_api_v1_catalog_products_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/products/{product_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Product */
+        patch: operations["update_product_api_v1_catalog_products__product_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/catalog/variants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Variants */
+        get: operations["list_variants_api_v1_catalog_variants_get"];
+        put?: never;
+        /** Create Variant */
+        post: operations["create_variant_api_v1_catalog_variants_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/variants/{variant_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Variant */
+        get: operations["get_variant_api_v1_catalog_variants__variant_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update Variant */
+        patch: operations["update_variant_api_v1_catalog_variants__variant_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/catalog/variants/{variant_id}/conversions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Conversion */
+        post: operations["add_conversion_api_v1_catalog_variants__variant_id__conversions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/catalog/variants/{variant_id}/convert": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Convert */
+        get: operations["convert_api_v1_catalog_variants__variant_id__convert_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -598,6 +775,60 @@ export interface components {
             /** Request Id */
             request_id: string;
         };
+        /** BrandIn */
+        BrandIn: {
+            /** Name */
+            name: string;
+        };
+        /** BrandOut */
+        BrandOut: {
+            /** Name */
+            name: string;
+            /** Id */
+            id: number;
+            /** Active */
+            active: boolean;
+        };
+        /** BrickMarkIn */
+        BrickMarkIn: {
+            /** Name */
+            name: string;
+            /** Supplier Party Id */
+            supplier_party_id?: number | null;
+        };
+        /** BrickMarkOut */
+        BrickMarkOut: {
+            /** Name */
+            name: string;
+            /** Supplier Party Id */
+            supplier_party_id?: number | null;
+            /** Id */
+            id: number;
+            /** Active */
+            active: boolean;
+        };
+        /** BrickQualityIn */
+        BrickQualityIn: {
+            /** Code */
+            code: string;
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+        };
+        /** BrickQualityOut */
+        BrickQualityOut: {
+            /** Code */
+            code: string;
+            /**
+             * Sort Order
+             * @default 0
+             */
+            sort_order: number;
+            /** Id */
+            id: number;
+        };
         /** BusinessGroupIn */
         BusinessGroupIn: {
             /** Name */
@@ -659,6 +890,37 @@ export interface components {
              * @enum {string}
              */
             default_costing_pool: "per_location" | "company_wide";
+        };
+        /** ConversionIn */
+        ConversionIn: {
+            /** From Unit */
+            from_unit: string;
+            /** To Unit */
+            to_unit: string;
+            /** Factor */
+            factor: number | string;
+        };
+        /** ConversionOut */
+        ConversionOut: {
+            /** Id */
+            id: number;
+            /** From Unit Id */
+            from_unit_id: number;
+            /** To Unit Id */
+            to_unit_id: number;
+            /** Factor */
+            factor: string;
+        };
+        /** ConvertOut */
+        ConvertOut: {
+            /** Quantity */
+            quantity: string;
+            /** From Unit */
+            from_unit: string;
+            /** To Unit */
+            to_unit: string;
+            /** Result */
+            result: string;
         };
         /** CostingPoolIn */
         CostingPoolIn: {
@@ -1042,6 +1304,50 @@ export interface components {
             /** Description */
             description: string;
         };
+        /** ProductIn */
+        ProductIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "brick" | "aac" | "bjm";
+            /** Name */
+            name: string;
+            /** Hsn Code */
+            hsn_code: string;
+            /**
+             * Base Unit
+             * @description Unit code, for example piece or bag
+             */
+            base_unit: string;
+        };
+        /** ProductOut */
+        ProductOut: {
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "brick" | "aac" | "bjm";
+            /** Name */
+            name: string;
+            /** Hsn Code */
+            hsn_code: string;
+            /** Base Unit Id */
+            base_unit_id: number;
+            /** Active */
+            active: boolean;
+        };
+        /** ProductPatch */
+        ProductPatch: {
+            /** Name */
+            name?: string | null;
+            /** Hsn Code */
+            hsn_code?: string | null;
+            /** Active */
+            active?: boolean | null;
+        };
         /** ReasonIn */
         ReasonIn: {
             /** Reason */
@@ -1148,6 +1454,22 @@ export interface components {
             /** Active */
             active?: boolean | null;
         };
+        /** UnitIn */
+        UnitIn: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+        };
+        /** UnitOut */
+        UnitOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Id */
+            id: number;
+        };
         /** UserOut */
         UserOut: {
             /** Id */
@@ -1193,6 +1515,110 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** VariantDetailOut */
+        VariantDetailOut: {
+            /** Id */
+            id: number;
+            /** Product Id */
+            product_id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "brick" | "aac" | "bjm";
+            /** Name */
+            name: string;
+            /** Brick Mark Id */
+            brick_mark_id: number | null;
+            /** Brick Quality Id */
+            brick_quality_id: number | null;
+            /** Brand Id */
+            brand_id: number | null;
+            /** Length Mm */
+            length_mm: number | null;
+            /** Width Mm */
+            width_mm: number | null;
+            /** Height Mm */
+            height_mm: number | null;
+            /** Cbm Per Piece */
+            cbm_per_piece: string | null;
+            /** Kg Per Bag */
+            kg_per_bag: string | null;
+            /** Standard Weight Kg */
+            standard_weight_kg: string;
+            /** Active */
+            active: boolean;
+            /** Conversions */
+            conversions: components["schemas"]["ConversionOut"][];
+        };
+        /**
+         * VariantIn
+         * @description Brick: mark and quality. AAC: brand and L x W x H in mm. BJM: brand and kg per bag.
+         */
+        VariantIn: {
+            /** Product Id */
+            product_id: number;
+            /** Brick Mark Id */
+            brick_mark_id?: number | null;
+            /** Brick Quality Id */
+            brick_quality_id?: number | null;
+            /** Brand Id */
+            brand_id?: number | null;
+            /** Length Mm */
+            length_mm?: number | null;
+            /** Width Mm */
+            width_mm?: number | null;
+            /** Height Mm */
+            height_mm?: number | null;
+            /** Kg Per Bag */
+            kg_per_bag?: number | string | null;
+            /**
+             * Standard Weight Kg
+             * @description Weight of one base unit
+             */
+            standard_weight_kg: number | string;
+        };
+        /** VariantOut */
+        VariantOut: {
+            /** Id */
+            id: number;
+            /** Product Id */
+            product_id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "brick" | "aac" | "bjm";
+            /** Name */
+            name: string;
+            /** Brick Mark Id */
+            brick_mark_id: number | null;
+            /** Brick Quality Id */
+            brick_quality_id: number | null;
+            /** Brand Id */
+            brand_id: number | null;
+            /** Length Mm */
+            length_mm: number | null;
+            /** Width Mm */
+            width_mm: number | null;
+            /** Height Mm */
+            height_mm: number | null;
+            /** Cbm Per Piece */
+            cbm_per_piece: string | null;
+            /** Kg Per Bag */
+            kg_per_bag: string | null;
+            /** Standard Weight Kg */
+            standard_weight_kg: string;
+            /** Active */
+            active: boolean;
+        };
+        /** VariantPatch */
+        VariantPatch: {
+            /** Standard Weight Kg */
+            standard_weight_kg?: number | string | null;
+            /** Active */
+            active?: boolean | null;
         };
         /** VehicleIn */
         VehicleIn: {
@@ -2420,6 +2846,521 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SiteOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_units_api_v1_catalog_units_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitOut"][];
+                };
+            };
+        };
+    };
+    create_unit_api_v1_catalog_units_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UnitIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UnitOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_marks_api_v1_catalog_brick_marks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrickMarkOut"][];
+                };
+            };
+        };
+    };
+    create_mark_api_v1_catalog_brick_marks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrickMarkIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrickMarkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_qualities_api_v1_catalog_brick_qualities_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrickQualityOut"][];
+                };
+            };
+        };
+    };
+    create_quality_api_v1_catalog_brick_qualities_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrickQualityIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrickQualityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_brands_api_v1_catalog_brands_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandOut"][];
+                };
+            };
+        };
+    };
+    create_brand_api_v1_catalog_brands_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BrandIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrandOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_products_api_v1_catalog_products_get: {
+        parameters: {
+            query?: {
+                kind?: ("brick" | "aac" | "bjm") | null;
+                active?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_product_api_v1_catalog_products_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_product_api_v1_catalog_products__product_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                product_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_variants_api_v1_catalog_variants_get: {
+        parameters: {
+            query?: {
+                product_id?: number | null;
+                kind?: ("brick" | "aac" | "bjm") | null;
+                q?: string | null;
+                active?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariantOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_variant_api_v1_catalog_variants_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VariantIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariantDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_variant_api_v1_catalog_variants__variant_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                variant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariantDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_variant_api_v1_catalog_variants__variant_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                variant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VariantPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariantDetailOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_conversion_api_v1_catalog_variants__variant_id__conversions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                variant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversionOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    convert_api_v1_catalog_variants__variant_id__convert_get: {
+        parameters: {
+            query: {
+                quantity: number | string;
+                from_unit: string;
+                to_unit: string;
+            };
+            header?: never;
+            path: {
+                variant_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConvertOut"];
                 };
             };
             /** @description Validation Error */

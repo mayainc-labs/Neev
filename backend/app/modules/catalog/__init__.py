@@ -1,3 +1,10 @@
-"""Products, brick marks and qualities, AAC brands and dimensions, BJM, units, conversion, HSN. Prefix: cat_"""
+"""Products, brick marks and qualities, AAC and BJM brands, variants, units, conversion, HSN. Prefix: cat_
 
-__all__: list[str] = []
+Public interface for other modules.
+"""
+
+from app.modules.catalog import permissions as permissions
+from app.modules.catalog.models import Product, Unit, Variant
+from app.modules.catalog.service import convert
+
+__all__ = ["Product", "Unit", "Variant", "convert", "permissions"]

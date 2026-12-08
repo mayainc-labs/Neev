@@ -7,6 +7,7 @@ from sqlalchemy import engine_from_config, pool
 from alembic import context
 from app.core.config import get_settings
 from app.core.db import Base
+from app.modules.catalog import models as catalog_models  # noqa: F401
 from app.modules.parties import models as parties_models  # noqa: F401
 from app.modules.platform import models as platform_models  # noqa: F401
 
