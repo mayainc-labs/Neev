@@ -7,6 +7,7 @@ import { Amount } from "@/components/erp/amount";
 import { DataTable, type Column } from "@/components/erp/data-table";
 import { Notice } from "@/components/erp/notice";
 import { PageHeader, SidePanel, StateTabs } from "@/components/erp/page";
+import { PanelSlot } from "@/components/erp/panel-slot";
 import { WordMark } from "@/components/erp/status-mark";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -118,17 +119,15 @@ export function PartiesScreen() {
           />
         </div>
       </div>
-      {panel && (
-        <div className="xl:w-[420px] xl:shrink-0">
-          {panel.mode === "new" ? (
-            <SidePanel title="New party" onClose={() => setPanel(null)}>
-              <PartyForm onDone={(id) => setPanel({ mode: "view", id })} />
-            </SidePanel>
-          ) : (
-            <PartyPanel id={panel.id} canEdit={can("parties.edit")} onClose={() => setPanel(null)} />
-          )}
-        </div>
-      )}
+      <PanelSlot open={panel !== null}>
+        {panel === null ? null : panel.mode === "new" ? (
+          <SidePanel title="New party" onClose={() => setPanel(null)}>
+            <PartyForm onDone={(id) => setPanel({ mode: "view", id })} />
+          </SidePanel>
+        ) : (
+          <PartyPanel id={panel.id} canEdit={can("parties.edit")} onClose={() => setPanel(null)} />
+        )}
+      </PanelSlot>
     </div>
   );
 }

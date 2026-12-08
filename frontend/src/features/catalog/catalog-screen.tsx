@@ -7,6 +7,7 @@ import { DataTable, type Column } from "@/components/erp/data-table";
 import { InlineForm } from "@/components/erp/inline-form";
 import { Notice } from "@/components/erp/notice";
 import { PageHeader, SidePanel, StateTabs } from "@/components/erp/page";
+import { PanelSlot } from "@/components/erp/panel-slot";
 import { WordMark } from "@/components/erp/status-mark";
 import { Button } from "@/components/ui/button";
 import { Field, FilterSelect, SelectInput, TextInput } from "@/components/ui/field";
@@ -157,8 +158,8 @@ export function CatalogScreen() {
           )}
         </div>
       </div>
-      {panel && (
-        <div className="xl:w-[420px] xl:shrink-0">
+      <PanelSlot open={panel !== null}>
+        {panel && (
           <SidePanel title={panel === "variant" ? "New item" : "New product"} onClose={() => setPanel(null)}>
             {panel === "variant" ? (
               <VariantForm onDone={() => setPanel(null)} />
@@ -166,8 +167,8 @@ export function CatalogScreen() {
               <ProductForm onDone={() => setPanel(null)} />
             )}
           </SidePanel>
-        </div>
-      )}
+        )}
+      </PanelSlot>
     </div>
   );
 }

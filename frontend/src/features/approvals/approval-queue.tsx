@@ -14,6 +14,7 @@ import {
 import { useMemo, useState, useSyncExternalStore } from "react";
 
 import { Amount } from "@/components/erp/amount";
+import { PanelSlot } from "@/components/erp/panel-slot";
 import { StatusMark } from "@/components/erp/status-mark";
 import { WaitBar } from "@/components/erp/wait-bar";
 import { Button } from "@/components/ui/button";
@@ -154,7 +155,8 @@ export function ApprovalQueue({
       "approved",
     );
     if (failed.length > 0) {
-      const numberOf = (f: ApproveResult["failed"][number]) => docs.find((d) => d.id === f.id)?.number ?? f.number;
+      const numberOf = (f: ApproveResult["failed"][number]) =>
+        docs.find((d) => d.id === f.id)?.number ?? f.number;
       const names = failed.map((f) => `${numberOf(f)} (${f.message})`).join("; ");
       setNotice({
         tone: "partial",
@@ -267,8 +269,11 @@ export function ApprovalQueue({
         </div>
       </header>
 
-      <div className={`grid min-h-0 ${open ? "xl:grid-cols-[minmax(0,1fr)_400px]" : ""}`}>
-        <section aria-label="Documents" className="@container min-h-0 overflow-auto px-3 py-4 md:px-7">
+      <div className="flex min-h-0">
+        <section
+          aria-label="Documents"
+          className="@container min-h-0 min-w-0 flex-1 overflow-auto px-3 py-4 md:px-7"
+        >
           {notice && (
             <div
               role="status"
@@ -439,18 +444,23 @@ export function ApprovalQueue({
           )}
         </section>
 
-        <aside
-          aria-label="Document detail"
-          className={`min-h-0 overflow-auto border-rule bg-leaf xl:static xl:border-l ${
-            open ? "fixed inset-0 top-12 z-40 block lg:top-0 lg:left-[232px] xl:block" : "hidden"
-          }`}
-        >
-          {open ? (
-            <>
-              <div className="sticky top-0 z-10 flex h-12 items-center border-b border-rule bg-leaf px-3 xl:hidden">
-                <Button variant="quiet" size="sm" onClick={() => setOpenId(null)}>
+        <PanelSlot open={open !== null} width={400}>
+          {open && (
+            <aside
+              aria-label="Document detail"
+              className="fixed inset-0 top-12 z-40 min-h-0 overflow-auto border-rule bg-leaf lg:top-0 lg:left-[232px] xl:static xl:border-l"
+            >
+              <div className="sticky top-0 z-10 flex h-12 items-center justify-between border-b border-rule bg-leaf px-3 xl:px-5">
+                <Button variant="quiet" size="sm" className="xl:hidden" onClick={() => setOpenId(null)}>
                   <ArrowLeft className="size-4" aria-hidden /> Back to queue
                 </Button>
+                <h2 className="hidden font-mono text-sm font-medium xl:block">{open.number}</h2>
+                <button
+                  onClick={() => setOpenId(null)}
+                  className="hidden text-[13px] text-ink-2 transition-colors hover:text-ink xl:block"
+                >
+                  Close
+                </button>
               </div>
               <DocumentDetail
                 key={open.id}
@@ -459,11 +469,13 @@ export function ApprovalQueue({
                 onReturn={(reason) =>
                   decide(open, "return", reason, `${open.number} returned to ${open.submittedBy}.`)
                 }
-                onReject={(reason) => decide(open, "reject", reason, `${open.number} rejected. It will never post.`)}
+                onReject={(reason) =>
+                  decide(open, "reject", reason, `${open.number} rejected. It will never post.`)
+                }
               />
-            </>
-          ) : null}
-        </aside>
+            </aside>
+          )}
+        </PanelSlot>
       </div>
 
       <footer className="sticky bottom-0 z-30 flex min-h-14 flex-wrap items-center gap-3 border-t border-ink bg-paper px-5 py-2 md:px-7">

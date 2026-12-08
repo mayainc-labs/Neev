@@ -148,7 +148,65 @@
   transform: none;
 }
 
+/*
+ * Side panel slot (components/erp/panel-slot.tsx).
+ * Below 1280px the panel covers the list and slides in from the right.
+ * From 1280px the slot grows from 0 to the panel width, and the panel slides a short distance.
+ * Open: 320ms, decelerate. Close: 240ms, accelerate (EXIT_MS in panel-slot.tsx).
+ */
+.panel-slot > * {
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease-out;
+}
+.panel-slot[data-state="closed"] > * {
+  transform: translateX(100%);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    transform 240ms cubic-bezier(0.55, 0, 1, 0.45),
+    opacity 240ms ease-in;
+}
+@starting-style {
+  .panel-slot[data-state="open"] > * {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+}
+@media (min-width: 80rem) {
+  .panel-slot {
+    display: flex;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    width: var(--panel-w);
+    overflow: hidden;
+    transition: width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .panel-slot > * {
+    flex-shrink: 0;
+    width: var(--panel-w);
+  }
+  .panel-slot[data-state="closed"] {
+    width: 0;
+    transition: width 240ms cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  .panel-slot[data-state="closed"] > * {
+    transform: translateX(32px);
+  }
+  @starting-style {
+    .panel-slot[data-state="open"] {
+      width: 0;
+    }
+    .panel-slot[data-state="open"] > * {
+      transform: translateX(32px);
+      opacity: 0;
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .panel-slot,
+  .panel-slot > *,
   .curtain,
   .curtain[data-open="true"],
   .curtain .curtain-item,
