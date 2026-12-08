@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.modules.catalog.service import cbm_per_piece
-from app.modules.platform.auth import CurrentUser
+from app.modules.platform import CurrentUser
 from tests.fixtures import PermissionSetter, add_user
 
 API = "/api/v1/catalog"

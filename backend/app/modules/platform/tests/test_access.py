@@ -24,7 +24,8 @@ def test_me_shows_roles_and_permissions(api, db_session: Session, act_as) -> Non
     act_as(add_user(db_session, "acc", ("accountant",)))
     body = client.get(f"{API}/me").json()
     assert body["roles"] == ["accountant"]
-    assert body["permissions"] == ["platform.period.close"]
+    assert "platform.period.close" in body["permissions"]
+    assert "catalog.edit" in body["permissions"] and "platform.users.manage" not in body["permissions"]
 
 
 def test_real_check_by_role(api, db_session: Session, act_as) -> None:  # type: ignore[no-untyped-def]
