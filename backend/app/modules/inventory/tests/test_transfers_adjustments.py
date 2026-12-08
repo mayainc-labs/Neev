@@ -1,4 +1,4 @@
-"""Work package 14: stock transfers and adjustments. The document life cycle only. Nothing posts."""
+"""Stock documents, approval, and the provisional transfer posting rule."""
 
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -12,9 +12,18 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import business_today
-from app.modules.inventory.service import create_location
+from app.modules.accounting import create_account
+from app.modules.inventory.service import create_location, set_user_locations
 from app.modules.platform import CurrentUser
-from app.posting import JournalLineIn, LotIn, PostingBatch, StockMovementIn, post, register_source_types
+from app.posting import (
+    JournalLineIn,
+    LotIn,
+    PostingBatch,
+    StockMovementIn,
+    account_balance,
+    post,
+    register_source_types,
+)
 from tests.fixtures import PermissionSetter, add_user
 from tests.ledger_setup import LedgerWorld, build_world
 
@@ -42,6 +51,23 @@ def w(api: tuple[TestClient, PermissionSetter], db_session: Session, act_as: Cal
     client, _ = api
     ledger = build_world(db_session)
     d = ledger.user
+    expenses = create_account(
+        db_session, d, {"code": "DEMO-EXPS", "name": "Demo expenses", "type": "expense", "is_posting": False}
+    )
+    income = create_account(
+        db_session, d, {"code": "DEMO-INCOME", "name": "Demo income", "type": "income", "is_posting": False}
+    )
+    assets = create_account(
+        db_session, d, {"code": "DEMO-ASSETS", "name": "Demo assets", "type": "asset", "is_posting": False}
+    )
+    for code, kind, parent in (
+        ("DEMO-LOSS", "expense", expenses.id),
+        ("DEMO-STOCK-DIFF", "income", income.id),
+        ("DEMO-STOCK", "asset", assets.id),
+    ):
+        create_account(
+            db_session, d, {"code": code, "name": code, "type": kind, "is_posting": True, "parent_id": parent}
+        )
     yard2 = create_location(db_session, d, {"code": "Y2", "name": "Yard 2", "kind": "yard"})
     transit = create_location(db_session, d, {"code": "TRANSIT", "name": "In transit", "kind": "in_transit"})
     inactive = create_location(db_session, d, {"code": "OLD", "name": "Old yard", "kind": "yard"})
@@ -190,6 +216,46 @@ def _lot(w: World) -> int:
     return int(w.session.execute(text("SELECT max(id) FROM led_lots")).scalar_one())
 
 
+def test_stock_queries_show_yards_and_scope_in_transit_lots(w: World) -> None:
+    register_source_types("wp15_stock_test")
+    post(
+        w.session,
+        PostingBatch(
+            "wp15_stock_test",
+            1,
+            journal_lines=[JournalLineIn("T-INV", debit=Decimal(150)), JournalLineIn("T-SUP", credit=Decimal(150))],
+            stock_movements=[
+                StockMovementIn(w.ledger.variant_id, w.ledger.location_id, Decimal(10), Decimal(100)),
+                StockMovementIn(w.ledger.variant_id, w.yard2, Decimal(5), Decimal(50)),
+            ],
+        ),
+        posting_date=business_today(),
+        posted_by=w.director.id,
+    )
+    lot_id = _lot(w)
+    yard_rows = w.client.get(f"{API}/stock")
+    assert yard_rows.status_code == 200, yard_rows.text
+    assert [(row["location_id"], row["quantity"]) for row in yard_rows.json()] == [
+        (w.ledger.location_id, "10.0000"),
+        (w.yard2, "5.0000"),
+    ]
+    transit_rows = w.client.get(f"{API}/stock/in-transit")
+    assert transit_rows.status_code == 200, transit_rows.text
+    assert transit_rows.json() == [
+        {
+            "lot_id": lot_id,
+            "variant_id": w.ledger.variant_id,
+            "location_id": w.transit,
+            "quantity": "50.0000",
+            "landed_unit_cost": "2.0000",
+        }
+    ]
+
+    set_user_locations(w.session, w.director, w.clerk.id, [w.ledger.location_id])
+    assert [row["location_id"] for row in w.client.get(f"{API}/stock").json()] == [w.ledger.location_id]
+    assert w.client.get(f"{API}/stock/in-transit").json() == []
+
+
 def test_lot_rule_for_stock_leaving_in_transit(w: World) -> None:
     lot = _lot(w)
     v = w.ledger.variant_id
@@ -229,7 +295,19 @@ def test_edit_only_in_draft_or_returned_and_replace_lines(w: World) -> None:
     )
 
 
-def test_submit_approve_posts_nothing(w: World) -> None:
+def test_submit_approve_moves_stock_at_pool_cost(w: World) -> None:
+    register_source_types("wp15_stock_test")
+    post(
+        w.session,
+        PostingBatch(
+            "wp15_stock_test",
+            2,
+            journal_lines=[JournalLineIn("T-INV", debit=Decimal(100)), JournalLineIn("T-SUP", credit=Decimal(100))],
+            stock_movements=[StockMovementIn(w.ledger.variant_id, w.ledger.location_id, Decimal(100), Decimal(100))],
+        ),
+        posting_date=business_today(),
+        posted_by=w.director.id,
+    )
     t = make(w, "transfers")
     before = ledger_rows(w)
     sub = w.client.post(f"{API}/transfers/{t['id']}/submit")
@@ -240,7 +318,8 @@ def test_submit_approve_posts_nothing(w: World) -> None:
     assert row["flag"] == "" and row["location_id"] == w.ledger.location_id and row["number"] == t["number"]
     assert w.client.post(f"{APPROVALS}/{rid}/approve", json={}).status_code == 200
     assert w.client.get(f"{API}/transfers/{t['id']}").json()["status"] == "approved"
-    assert ledger_rows(w) == before
+    assert ledger_rows(w) == before + 3
+    assert [(r["location_id"], r["quantity"]) for r in w.client.get(f"{API}/stock").json()] == [(w.yard2, "100.0000")]
     assert audit_actions(w, "transfer", t["id"]) == [
         "transfer.create",
         "transfer.submit",
@@ -318,17 +397,33 @@ def test_adjustment_rules(w: World) -> None:
         )
         make(w, "adjustments", reason_kind=kind, lines=[{"variant_id": v, "quantity": "-3"}])
     refused(w, "adjustments", "sign", reason_kind="excess", lines=[{"variant_id": v, "quantity": "-1"}])
-    make(w, "adjustments", reason_kind="excess", lines=[{"variant_id": v, "quantity": "4"}])
+    refused(w, "adjustments", "unit_cost", reason_kind="excess", lines=[{"variant_id": v, "quantity": "4"}])
+    make(w, "adjustments", reason_kind="excess", lines=[{"variant_id": v, "quantity": "4", "unit_cost": "1.5"}])
     make(
         w,
         "adjustments",
         reason_kind="count_correction",
-        lines=[{"variant_id": v, "quantity": "4"}, {"variant_id": v, "quantity": "-2"}],
+        lines=[{"variant_id": v, "quantity": "4", "unit_cost": "1.5"}, {"variant_id": v, "quantity": "-2"}],
     )
 
 
 def test_adjustment_life_cycle_and_large_flag(w: World) -> None:
     v = w.ledger.variant_id
+    register_source_types("wp15_stock_test")
+    post(
+        w.session,
+        PostingBatch(
+            "wp15_stock_test",
+            3,
+            journal_lines=[
+                JournalLineIn("DEMO-STOCK", debit=Decimal(1000)),
+                JournalLineIn("T-SUP", credit=Decimal(1000)),
+            ],
+            stock_movements=[StockMovementIn(v, w.ledger.location_id, Decimal(1000), Decimal(1000))],
+        ),
+        posting_date=business_today(),
+        posted_by=w.director.id,
+    )
     small = make(w, "adjustments")
     big = make(w, "adjustments", lines=[{"variant_id": v, "quantity": "-501"}])
     edge = make(w, "adjustments", lines=[{"variant_id": v, "quantity": "-500"}])
@@ -345,12 +440,29 @@ def test_adjustment_life_cycle_and_large_flag(w: World) -> None:
     assert ok.status_code == 200, ok.text
     assert w.client.post(f"{APPROVALS}/{rows[small['id']]['id']}/approve", json={}).status_code == 200
     assert w.client.get(f"{API}/adjustments/{big['id']}").json()["status"] == "approved"
-    assert ledger_rows(w) == before
+    assert ledger_rows(w) == before + 4
     assert audit_actions(w, "adjustment", small["id"]) == [
         "adjustment.create",
         "adjustment.submit",
         "adjustment.approve",
     ]
+
+
+def test_excess_adjustment_uses_its_documented_cost(w: World) -> None:
+    row = make(
+        w,
+        "adjustments",
+        reason_kind="excess",
+        lines=[{"variant_id": w.ledger.variant_id, "quantity": "4", "unit_cost": "3.00"}],
+    )
+    assert Decimal(row["lines"][0]["unit_cost"]) == Decimal(3)
+    assert w.client.post(f"{API}/adjustments/{row['id']}/submit").status_code == 200
+    rid = request_id(w, "stock_adjustment", row["id"])
+    r = w.client.post(f"{APPROVALS}/{rid}/approve", json={})
+    assert r.status_code == 200, r.text
+    assert w.client.get(f"{API}/stock").json()[0]["quantity"] == "4.0000"
+    assert account_balance(w.session, "DEMO-STOCK") == Decimal(12)
+    assert account_balance(w.session, "DEMO-STOCK-DIFF") == Decimal(-12)
 
 
 def test_adjustment_return_edit_resubmit_and_cancel(w: World) -> None:

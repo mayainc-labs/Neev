@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 
 import { LineGrid, scrollToLine, type LineColumn } from "@/components/erp/line-grid";
+import { QtyInput } from "@/components/erp/money-input";
 import { Notice } from "@/components/erp/notice";
 import { ChoiceSelect, LocationPicker, VariantPicker } from "@/components/erp/pickers";
 import { Button } from "@/components/ui/button";
@@ -30,8 +31,8 @@ const KIND_CHOICES = (Object.keys(REASON_KIND_LABEL) as ReasonKind[]).map((value
   label: REASON_KIND_LABEL[value],
 }));
 
-type Line = { variant_id: number | null; quantity: string };
-const newLine = (): Line => ({ variant_id: null, quantity: "" });
+type Line = { variant_id: number | null; quantity: string; unit_cost: string };
+const newLine = (): Line => ({ variant_id: null, quantity: "", unit_cost: "" });
 
 // Which header input an API code points at, so the message shows next to the input.
 const FIELD_OF_CODE: Record<string, string> = {
@@ -89,7 +90,11 @@ export function AdjustmentForm({
   const [reason, setReason] = useState(adjustment?.reason ?? "");
   const [lines, setLines] = useState<Line[]>(
     adjustment
-      ? adjustment.lines.map((l) => ({ variant_id: l.variant_id, quantity: trimZeros(l.quantity) }))
+      ? adjustment.lines.map((l) => ({
+          variant_id: l.variant_id,
+          quantity: trimZeros(l.quantity),
+          unit_cost: l.unit_cost === null ? "" : trimZeros(l.unit_cost),
+        }))
       : [newLine()],
   );
   const [error, setError] = useState<ApiError | Error | null>(null);
@@ -126,6 +131,8 @@ export function AdjustmentForm({
       if (l.variant_id === null) rowChecks[i] = "Choose an item.";
       else if (!l.quantity || l.quantity === "-")
         rowChecks[i] = "Enter the quantity. Use a minus sign to take stock out.";
+      else if (!l.quantity.startsWith("-") && !l.unit_cost)
+        rowChecks[i] = "Enter the documented unit cost for stock that goes in.";
     });
     setFieldErrors(checks);
     setLineMessages(rowChecks);
@@ -140,7 +147,11 @@ export function AdjustmentForm({
       location_id: location!,
       reason_kind: kind,
       reason: reason.trim(),
-      lines: lines.map((l) => ({ variant_id: l.variant_id!, quantity: l.quantity })),
+      lines: lines.map((l) => ({
+        variant_id: l.variant_id!,
+        quantity: l.quantity,
+        unit_cost: l.quantity.startsWith("-") ? null : l.unit_cost,
+      })),
     };
     const done = { onSuccess: (saved: Adjustment) => onSaved(saved.id), onError: fail };
     if (adjustment) update.mutate({ id: adjustment.id, body }, done);
@@ -169,10 +180,26 @@ export function AdjustmentForm({
         <SignedQtyInput
           aria-label={`Quantity, line ${i + 1}`}
           value={l.quantity}
-          onChange={(v) => setLine(i, { quantity: v })}
+          onChange={(v) => setLine(i, { quantity: v, ...(v.startsWith("-") ? { unit_cost: "" } : {}) })}
           className="w-full rounded-sm border border-ink-2 bg-leaf px-3 py-2 text-sm max-md:h-11"
         />
       ),
+    },
+    {
+      key: "unit_cost",
+      label: "Unit cost (in)",
+      width: "8rem",
+      cell: (l, i) =>
+        l.quantity.startsWith("-") ? (
+          <span className="text-xs text-muted">Pool cost</span>
+        ) : (
+          <QtyInput
+            aria-label={`Unit cost, line ${i + 1}`}
+            value={l.unit_cost}
+            onChange={(v) => setLine(i, { unit_cost: v })}
+            className="w-full rounded-sm border border-ink-2 bg-leaf px-3 py-2 text-sm max-md:h-11"
+          />
+        ),
     },
   ];
 

@@ -875,6 +875,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/inventory/stock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Stock */
+        get: operations["list_stock_api_v1_inventory_stock_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory/stock/in-transit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List In Transit Stock */
+        get: operations["list_in_transit_stock_api_v1_inventory_stock_in_transit_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/inventory/transfers": {
         parameters: {
             query?: never;
@@ -1571,6 +1605,11 @@ export interface components {
              * @description Signed. Minus takes stock out, plus puts stock in. Not zero
              */
             quantity: number | string;
+            /**
+             * Unit Cost
+             * @description Documented cost per unit for stock that goes in
+             */
+            unit_cost?: number | string | null;
         };
         /** AdjustmentLineOut */
         AdjustmentLineOut: {
@@ -1580,6 +1619,8 @@ export interface components {
             variant_id: number;
             /** Quantity */
             quantity: string;
+            /** Unit Cost */
+            unit_cost: string | null;
         };
         /** AdjustmentOut */
         AdjustmentOut: {
@@ -3593,6 +3634,15 @@ export interface components {
             /** Active */
             active?: boolean | null;
         };
+        /** StockBalanceOut */
+        StockBalanceOut: {
+            /** Variant Id */
+            variant_id: number;
+            /** Location Id */
+            location_id: number;
+            /** Quantity */
+            quantity: string;
+        };
         /** TransferIn */
         TransferIn: {
             /**
@@ -3661,6 +3711,19 @@ export interface components {
             return_reason: string;
             /** Lines */
             lines: components["schemas"]["TransferLineOut"][];
+        };
+        /** TransitLotBalanceOut */
+        TransitLotBalanceOut: {
+            /** Variant Id */
+            variant_id: number;
+            /** Location Id */
+            location_id: number;
+            /** Quantity */
+            quantity: string;
+            /** Lot Id */
+            lot_id: number;
+            /** Landed Unit Cost */
+            landed_unit_cost: string;
         };
         /** TripCancelIn */
         TripCancelIn: {
@@ -6279,6 +6342,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_stock_api_v1_inventory_stock_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockBalanceOut"][];
+                };
+            };
+        };
+    };
+    list_in_transit_stock_api_v1_inventory_stock_in_transit_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransitLotBalanceOut"][];
                 };
             };
         };

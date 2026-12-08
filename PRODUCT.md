@@ -42,7 +42,7 @@ Not a generic accounting package. The ERP follows the truck: one trip can carry 
 
 ## Brand Commitments
 
-No logo, brand colours, or brand font exist. The company name "Neev" is shown as text. Do not invent a logo.
+The approved logo mark is `frontend/public/assets/logo.svg`. Show it beside the `logo-text.svg` wordmark on the desktop rail. Show only the mark on phones.
 
 ## Evidence on Hand
 

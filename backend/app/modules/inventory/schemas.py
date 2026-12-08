@@ -43,6 +43,17 @@ class UserLocationsOut(BaseModel):
     location_ids: list[int]
 
 
+class StockBalanceOut(BaseModel):
+    variant_id: int
+    location_id: int
+    quantity: Decimal
+
+
+class TransitLotBalanceOut(StockBalanceOut):
+    lot_id: int
+    landed_unit_cost: Decimal
+
+
 # --- Transfers and adjustments --------------------------------------------------------------
 
 DocumentStatus = Literal["draft", "pending", "returned", "rejected", "approved", "cancelled"]
@@ -88,6 +99,7 @@ class TransferOut(BaseModel):
 class AdjustmentLineIn(BaseModel):
     variant_id: int
     quantity: Quantity = Field(description="Signed. Minus takes stock out, plus puts stock in. Not zero")
+    unit_cost: Quantity | None = Field(default=None, description="Documented cost per unit for stock that goes in")
 
 
 class AdjustmentIn(BaseModel):
@@ -103,6 +115,7 @@ class AdjustmentLineOut(BaseModel):
     line_no: int
     variant_id: int
     quantity: Decimal
+    unit_cost: Decimal | None
 
 
 class AdjustmentOut(BaseModel):

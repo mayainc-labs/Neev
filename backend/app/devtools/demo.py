@@ -266,8 +266,8 @@ def _seed_purchasing(session: Session, c: _Cast) -> int:
 
 
 def seed(session: Session, director_email: str) -> str:
-    if get_settings().app_env != "local":
-        return "seed-demo runs only with APP_ENV=local."
+    if not get_settings().allows_provisional_posting:
+        return "seed-demo needs APP_ENV=local or demo, and PROVISIONAL_POSTING_ENABLED=true."
     if session.get(Company, 1) is not None:
         return "The company exists already. seed-demo runs only on an empty database (make db-reset)."
     register()
@@ -359,10 +359,76 @@ def seed(session: Session, director_email: str) -> str:
     liabs = create_account(
         session, director, {"code": "DEMO-LIABS", "name": "Demo liabilities", "type": "liability", "is_posting": False}
     )
+    expenses = create_account(
+        session, director, {"code": "DEMO-EXPENSES", "name": "Demo expenses", "type": "expense", "is_posting": False}
+    )
+    income = create_account(
+        session, director, {"code": "DEMO-INCOME", "name": "Demo income", "type": "income", "is_posting": False}
+    )
     create_account(
         session,
         director,
         {"code": "DEMO-STOCK", "name": "Demo stock", "type": "asset", "is_posting": True, "parent_id": assets.id},
+    )
+    create_account(
+        session,
+        director,
+        {"code": "DEMO-CLAIMS", "name": "Demo claims", "type": "asset", "is_posting": True, "parent_id": assets.id},
+    )
+    create_account(
+        session,
+        director,
+        {
+            "code": "DEMO-GST-SUSPENSE",
+            "name": "Demo GST suspense",
+            "type": "asset",
+            "is_posting": True,
+            "parent_id": assets.id,
+        },
+    )
+    create_account(
+        session,
+        director,
+        {"code": "DEMO-GRNI", "name": "Demo GRNI", "type": "liability", "is_posting": True, "parent_id": liabs.id},
+    )
+    create_account(
+        session,
+        director,
+        {
+            "code": "DEMO-OTHER-PAYABLES",
+            "name": "Demo other payables",
+            "type": "liability",
+            "is_posting": True,
+            "parent_id": liabs.id,
+        },
+    )
+    create_account(
+        session,
+        director,
+        {
+            "code": "DEMO-LOSS",
+            "name": "Demo stock loss",
+            "type": "expense",
+            "is_posting": True,
+            "parent_id": expenses.id,
+        },
+    )
+    for code, name in (("DEMO-ROUND-OFF", "Demo bill round off"),):
+        create_account(
+            session,
+            director,
+            {"code": code, "name": name, "type": "expense", "is_posting": True, "parent_id": expenses.id},
+        )
+    create_account(
+        session,
+        director,
+        {
+            "code": "DEMO-STOCK-DIFF",
+            "name": "Demo stock excess",
+            "type": "income",
+            "is_posting": True,
+            "parent_id": income.id,
+        },
     )
     create_account(
         session,

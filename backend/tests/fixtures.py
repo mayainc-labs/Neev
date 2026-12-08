@@ -19,6 +19,7 @@ from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from alembic import command
+from app.core.config import get_settings
 from app.core.db import get_session
 from app.main import app
 from app.modules.platform.auth import CurrentUser, get_current_user
@@ -56,6 +57,9 @@ def db_engine() -> Iterator[Engine]:
 
 @pytest.fixture
 def db_session(db_engine: Engine) -> Iterator[Session]:
+    settings = get_settings()
+    old_provisional = settings.provisional_posting_enabled
+    settings.provisional_posting_enabled = True
     with db_engine.connect() as connection:
         transaction = connection.begin()
         session = Session(bind=connection, join_transaction_mode="create_savepoint")
@@ -64,6 +68,7 @@ def db_session(db_engine: Engine) -> Iterator[Session]:
         finally:
             session.close()
             transaction.rollback()
+            settings.provisional_posting_enabled = old_provisional
 
 
 def add_user(session: Session, name: str, roles: tuple[str, ...] = (), status: str = "active") -> CurrentUser:

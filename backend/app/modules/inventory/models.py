@@ -119,3 +119,4 @@ class AdjustmentLine(Base):
     line_no: Mapped[int]
     variant_id: Mapped[int] = mapped_column(ForeignKey("cat_variants.id"))
     quantity: Mapped[Decimal] = mapped_column(Numeric(18, 4), doc="Signed: minus takes stock out, plus puts it in")
+    unit_cost: Mapped[Decimal | None] = mapped_column(Numeric(18, 4))

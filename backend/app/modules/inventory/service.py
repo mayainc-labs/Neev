@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import BusinessRuleError, NotFoundError
 from app.modules.inventory.models import Location, UserLocation
 from app.modules.platform import CurrentUser, record_audit, snapshot
+from app.posting import StockBalance, TransitLotBalance, stock_balances, transit_lot_balances
 
 
 def _check_gst(session: Session, kind: str, gst_registration_id: int | None) -> None:
@@ -74,6 +75,14 @@ def user_location_ids(session: Session, user_id: int) -> set[int] | None:
 def can_use_location(session: Session, user_id: int, location_id: int) -> bool:
     ids = user_location_ids(session, user_id)
     return ids is None or location_id in ids
+
+
+def list_stock(session: Session, user: CurrentUser) -> list[StockBalance]:
+    return stock_balances(session, user_location_ids(session, user.id))
+
+
+def list_in_transit_stock(session: Session, user: CurrentUser) -> list[TransitLotBalance]:
+    return transit_lot_balances(session, user_location_ids(session, user.id))
 
 
 def set_user_locations(session: Session, actor: CurrentUser, user_id: int, location_ids: list[int]) -> set[int] | None:

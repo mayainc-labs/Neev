@@ -249,7 +249,7 @@ The site loads Roboto Flex with the opsz and wdth axes. All numerals are tabular
 - **Body** (400, 14px, line height 20px): text, facts, notes, and messages.
 - **Body strong** (650, 14px): button text, empty-state and error headings.
 - **Label** (Roboto Mono 500, 11px, line height 16px, 0.12em tracking, uppercase): column headings, rail group names, table captions, the wght readout, and the sample data label.
-- **Brand** (900, 17px, wdth 115): the word "Neev" in the rail. It is text, not a logo.
+- **Brand:** show the approved logo mark beside the SVG wordmark in the desktop rail. Show only the mark on phones.
 
 ### Named Rules
 **The Weight Is Value Rule.** Set every amount with the Amount component. It applies the fixed scale in `frontend/src/lib/weight.ts`. The display total is the one exception: it applies the same scale directly at display size. Do not set an amount weight by hand, and do not change the scale for one screen.

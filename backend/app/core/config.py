@@ -4,7 +4,9 @@ from datetime import date, datetime
 from functools import lru_cache
 from zoneinfo import ZoneInfo
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import URL
 
 
 class Settings(BaseSettings):
@@ -13,6 +15,11 @@ class Settings(BaseSettings):
     app_env: str = "local"
     app_timezone: str = "Asia/Kolkata"
     database_url: str = "postgresql+psycopg://neev:change-me-local-only@localhost:5432/neev"
+    database_host: str = ""
+    database_port: int = 5432
+    database_user: str = ""
+    database_password: str = ""
+    database_name: str = ""
     cors_origins: str = "http://localhost:3000"
 
     clerk_jwks_url: str = ""
@@ -23,6 +30,30 @@ class Settings(BaseSettings):
     # Local development only: sign in as this ERP user (email) without Clerk. See auth.py.
     # The app refuses to start when it is set and app_env is not "local".
     dev_auth_user: str = ""
+    provisional_posting_enabled: bool = False
+
+    @property
+    def allows_provisional_posting(self) -> bool:
+        return self.app_env in {"local", "demo"} and self.provisional_posting_enabled
+
+    @model_validator(mode="after")
+    def resolve_database_url(self) -> "Settings":
+        if "database_url" in self.model_fields_set:
+            return self
+        parts = (self.database_host, self.database_user, self.database_password, self.database_name)
+        if not any(parts):
+            return self
+        if not all(parts):
+            raise ValueError("Set DATABASE_HOST, DATABASE_USER, DATABASE_PASSWORD, and DATABASE_NAME together")
+        self.database_url = URL.create(
+            "postgresql+psycopg",
+            username=self.database_user,
+            password=self.database_password,
+            host=self.database_host,
+            port=self.database_port,
+            database=self.database_name,
+        ).render_as_string(hide_password=False)
+        return self
 
     @property
     def cors_origin_list(self) -> list[str]:

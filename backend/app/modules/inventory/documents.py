@@ -16,6 +16,7 @@ from app.core.config import business_today
 from app.core.errors import BusinessRuleError, NotFoundError, PermissionDeniedError
 from app.modules.catalog import Variant
 from app.modules.inventory.models import Adjustment, AdjustmentLine, Location, Transfer, TransferLine
+from app.modules.inventory.posting import adjustment_batch, transfer_batch
 from app.modules.inventory.service import get_location, user_location_ids
 from app.modules.platform import (
     CurrentUser,
@@ -32,6 +33,7 @@ from app.modules.platform import (
     snapshot,
     submit_for_approval,
 )
+from app.posting import post
 
 TRANSFER = "stock_transfer"
 ADJUSTMENT = "stock_adjustment"
@@ -293,12 +295,17 @@ def _check_adjustment(session: Session, user: CurrentUser, data: dict[str, Any])
     kind = data["reason_kind"]
     for number, line in enumerate(data["lines"], start=1):
         quantity = line["quantity"]
+        unit_cost = line.get("unit_cost")
         if quantity == 0:
             raise BusinessRuleError("quantity", f"Line {number}: the quantity must not be zero")
         if kind in NEGATIVE_KINDS and quantity > 0:
             raise BusinessRuleError("sign", f"Line {number}: a {kind} takes stock out. Use a negative quantity")
         if kind == "excess" and quantity < 0:
             raise BusinessRuleError("sign", f"Line {number}: an excess puts stock in. Use a positive quantity")
+        if quantity > 0 and (unit_cost is None or unit_cost < 0):
+            raise BusinessRuleError("unit_cost", f"Line {number}: stock that goes in needs a documented unit cost")
+        if quantity < 0 and unit_cost is not None:
+            raise BusinessRuleError("unit_cost", f"Line {number}: stock that goes out uses the pool cost")
         _check_variant(session, line["variant_id"])
 
 
@@ -392,7 +399,9 @@ def submit_adjustment(session: Session, user: CurrentUser, adjustment_id: int) -
         "reason": adjustment.reason,
         "reason_kind": adjustment.reason_kind,
         "location_id": adjustment.location_id,
-        "lines": [{"variant_id": ln.variant_id, "quantity": ln.quantity} for ln in adjustment.lines],
+        "lines": [
+            {"variant_id": ln.variant_id, "quantity": ln.quantity, "unit_cost": ln.unit_cost} for ln in adjustment.lines
+        ],
     }
     _check_adjustment(session, user, data)
     lines = [{"label": _variant_name(session, ln.variant_id), "quantity": str(ln.quantity)} for ln in adjustment.lines]
@@ -456,10 +465,29 @@ class _Handler:
         request = latest_request(session, self.document_type, document_id)
         # A pending document cannot change, so the flag from the submit is still true.
         # Re-reading it would make a back-date flag change from day to day.
-        return DocumentState(Decimal(0), request.flag if request else "")
+        return DocumentState(Decimal(0), request.flag if request else "", director_only=True)
 
     def post(self, session: Session, document_id: int, approver: CurrentUser) -> None:
         doc = _lock(session, self.model, document_id)
+        if isinstance(doc, Transfer):
+            source = get_location(session, doc.from_location_id)
+            target = get_location(session, doc.to_location_id)
+            post(
+                session,
+                transfer_batch(doc, source, target),
+                posting_date=doc.transfer_date,
+                posted_by=approver.id,
+                memo=doc.number,
+            )
+        else:
+            location = get_location(session, doc.location_id)
+            post(
+                session,
+                adjustment_batch(doc, location),
+                posting_date=doc.adjustment_date,
+                posted_by=approver.id,
+                memo=doc.number,
+            )
         doc.status = "approved"
         session.flush()
         _audit(

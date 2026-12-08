@@ -8,12 +8,16 @@ from app.posting.engine import JournalLineIn, LotIn, PostingBatch, StockMovement
 from app.posting.ledger import (
     PostedEntry,
     PostingError,
+    StockBalance,
+    TransitLotBalance,
     account_balance,
     entry_for,
     post,
     register_source_types,
     reverse,
+    stock_balances,
     stock_on_hand,
+    transit_lot_balances,
 )
 
 __all__ = [
@@ -22,12 +26,16 @@ __all__ = [
     "PostedEntry",
     "PostingBatch",
     "PostingError",
+    "StockBalance",
     "StockMovementIn",
+    "TransitLotBalance",
     "UnbalancedEntryError",
     "account_balance",
     "entry_for",
     "post",
     "register_source_types",
     "reverse",
+    "stock_balances",
     "stock_on_hand",
+    "transit_lot_balances",
 ]

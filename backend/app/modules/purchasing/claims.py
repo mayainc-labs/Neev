@@ -32,7 +32,9 @@ from app.modules.platform import (
     submit_for_approval,
 )
 from app.modules.purchasing.models import Claim, ClaimWriteOff, GoodsReceipt, GoodsReceiptLine
+from app.modules.purchasing.posting import claim_write_off_batch
 from app.modules.purchasing.receipts import _in_scope, _scope_location
+from app.posting import post
 
 TYPE = "claim_write_off"
 ENTITY = "claim_write_off"
@@ -206,9 +208,16 @@ class WriteOffApprovalHandler:
         return DocumentState(row.amount, FLAG)
 
     def post(self, session: Session, document_id: int, approver: CurrentUser) -> None:
-        """Raise the written-off amount of the claim. Nothing goes to the ledger yet (WP15)."""
+        """Raise the written-off amount and post the loss in one transaction."""
         row = get_write_off(session, document_id, lock=True)
         claim = get_claim(session, row.claim_id, lock=True)
+        post(
+            session,
+            claim_write_off_batch(row, claim),
+            posting_date=row.write_off_date,
+            posted_by=approver.id,
+            memo=row.number,
+        )
         before: dict[str, Any] = snapshot(claim)
         claim.written_off_amount += row.amount
         claim.status = "written_off" if open_balance(claim) == 0 else "partly_written_off"

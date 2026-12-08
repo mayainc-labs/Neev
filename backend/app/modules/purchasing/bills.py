@@ -48,8 +48,10 @@ from app.modules.purchasing.models import (
     SupplierBill,
     SupplierBillLine,
 )
+from app.modules.purchasing.posting import bill_batch
 from app.modules.purchasing.receipts import _in_scope, _scope_location
 from app.modules.purchasing.service import supplier_names
+from app.posting import post
 
 TYPE = "supplier_bill"
 ENTITY = "supplier_bill"
@@ -758,7 +760,7 @@ class BillApprovalHandler:
         return DocumentState(bill.bill_total, flag_of(session, bill))
 
     def post(self, session: Session, document_id: int, approver: CurrentUser) -> None:
-        """Set `approved`. Nothing goes to the ledger (WP15)."""
+        """Post the bill journal and approve it in one transaction."""
         bill = get_bill(session, document_id, lock=True)
         # The request has a location only when all GRNs are at one location. For GRNs of several
         # locations the request is marked `all_locations`, so the engine hides it from approvers with a
@@ -767,6 +769,13 @@ class BillApprovalHandler:
             raise BusinessRuleError(
                 "approver_scope", f"{bill.number} has GRNs of several locations. Only an approver with all locations"
             )
+        post(
+            session,
+            bill_batch(session, bill),
+            posting_date=bill.bill_date,
+            posted_by=approver.id,
+            memo=bill.number,
+        )
         _change_status(session, approver, bill, "approved", "approve")
 
     def on_decision(self, session: Session, document_id: int, decision: Decision, reason: str) -> None:

@@ -11,7 +11,9 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.core.config import business_today
+from app.modules.accounting import create_account
 from app.modules.platform import CurrentUser
+from app.posting import account_balance
 from tests.fixtures import PermissionSetter, add_user
 from tests.ledger_setup import build_world
 
@@ -135,6 +137,30 @@ def _order(w: W, variant: int, qty: str, rate: str, **line: Any) -> dict[str, An
 def w(api: Api, db_session: Session, act_as: Callable[[CurrentUser], None]) -> W:
     client, grant = api
     world = build_world(db_session)
+    assets = create_account(
+        db_session, world.user, {"code": "DEMO-ASSETS", "name": "Demo assets", "type": "asset", "is_posting": False}
+    )
+    liabilities = create_account(
+        db_session,
+        world.user,
+        {"code": "DEMO-LIABS", "name": "Demo liabilities", "type": "liability", "is_posting": False},
+    )
+    expenses = create_account(
+        db_session, world.user, {"code": "DEMO-EXPS", "name": "Demo expenses", "type": "expense", "is_posting": False}
+    )
+    for code, kind, parent in (
+        ("DEMO-STOCK", "asset", assets.id),
+        ("DEMO-CLAIMS", "asset", assets.id),
+        ("DEMO-GRNI", "liability", liabilities.id),
+        ("DEMO-SUPPLIERS", "liability", liabilities.id),
+        ("DEMO-OTHER-PAYABLES", "liability", liabilities.id),
+        ("DEMO-LOSS", "expense", expenses.id),
+        ("DEMO-ROUND-OFF", "expense", expenses.id),
+        ("DEMO-GST-SUSPENSE", "asset", assets.id),
+    ):
+        create_account(
+            db_session, world.user, {"code": code, "name": code, "type": kind, "is_posting": True, "parent_id": parent}
+        )
     grant(all=True)
     c = client
     brand = c.post("/api/v1/catalog/brands", json={"name": "JK"}).json()["id"]
@@ -299,8 +325,7 @@ def test_approval_stores_landed_values_and_makes_a_claim(w: W) -> None:
     assert claim["party_kind"] == "supplier" and claim["party_id"] == w.supplier and claim["status"] == "open"
     assert D(claim["quantity"]) == 8 and D(claim["amount"]) == D(a["abnormal_value"]) > 0
     assert w.trip_status(trip["id"]) == "locked"  # the trip stays locked
-    # nothing posted to the ledger
-    assert w.session.execute(text("SELECT count(*) FROM led_stock_movements")).scalar_one() == 0
+    assert w.session.execute(text("SELECT count(*) FROM led_stock_movements")).scalar_one() == 2
     assert w.client.get(f"{PUR}/claims/{claim['id']}").json()["open_balance"] == claim["amount"]
 
 
@@ -409,6 +434,8 @@ def test_write_off_partial_then_full(w: W) -> None:
     w.act_as(w.clerk)
     c = w.client.get(f"{PUR}/claims/{claim['id']}").json()
     assert c["status"] == "written_off" and D(c["open_balance"]) == 0
+    assert account_balance(w.session, "DEMO-CLAIMS", party_id=w.supplier) == 0
+    assert account_balance(w.session, "DEMO-LOSS") == total
     w.refused(w.client.post(url, json={"amount": "1", "reason": "One more rupee"}), "claim_closed")
     audit = (
         w.session.execute(

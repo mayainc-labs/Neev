@@ -2,6 +2,7 @@
 
 import { UserButton } from "@clerk/nextjs";
 import { Menu, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState, type CSSProperties } from "react";
@@ -112,7 +113,24 @@ export function AppRail({
     };
   }, [open]);
   const brand = (
-    <span className="text-[17px] font-[900] tracking-[-0.01em] [font-stretch:115%]">Neev</span>
+    <span className="flex items-center gap-2.5">
+      <Image
+        src="/assets/logo.svg"
+        alt="Neev"
+        width={47}
+        height={43}
+        unoptimized
+        className="h-auto w-[30px] brightness-0 invert"
+      />
+      <Image
+        src="/assets/logo-text.svg"
+        alt=""
+        width={72}
+        height={27}
+        unoptimized
+        className="hidden h-auto w-[72px] brightness-0 invert lg:block"
+      />
+    </span>
   );
   return (
     <>
