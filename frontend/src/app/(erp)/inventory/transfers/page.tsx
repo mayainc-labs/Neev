@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { ComingScreen } from "@/components/erp/coming-screen";
-import { InventoryTabs, INVENTORY_CONTEXT } from "@/features/inventory/inventory-tabs";
+import { TransfersScreen } from "@/features/inventory/transfers-screen";
 
 export const metadata: Metadata = { title: "Transfers · BricksPrime ERP" };
 
-// A placeholder. The screen is built in WP16 and replaces this page.
-export default function Page() {
-  return <ComingScreen title="Transfers" context={INVENTORY_CONTEXT} tabs={<InventoryTabs active="/inventory/transfers" />} />;
+export default function TransfersPage() {
+  // The screen reads the URL (?id, ?new), so it sits in Suspense.
+  return (
+    <Suspense fallback={null}>
+      <TransfersScreen />
+    </Suspense>
+  );
 }

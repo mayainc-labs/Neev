@@ -3,7 +3,12 @@
 import type { ReactNode } from "react";
 
 import { Field, SelectInput } from "@/components/ui/field";
-import { useActiveVariants, useGstRegistrations, useLocationList, useMyLocations } from "@/features/lookups/use-lookups";
+import {
+  useActiveVariants,
+  useGstRegistrations,
+  useLocationList,
+  useMyLocations,
+} from "@/features/lookups/use-lookups";
 import { useParties, useParty, type PartyKind } from "@/features/parties/use-parties";
 
 /**
@@ -44,7 +49,12 @@ function OptionSelect({
   disabled,
   loading,
 }: PickerProps & { options: Option[] }) {
-  const render = (p: { id?: string; className: string; "aria-invalid"?: boolean; "aria-describedby"?: string }) => (
+  const render = (p: {
+    id?: string;
+    className: string;
+    "aria-invalid"?: boolean;
+    "aria-describedby"?: string;
+  }) => (
     <SelectInput
       {...p}
       aria-label={bare ? (ariaLabel ?? label) : undefined}
@@ -84,7 +94,9 @@ export function PartyPicker({ kind, ...props }: PickerProps & { kind?: PartyKind
 /** An active item (variant) of the catalog. Narrow it with `kind` ("brick", "aac", "bjm"). */
 export function VariantPicker({ kind, ...props }: PickerProps & { kind?: "brick" | "aac" | "bjm" }) {
   const list = useActiveVariants();
-  const options = (list.data ?? []).filter((v) => !kind || v.kind === kind).map((v) => ({ id: v.id, label: v.name }));
+  const options = (list.data ?? [])
+    .filter((v) => !kind || v.kind === kind)
+    .map((v) => ({ id: v.id, label: v.name }));
   return <OptionSelect {...props} options={options} loading={list.isPending} />;
 }
 
@@ -92,11 +104,24 @@ export function VariantPicker({ kind, ...props }: PickerProps & { kind?: "brick"
  * A location. `mode="yard"` lists yards; for a user who is scoped to some yards, only those yards.
  * `mode="in_transit"` lists the in-transit locations (a direct delivery receipt goes there).
  */
-export function LocationPicker({ mode = "yard", ...props }: PickerProps & { mode?: "yard" | "in_transit" }) {
+/**
+ * A location of one kind. Yards are limited to the user's own yards, unless `anyYard` is set
+ * (for example the destination of a transfer: a yard user can send stock to any yard).
+ */
+export function LocationPicker({
+  mode = "yard",
+  anyYard = false,
+  ...props
+}: PickerProps & { mode?: "yard" | "in_transit"; anyYard?: boolean }) {
   const list = useLocationList(mode);
   const mine = useMyLocations();
-  const scope = mode === "yard" && mine.data && !mine.data.all_locations ? new Set(mine.data.location_ids) : null;
-  const options = (list.data ?? []).filter((l) => !scope || scope.has(l.id)).map((l) => ({ id: l.id, label: l.name }));
+  const scope =
+    mode === "yard" && !anyYard && mine.data && !mine.data.all_locations
+      ? new Set(mine.data.location_ids)
+      : null;
+  const options = (list.data ?? [])
+    .filter((l) => !scope || scope.has(l.id))
+    .map((l) => ({ id: l.id, label: l.name }));
   return <OptionSelect {...props} options={options} loading={list.isPending || mine.isPending} />;
 }
 
@@ -110,15 +135,31 @@ export function GstRegistrationPicker(props: PickerProps) {
 /** A GSTIN of a supplier (from the party record). Empty until a supplier is chosen. */
 export function SupplierGstinPicker({ partyId, ...props }: PickerProps & { partyId: number | null }) {
   const party = useParty(partyId);
-  const options = (party.data?.gstins ?? []).filter((g) => g.active).map((g) => ({ id: g.id, label: g.gstin }));
-  return <OptionSelect {...props} options={options} loading={partyId !== null && party.isPending} disabled={props.disabled || partyId === null} />;
+  const options = (party.data?.gstins ?? [])
+    .filter((g) => g.active)
+    .map((g) => ({ id: g.id, label: g.gstin }));
+  return (
+    <OptionSelect
+      {...props}
+      options={options}
+      loading={partyId !== null && party.isPending}
+      disabled={props.disabled || partyId === null}
+    />
+  );
 }
 
 /** A delivery site of a customer (from the party record). Empty until a customer is chosen. */
 export function CustomerSitePicker({ partyId, ...props }: PickerProps & { partyId: number | null }) {
   const party = useParty(partyId);
   const options = (party.data?.sites ?? []).filter((s) => s.active).map((s) => ({ id: s.id, label: s.name }));
-  return <OptionSelect {...props} options={options} loading={partyId !== null && party.isPending} disabled={props.disabled || partyId === null} />;
+  return (
+    <OptionSelect
+      {...props}
+      options={options}
+      loading={partyId !== null && party.isPending}
+      disabled={props.disabled || partyId === null}
+    />
+  );
 }
 
 /** A simple select over fixed text choices (for example "kind"). Use it so every select looks the same. */
@@ -143,7 +184,12 @@ export function ChoiceSelect<T extends string>({
   bare?: boolean;
   ariaLabel?: string;
 }): ReactNode {
-  const render = (p: { id?: string; className: string; "aria-invalid"?: boolean; "aria-describedby"?: string }) => (
+  const render = (p: {
+    id?: string;
+    className: string;
+    "aria-invalid"?: boolean;
+    "aria-describedby"?: string;
+  }) => (
     <SelectInput
       {...p}
       aria-label={bare ? (ariaLabel ?? label) : undefined}
