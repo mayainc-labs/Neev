@@ -17,3 +17,17 @@ DESTINATION_KINDS: tuple[str, ...] = get_args(DestinationKind)
 # For an AAC line: is a cost part of the rate (included) or billed apart (separate)?
 Inclusion = Literal["included", "separate", "not_applicable"]
 INCLUSIONS: tuple[str, ...] = get_args(Inclusion)
+
+ReceiptStatus = Literal["draft", "pending", "returned", "rejected", "approved", "cancelled"]
+RECEIPT_STATUSES: tuple[str, ...] = get_args(ReceiptStatus)
+
+ClaimParty = Literal["supplier", "transporter"]
+CLAIM_PARTIES: tuple[str, ...] = get_args(ClaimParty)
+
+ClaimStatus = Literal["open", "partly_written_off", "written_off", "settled"]
+CLAIM_STATUSES: tuple[str, ...] = get_args(ClaimStatus)
+
+# A cost of one receipt line has the same kinds as a trip charge.
+CostKind = Literal["freight", "trip_charge", "unloading_labour", "other"]
+
+WriteOffStatus = Literal["pending", "approved", "rejected", "returned"]

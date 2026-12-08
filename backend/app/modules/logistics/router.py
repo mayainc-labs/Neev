@@ -39,6 +39,8 @@ def _out(session: Session, trip: Trip) -> TripOut:
         eway_bill_number=trip.eway_bill_number,
         eway_bill_valid_until=trip.eway_bill_valid_until,
         cancel_reason=trip.cancel_reason,
+        locked_by_type=trip.locked_by_type,
+        locked_by_id=trip.locked_by_id,
         notes=trip.notes,
         lines=[TripLineOut.model_validate(x) for x in trip.lines],
         charges=[TripChargeOut.model_validate(x) for x in trip.charges],

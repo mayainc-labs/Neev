@@ -7,6 +7,8 @@ from app.modules.logistics.constants import AllocationMethod, ChargeKind, RateBa
 
 
 class TripLineIn(BaseModel):
+    # An update matches a line by its number. Without a number, the line gets the next free number.
+    line_no: int | None = Field(default=None, ge=1)
     variant_id: int
     dispatched_quantity: Decimal = Field(gt=0, max_digits=18, decimal_places=4)
 
@@ -14,6 +16,8 @@ class TripLineIn(BaseModel):
 class TripChargeIn(BaseModel):
     """The client sends the rate. The server calculates the amount."""
 
+    # An update matches a charge by its id. A charge without an id is new.
+    id: int | None = None
     charge_kind: ChargeKind
     payee_party_id: int
     basis: RateBasis
@@ -83,6 +87,8 @@ class TripOut(TripListOut):
     eway_bill_number: str
     eway_bill_valid_until: date | None
     cancel_reason: str
+    locked_by_type: str | None
+    locked_by_id: int | None
     notes: str
     lines: list[TripLineOut]
     charges: list[TripChargeOut]

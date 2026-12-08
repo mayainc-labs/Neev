@@ -32,7 +32,7 @@ from app.modules.platform import (
     snapshot,
     submit_for_approval,
 )
-from app.modules.purchasing.models import PurchaseOrder, PurchaseOrderLine
+from app.modules.purchasing.models import GoodsReceipt, GoodsReceiptLine, PurchaseOrder, PurchaseOrderLine
 
 TYPE = "purchase_order"
 ENTITY = "purchase_order"
@@ -100,6 +100,17 @@ def supplier_names(session: Session, party_ids: set[int]) -> dict[int, str]:
 
 def total_amount(order: PurchaseOrder) -> Decimal:
     return sum((line.amount for line in order.lines), Decimal(0))
+
+
+def receipt_for_order(session: Session, order_id: int) -> str | None:
+    """The number of a goods receipt (not cancelled or rejected) that uses a line of this order."""
+    return session.scalar(
+        select(GoodsReceipt.number)
+        .join(GoodsReceiptLine, GoodsReceiptLine.receipt_id == GoodsReceipt.id)
+        .join(PurchaseOrderLine, PurchaseOrderLine.id == GoodsReceiptLine.order_line_id)
+        .where(PurchaseOrderLine.order_id == order_id, GoodsReceipt.status.not_in(("cancelled", "rejected")))
+        .limit(1)
+    )
 
 
 # --- Checks ---------------------------------------------------------------------------------
@@ -318,7 +329,11 @@ def cancel_order(session: Session, user: CurrentUser, order_id: int, reason: str
     order = get_order(session, order_id, user, lock=True)
     if order.status not in ("draft", "returned", "approved", "confirmed"):
         raise BusinessRuleError("not_cancellable", f"{order.number} is {order.status}. It cannot be cancelled")
-    # TODO(WP13): refuse the cancel when a goods receipt exists for this order.
+    live = receipt_for_order(session, order.id)
+    if live is not None:
+        raise BusinessRuleError(
+            "order_has_receipt", f"{order.number} is used by the goods receipt {live}. Cancel the receipt first"
+        )
     _change_status(session, user, order, "cancelled", "cancel", _need_reason(reason))
     return order
 

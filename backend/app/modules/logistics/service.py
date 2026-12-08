@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-from typing import Any
+from typing import Any, Protocol
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
@@ -16,6 +16,8 @@ from app.modules.catalog import Variant
 from app.modules.logistics.models import Trip, TripCharge, TripLine
 from app.modules.parties import Driver, Party, Vehicle
 from app.modules.platform import CurrentUser, next_number, record_audit, snapshot
+
+Actor = CurrentUser | str  # an approval decision runs as the label "approval"
 
 _REG = re.compile(r"^[A-Z0-9]{6,11}$")
 
@@ -129,21 +131,75 @@ def _check_charge(session: Session, charge: dict[str, Any]) -> None:
     charge["allocation_reason"] = reason
 
 
-def _fill(trip: Trip, data: dict[str, Any], session: Session) -> None:
-    """Check the data and set lines and charges on the trip. The header fields are set by the caller."""
+def _line_numbers(lines: list[dict[str, Any]]) -> list[int]:
+    """The number of each input line: the given number, or the next free number after the highest given."""
+    given = [line["line_no"] for line in lines if line.get("line_no") is not None]
+    if len(set(given)) != len(given):
+        raise BusinessRuleError("line_no", "Two lines have the same line number")
+    next_free = max(given, default=0)
+    numbers = []
+    for line in lines:
+        if line.get("line_no") is None:
+            next_free += 1
+            numbers.append(next_free)
+        else:
+            numbers.append(line["line_no"])
+    return numbers
+
+
+def _fill(trip: Trip, data: dict[str, Any], session: Session) -> tuple[set[int], set[int]]:
+    """Check the data and set lines and charges on the trip. The header fields are set by the caller.
+
+    Rows are updated in place, so their ids stay: a line is matched by its number, a charge by its id.
+    Return the ids of the lines and the charges that the data removes.
+    """
     variants = _check_lines(session, data["lines"])
+    numbers = _line_numbers(data["lines"])
     quantity = sum((line["dispatched_quantity"] for line in data["lines"]), Decimal(0))
     weight = sum(
         (line["dispatched_quantity"] * variants[line["variant_id"]].standard_weight_kg for line in data["lines"]),
         Decimal(0),
     )
-    new_charges: list[TripCharge] = []
+    old_lines = {line.line_no: line for line in trip.lines}
+    old_charges = {charge.id: charge for charge in trip.charges}
+    given_ids = [c["id"] for c in data["charges"] if c.get("id") is not None]
+    if len(set(given_ids)) != len(given_ids):
+        raise BusinessRuleError("charge_id", "Two charges have the same id")
+    for charge_id in given_ids:
+        if charge_id not in old_charges:
+            raise NotFoundError("Charge of this trip", charge_id)
+
+    removed_lines = {line.id for no, line in old_lines.items() if no not in numbers}
+    removed_charges = {cid for cid in old_charges if cid not in given_ids}
     for charge in data["charges"]:
         _check_charge(session, charge)
-        amount = _charge_amount(charge["basis"], charge["rate"], quantity, weight)
-        new_charges.append(TripCharge(**charge, amount=amount))
-    trip.lines = [TripLine(line_no=i, **line) for i, line in enumerate(data["lines"], start=1)]
-    trip.charges = new_charges
+
+    for number, line in zip(numbers, data["lines"], strict=True):
+        existing = old_lines.get(number)
+        if existing is None:
+            trip.lines.append(
+                TripLine(line_no=number, variant_id=line["variant_id"], dispatched_quantity=line["dispatched_quantity"])
+            )
+        else:
+            existing.variant_id = line["variant_id"]
+            existing.dispatched_quantity = line["dispatched_quantity"]
+    for line in [x for x in trip.lines if x.id in removed_lines]:
+        trip.lines.remove(line)
+
+    for charge in data["charges"]:
+        values = {k: v for k, v in charge.items() if k != "id"}
+        amount = _charge_amount(values["basis"], values["rate"], quantity, weight)
+        if charge.get("id") is None:
+            trip.charges.append(TripCharge(**values, amount=amount))
+        else:
+            row = old_charges[charge["id"]]
+            for name, value in values.items():
+                setattr(row, name, value)
+            row.amount = amount
+    for charge_row in [x for x in trip.charges if x.id in removed_charges]:
+        trip.charges.remove(charge_row)
+    trip.lines.sort(key=lambda x: x.line_no)
+    return removed_lines, removed_charges
 
 
 _HEADER_FIELDS = (
@@ -231,27 +287,29 @@ def update_trip(session: Session, user: CurrentUser, trip_id: int, data: dict[st
     trip = get_trip(session, trip_id, lock=True)
     _require_open(trip)
     _check_header(session, data)
+    # The guards run before any change, so a refusal leaves the trip as it was.
+    numbers = _line_numbers(data["lines"])
+    given_ids = {c["id"] for c in data["charges"] if c.get("id") is not None}
+    removed_lines = frozenset(line.id for line in trip.lines if line.line_no not in numbers)
+    removed_charges = frozenset(c.id for c in trip.charges if c.id not in given_ids)
+    for guard in _GUARDS:
+        guard(session, trip, "update", removed_lines, removed_charges)
     before = _full_snapshot(trip)
     for name in _HEADER_FIELDS:
         setattr(trip, name, data[name])
-    # Remove the old rows first, so the line numbers do not clash.
-    trip.lines = []
-    trip.charges = []
-    session.flush()
     _fill(trip, data, session)
     session.flush()
     session.expire(trip)
     trip = get_trip(session, trip_id)
-    after = _full_snapshot(trip)
-    # The new rows have new ids; compare only what the user can change.
-    record_audit(session, user, "trip.update", "trip", trip.id, before=before, after=after)
+    record_audit(session, user, "trip.update", "trip", trip.id, before=before, after=_full_snapshot(trip))
     return trip
 
 
 def cancel_trip(session: Session, user: CurrentUser, trip_id: int, reason: str) -> Trip:
     trip = get_trip(session, trip_id, lock=True)
     _require_open(trip)
-    # TODO(WP13): refuse the cancel when a goods receipt exists for this trip.
+    for guard in _GUARDS:  # for example, purchasing refuses while a goods receipt uses the trip
+        guard(session, trip, "cancel", frozenset(), frozenset())
     before = snapshot(trip)
     trip.status = "cancelled"
     trip.cancel_reason = reason.strip()
@@ -259,4 +317,60 @@ def cancel_trip(session: Session, user: CurrentUser, trip_id: int, reason: str) 
     record_audit(
         session, user, "trip.cancel", "trip", trip.id, before=before, after=snapshot(trip), reason=trip.cancel_reason
     )
+    return trip
+
+
+# --- Lock and guards ------------------------------------------------------------------------
+
+
+class TripGuard(Protocol):
+    """A check that another module registers. It raises BusinessRuleError to refuse the action.
+
+    `action` is "update" or "cancel". For an update, the ids of the lines and of the charges that
+    the update removes are given. The trip row is locked when a guard runs.
+    """
+
+    def __call__(
+        self,
+        session: Session,
+        trip: Trip,
+        action: str,
+        removed_line_ids: frozenset[int],
+        removed_charge_ids: frozenset[int],
+    ) -> None: ...
+
+
+_GUARDS: list[TripGuard] = []
+
+
+def register_trip_guard(guard: TripGuard) -> None:
+    if guard not in _GUARDS:
+        _GUARDS.append(guard)
+
+
+def lock_trip(session: Session, actor: Actor, trip_id: int, *, by_type: str, by_id: int) -> Trip:
+    """An open trip becomes `locked` by one document. Nobody can edit or cancel it until that document unlocks it."""
+    trip = get_trip(session, trip_id, lock=True)
+    if trip.status != "open":
+        raise BusinessRuleError("trip_not_open", f"Trip {trip.number} is {trip.status}. Only an open trip is locked")
+    before = snapshot(trip)
+    trip.status = "locked"
+    trip.locked_by_type = by_type
+    trip.locked_by_id = by_id
+    session.flush()
+    record_audit(session, actor, "trip.lock", "trip", trip.id, before=before, after=snapshot(trip))
+    return trip
+
+
+def unlock_trip(session: Session, actor: Actor, trip_id: int, *, by_type: str, by_id: int) -> Trip:
+    """Only the document that locked the trip can unlock it."""
+    trip = get_trip(session, trip_id, lock=True)
+    if trip.status != "locked" or trip.locked_by_type != by_type or trip.locked_by_id != by_id:
+        raise BusinessRuleError("trip_not_locked", f"Trip {trip.number} is not locked by this document")
+    before = snapshot(trip)
+    trip.status = "open"
+    trip.locked_by_type = None
+    trip.locked_by_id = None
+    session.flush()
+    record_audit(session, actor, "trip.unlock", "trip", trip.id, before=before, after=snapshot(trip))
     return trip

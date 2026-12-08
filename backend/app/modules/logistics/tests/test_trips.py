@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.core.errors import BusinessRuleError
 from app.modules.platform import CurrentUser
 from tests.fixtures import PermissionSetter, add_user
 
@@ -339,3 +340,99 @@ def test_permissions(api: Api, db_session: Session, act_as: Callable[[CurrentUse
     for role in ("yard_staff", "manager", "accountant"):
         act_as(add_user(db_session, role, roles=(role,)))
         assert client.post(f"{API}/trips", json=w.body(dispatch_date=date(2026, 12, 8).isoformat())).status_code == 201
+
+
+def test_update_keeps_ids_and_matches_lines_by_number_and_charges_by_id(api: Api) -> None:
+    w = _world(api)
+    trip = w.create(
+        lines=[
+            {"variant_id": w.v["brick"], "dispatched_quantity": "100"},
+            {"variant_id": w.v["bjm"], "dispatched_quantity": "10"},
+        ],
+        charges=[w.charge(), w.charge(charge_kind="other", payee_party_id=w.supplier, rate="10")],
+    )
+    l1, l2 = trip["lines"]
+    c1, c2 = trip["charges"]
+    body = w.body(
+        lines=[
+            {"line_no": 1, "variant_id": w.v["brick"], "dispatched_quantity": "150"},
+            {"variant_id": w.v["Magicrete"], "dispatched_quantity": "5"},  # new: gets line 2... after the given 1 -> 2
+        ],
+        charges=[{**w.charge(rate="6000"), "id": c1["id"]}],  # c2 is removed
+    )
+    put = w.client.put(f"{API}/trips/{trip['id']}", json=body)
+    assert put.status_code == 200, put.text
+    out = put.json()
+    assert out["lines"][0]["id"] == l1["id"] and Decimal(out["lines"][0]["dispatched_quantity"]) == 150
+    # line 2 is matched by its number, so it is the same row with a new item
+    assert out["lines"][1]["id"] == l2["id"] and out["lines"][1]["variant_id"] == w.v["Magicrete"]
+    assert [c["id"] for c in out["charges"]] == [c1["id"]]
+    assert Decimal(out["charges"][0]["amount"]) == Decimal("6000.00")
+    assert c2["id"] not in [c["id"] for c in out["charges"]]
+    # a charge id of another trip is refused
+    other = w.create()
+    bad = w.body(charges=[{**w.charge(), "id": c1["id"] + 1000}])
+    assert w.client.put(f"{API}/trips/{other['id']}", json=bad).status_code == 404
+    # fewer lines: the last line goes
+    short = w.client.put(f"{API}/trips/{trip['id']}", json=w.body(lines=[body["lines"][0]]))
+    assert [x["id"] for x in short.json()["lines"]] == [l1["id"]]
+
+
+def test_lock_and_unlock(api: Api, db_session: Session, test_user: CurrentUser) -> None:
+    from app.modules.logistics import get_trip, lock_trip, unlock_trip
+
+    w = _world(api)
+    trip = w.create()
+    actor = test_user
+    lock_trip(db_session, actor, trip["id"], by_type="goods_receipt", by_id=7)
+    locked = get_trip(db_session, trip["id"])
+    assert (locked.status, locked.locked_by_type, locked.locked_by_id) == ("locked", "goods_receipt", 7)
+    got = w.client.get(f"{API}/trips/{trip['id']}").json()
+    assert got["status"] == "locked" and got["locked_by_id"] == 7
+    # no edit, no cancel, no second lock
+    assert w.client.put(f"{API}/trips/{trip['id']}", json=w.body()).status_code == 422
+    assert w.client.post(f"{API}/trips/{trip['id']}/cancel", json={"reason": "Not now"}).status_code == 422
+    with pytest.raises(BusinessRuleError):
+        lock_trip(db_session, actor, trip["id"], by_type="goods_receipt", by_id=8)
+    # only the same document unlocks
+    with pytest.raises(BusinessRuleError):
+        unlock_trip(db_session, "approval", trip["id"], by_type="goods_receipt", by_id=8)
+    unlock_trip(db_session, "approval", trip["id"], by_type="goods_receipt", by_id=7)
+    reopened = get_trip(db_session, trip["id"])
+    assert reopened.status == "open" and reopened.locked_by_type is None
+    with pytest.raises(BusinessRuleError):
+        unlock_trip(db_session, "approval", trip["id"], by_type="goods_receipt", by_id=7)
+    actions = (
+        db_session.execute(
+            text("SELECT action FROM plat_audit_log WHERE entity_type = 'trip' AND entity_id = :id ORDER BY id"),
+            {"id": str(trip["id"])},
+        )
+        .scalars()
+        .all()
+    )
+    assert actions == ["trip.create", "trip.lock", "trip.unlock"]
+
+
+def test_guards_run_on_update_and_cancel(api: Api, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.modules.logistics import service
+
+    calls: list[tuple[str, frozenset[int], frozenset[int]]] = []
+
+    def guard(session: Session, trip: Any, action: str, lines: frozenset[int], charges: frozenset[int]) -> None:
+        calls.append((action, lines, charges))
+        if trip.notes == "refuse":
+            raise BusinessRuleError("guard", "A guard refuses")
+
+    monkeypatch.setattr(service, "_GUARDS", [guard])
+    w = _world(api)
+    trip = w.create(charges=[w.charge()])
+    new = w.body(lines=[{"variant_id": w.v["bjm"], "dispatched_quantity": "5"}])  # the charge is removed
+    assert w.client.put(f"{API}/trips/{trip['id']}", json=new).status_code == 200
+    action, removed_lines, removed_charges = calls[-1]
+    assert action == "update" and removed_lines == frozenset() and removed_charges == {trip["charges"][0]["id"]}
+    refused = w.client.post(f"{API}/trips/{trip['id']}/cancel", json={"reason": "Truck broke down"})
+    assert refused.status_code == 200 and calls[-1][0] == "cancel"
+    other = w.create(notes="refuse")
+    r = w.client.post(f"{API}/trips/{other['id']}/cancel", json={"reason": "Truck broke down"})
+    assert r.status_code == 422 and r.json()["code"] == "guard"
+    assert w.client.put(f"{API}/trips/{other['id']}", json=w.body(notes="refuse")).status_code == 422

@@ -232,10 +232,12 @@ The approval queue shows the new types with their key numbers (quantity, landed 
 
 | For | What |
 |---|---|
-| WP13 | Link `log_trip_lines` to `pur_order_lines` and to receipt lines. Add trip status `received` (new migration). Refuse cancel of a trip or an order that has a receipt (TODO comments in both services). The received-quantity query on order lines. Manual allocation amounts per line |
+| WP13 | Done. See `2026-12-08-phase2-wp13-design.md`. The links are on the GRN line, not on `log_trip_lines`; the trip status is `locked` (generic), not `received` |
 | WP14 follow-up | Link `inv_transfers` to a trip of kind `transfer` |
 | WP15 | Give transfers and adjustments a real approval amount (the pool value). Until then the amount is 0, so a role with any limit for these types could approve any size: do not set such limits before WP15. Replace the approval handlers' `post()`. Stock checks and stock queries |
-| WP13 (security M2) | Trip charges become landed cost. When a GRN is submitted, the trip leaves `open` (no more charge edits), or the GRN `DocumentState` includes the trip charge total so a change makes approval refuse |
+| WP13 (security M2) | Done: GRN submit locks the trip |
+| WP15 (from WP13) | Post the stored GRN values (stock value and quantity, payables by payee from `pur_receipt_charges`, claims). Post `claim_write_off` (Abnormal Loss expense). A GRN reversal must also unlock the trip and cancel open claims |
+| WP15 or WP16 (WP13 review, Low) | Store or derive the removed lines per charge for approved GRNs (the stored landed-cost view shows none). A returned claim write-off has no resubmit or cancel endpoint. A write-off create has no Idempotency-Key. `qty_declared` is not checked again when the trip's dispatched quantity changes. The receipt scope check runs after the order checks, so error text can name orders of other yards. A property (Hypothesis) test for the costing function. The `back_dated` and `over_order` flags can change while a GRN waits; then the approver must return it |
 | WP15 (security L1) | A transfer out of in transit checks that the lot is open and in that location |
 | Phase 3 (security L8) | Trips have no location scope. Look again when outbound trips start |
 | WP16 | Screens and `make gen-client` for purchasing, logistics, inventory documents |

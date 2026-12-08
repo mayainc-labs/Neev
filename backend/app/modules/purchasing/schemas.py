@@ -48,6 +48,8 @@ class OrderLineOut(BaseModel):
     freight_inclusion: Inclusion | None
     unloading_inclusion: Inclusion | None
     other_inclusion: Inclusion | None
+    # The accepted quantity on approved goods receipts. Filled by the router.
+    received_quantity: Decimal = Decimal(0)
 
 
 class OrderSummary(BaseModel):

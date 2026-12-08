@@ -25,6 +25,11 @@ class Trip(Audited, Base):
         CheckConstraint(_in("kind", TRIP_KINDS), name="kind"),
         CheckConstraint(_in("status", TRIP_STATUSES), name="status"),
         CheckConstraint("eway_bill_valid_until IS NULL OR eway_bill_valid_until >= dispatch_date", name="eway_dates"),
+        CheckConstraint(
+            "(status = 'locked' AND locked_by_type IS NOT NULL AND locked_by_id IS NOT NULL)"
+            " OR (status <> 'locked' AND locked_by_type IS NULL AND locked_by_id IS NULL)",
+            name="lock_columns",
+        ),
         Index("ix_log_trips_dispatch_date", "dispatch_date"),
     )
 
@@ -43,6 +48,9 @@ class Trip(Audited, Base):
     eway_bill_valid_until: Mapped[date | None] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(16), server_default="open")
     cancel_reason: Mapped[str] = mapped_column(Text, server_default="")
+    # Set while status is "locked": the document (type and id) that holds the trip.
+    locked_by_type: Mapped[str | None] = mapped_column(String(32))
+    locked_by_id: Mapped[int | None]
     notes: Mapped[str] = mapped_column(Text, server_default="")
 
     lines: Mapped[list["TripLine"]] = relationship(order_by="TripLine.line_no", cascade="all, delete-orphan")
@@ -50,7 +58,7 @@ class Trip(Audited, Base):
 
 
 class TripLine(Audited, Base):
-    # Later packages add links: order line (WP13), receipt line (WP13), transfer line (WP14).
+    # Documents point to trip lines (a goods receipt line, a transfer line). A trip line never points out.
     __tablename__ = "log_trip_lines"
     __table_args__ = (
         UniqueConstraint("trip_id", "line_no", name="uq_log_trip_lines_trip_line"),

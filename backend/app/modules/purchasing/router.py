@@ -1,6 +1,7 @@
 """Purchasing API: purchase orders."""
 
 from datetime import date
+from decimal import Decimal
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
@@ -10,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.core.db import get_session
 from app.modules.platform import CurrentUser, IdempotencyHeader, require_permission, run_once
 from app.modules.purchasing import permissions as perm
-from app.modules.purchasing import service
+from app.modules.purchasing import receipts, service
 from app.modules.purchasing.constants import OrderStatus
 from app.modules.purchasing.models import PurchaseOrder
 from app.modules.purchasing.schemas import ConfirmIn, OrderIn, OrderOut, OrderSummary, ReasonIn
@@ -26,6 +27,9 @@ def _out(session: Session, order: PurchaseOrder) -> OrderOut:
     out = OrderOut.model_validate(order)
     out.supplier_name = service.supplier_names(session, {order.supplier_party_id}).get(order.supplier_party_id, "")
     out.total_amount = service.total_amount(order)
+    received = receipts.received_quantities(session, [line.id for line in order.lines])
+    for line in out.lines:
+        line.received_quantity = received.get(line.id, Decimal(0))
     return out
 
 
@@ -99,3 +103,8 @@ def cancel_order(order_id: int, body: ReasonIn, user: Editor, session: SessionDe
     out = _out(session, service.cancel_order(session, user, order_id, body.reason))
     session.commit()
     return out
+
+
+from app.modules.purchasing.receipts_router import router as receipts_router  # noqa: E402
+
+router.include_router(receipts_router)
