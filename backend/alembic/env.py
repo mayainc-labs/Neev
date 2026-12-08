@@ -10,6 +10,7 @@ from app.core.db import Base
 from app.modules.accounting import models as accounting_models  # noqa: F401
 from app.modules.catalog import models as catalog_models  # noqa: F401
 from app.modules.inventory import models as inventory_models  # noqa: F401
+from app.modules.logistics import models as logistics_models  # noqa: F401
 from app.modules.parties import models as parties_models  # noqa: F401
 from app.modules.platform import models as platform_models  # noqa: F401
 from app.modules.purchasing import models as purchasing_models  # noqa: F401
