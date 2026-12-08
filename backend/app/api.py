@@ -8,6 +8,7 @@ from app.modules.inventory.router import router as inventory_router
 from app.modules.parties.router import router as parties_router
 from app.modules.platform.router import approvals_router
 from app.modules.platform.router import router as platform_router
+from app.modules.purchasing.router import router as purchasing_router
 
 api_router = APIRouter(prefix="/api/v1")
 api_router.include_router(platform_router)
@@ -15,6 +16,7 @@ api_router.include_router(approvals_router)
 api_router.include_router(parties_router)
 api_router.include_router(catalog_router)
 api_router.include_router(inventory_router)
+api_router.include_router(purchasing_router)
 api_router.include_router(accounting_router)
 
 

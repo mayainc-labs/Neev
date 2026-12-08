@@ -1,0 +1,74 @@
+from datetime import date, datetime
+from decimal import Decimal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.modules.purchasing.constants import DestinationKind, Inclusion, OrderStatus
+
+
+class OrderLineIn(BaseModel):
+    variant_id: int
+    quantity: Decimal = Field(gt=0, max_digits=18, decimal_places=4)
+    rate: Decimal = Field(ge=0, max_digits=18, decimal_places=4)
+    freight_inclusion: Inclusion | None = None
+    unloading_inclusion: Inclusion | None = None
+    other_inclusion: Inclusion | None = None
+
+
+class OrderIn(BaseModel):
+    supplier_party_id: int
+    order_date: date
+    expected_date: date | None = None
+    destination_kind: DestinationKind
+    location_id: int | None = None
+    customer_site_id: int | None = None
+    notes: str = Field(default="", max_length=2000)
+    # The service checks that there is at least one line, and gives a clear code.
+    lines: list[OrderLineIn] = []
+
+
+class ConfirmIn(BaseModel):
+    reference: str = Field(max_length=100, description="The reference that the supplier gave")
+    confirmed_on: date
+
+
+class ReasonIn(BaseModel):
+    reason: str = Field(max_length=500)
+
+
+class OrderLineOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    line_no: int
+    variant_id: int
+    quantity: Decimal
+    rate: Decimal
+    amount: Decimal
+    freight_inclusion: Inclusion | None
+    unloading_inclusion: Inclusion | None
+    other_inclusion: Inclusion | None
+
+
+class OrderSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    number: str
+    supplier_party_id: int
+    supplier_name: str = ""
+    order_date: date
+    expected_date: date | None
+    destination_kind: DestinationKind
+    location_id: int | None
+    customer_site_id: int | None
+    status: OrderStatus
+    supplier_confirmation_ref: str
+    supplier_confirmed_on: date | None
+    notes: str
+    return_reason: str
+    total_amount: Decimal = Decimal(0)
+    created_at: datetime
+    updated_at: datetime
+
+
+class OrderOut(OrderSummary):
+    lines: list[OrderLineOut]
