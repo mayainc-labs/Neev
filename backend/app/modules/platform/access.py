@@ -210,3 +210,23 @@ def approval_limit(session: Session, user_id: int, document_type: str) -> Decima
     if any(a is None for a in amounts):
         return None
     return max(a for a in amounts if a is not None)
+
+
+def can_approve_amount(session: Session, user_id: int, document_type: str, amount: Decimal) -> bool:
+    """True when the user may decide a document of this type and amount.
+
+    Fail closed: a user with no limit row for the type cannot decide any document of the type,
+    also one with amount 0. A director has no limit.
+    """
+    if is_director(session, user_id):
+        return True
+    has_row = session.scalar(
+        select(func.count())
+        .select_from(ApprovalLimit)
+        .join(UserRole, UserRole.role_id == ApprovalLimit.role_id)
+        .where(UserRole.user_id == user_id, ApprovalLimit.document_type == document_type)
+    )
+    if not has_row:
+        return False
+    limit = approval_limit(session, user_id, document_type)
+    return limit is None or amount <= limit

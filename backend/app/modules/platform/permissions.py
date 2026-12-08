@@ -28,6 +28,9 @@ USERS_MANAGE = "platform.users.manage"  # status, phone, and non-director roles 
 ROLES_MANAGE = "platform.roles.manage"  # director only
 APPROVAL_LIMITS_MANAGE = "platform.approval_limits.manage"  # director only
 AUDIT_VIEW = "platform.audit.view"
+APPROVALS_VIEW = "approvals.view"
+APPROVALS_DECIDE = "approvals.decide"
+APPROVALS_OVERRIDE = "approvals.override"
 
 ALL = {
     COMPANY_EDIT: "Change the company details and GST registrations",
@@ -39,6 +42,9 @@ ALL = {
     ROLES_MANAGE: "Create roles and change their permissions (director only)",
     APPROVAL_LIMITS_MANAGE: "Set approval limits (director only)",
     AUDIT_VIEW: "Read the audit trail",
+    APPROVALS_VIEW: "See the approval queue",
+    APPROVALS_DECIDE: "Approve, return, or reject documents, within the approval limit",
+    APPROVALS_OVERRIDE: "Approve a document that has a warning flag, with a reason",
 }
 
 # These codes come only with a role that has all permissions (the director). They cannot be given

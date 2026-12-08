@@ -185,6 +185,18 @@ Done in WP7 (after the ledger review):
 
 This table is the queue. Each document module writes a row when a document is submitted. The queue does not read the module tables.
 
+Done in WP8 (after the security review):
+
+- A user decides a document type only with a limit row for that type (also for amount 0). A director has no limit.
+- At approval, the module handler reads the document again (`validate` returns the amount and the flag). A document that changed after submit is refused.
+- A user cannot approve, return, or reject a document that they submitted. **Exception:** a director can approve their own document; the audit row shows `self_approved`. Ask the director if this is correct.
+- A rejection is final, so it needs the same limit as an approval. A return does not.
+- Bulk approval catches every error for each document, so one failure never stops the others.
+- A document dated after today is refused (fail closed; no rule permits it).
+- The queue and each request follow the location scope of the user.
+- The database permits one change of a request (pending to a decision, only the decision columns), and refuses DELETE and TRUNCATE.
+- Only a returned document can be submitted again. Approved and rejected are final.
+
 ## 4. Endpoints and schemas
 
 All paths are under `/api/v1`. The frontend client is generated from the OpenAPI schema (`make gen-client`).

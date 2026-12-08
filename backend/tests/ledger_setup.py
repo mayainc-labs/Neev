@@ -8,6 +8,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from app.core.config import business_today
 from app.modules.accounting.service import create_account
 from app.modules.catalog.service import create_brand, create_product, create_variant
 from app.modules.inventory.service import create_location
@@ -31,6 +32,10 @@ def build_world(session: Session) -> LedgerWorld:
     user = add_user(session, "poster", roles=("director",))
     save_company(session, user, {"legal_name": "Test Co", "pan": "AAPFU0939F", "state_code": "27"})
     year = create_financial_year(session, user, 2026)
+    today = business_today()  # tests that need a recent date (back-date rule) use today
+    today_start = today.year if today.month >= 4 else today.year - 1
+    if today_start != 2026:
+        create_financial_year(session, user, today_start)
     groups: dict[str, Any] = {}
     for code, kind in (("T-ASSETS", "asset"), ("T-LIABS", "liability"), ("T-EXPS", "expense")):
         groups[kind] = create_account(session, user, {"code": code, "name": code, "type": kind, "is_posting": False})

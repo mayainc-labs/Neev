@@ -1,6 +1,8 @@
 """Application settings from environment variables (.env)."""
 
+from datetime import date, datetime
 from functools import lru_cache
+from zoneinfo import ZoneInfo
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -30,3 +32,8 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def business_today() -> date:
+    """Today in the business time zone (Asia/Kolkata), for business dates."""
+    return datetime.now(ZoneInfo(get_settings().app_timezone)).date()

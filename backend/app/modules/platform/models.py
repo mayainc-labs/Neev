@@ -247,3 +247,49 @@ class IdempotencyKey(Base):
     status_code: Mapped[int]
     response: Mapped[dict[str, Any]] = mapped_column(JSONB)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ApprovalRequest(Base):
+    """One submission of a document for approval. This table is the approval queue.
+
+    A document module writes a row when a document is submitted. The queue does not read module
+    tables: the row holds what the queue shows (number, party, amount, summary). A returned
+    document can be submitted again; that makes a new row.
+    """
+
+    __tablename__ = "plat_approval_requests"
+    __table_args__ = (
+        CheckConstraint("status IN ('pending', 'approved', 'returned', 'rejected')", name="status"),
+        CheckConstraint("amount >= 0", name="amount"),
+        CheckConstraint("(status = 'pending') = (decided_at IS NULL)", name="decided"),
+        CheckConstraint("(status = 'pending') = (decided_by IS NULL)", name="decided_by"),
+        # One open request for each document.
+        Index(
+            "uq_plat_approval_requests_pending",
+            "document_type",
+            "document_id",
+            unique=True,
+            postgresql_where="status = 'pending'",
+        ),
+        Index("ix_plat_approval_requests_status_type", "status", "document_type"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    document_type: Mapped[str] = mapped_column(String(32))
+    document_id: Mapped[int] = mapped_column(BigInteger)
+    number: Mapped[str] = mapped_column(String(40))
+    document_date: Mapped[date] = mapped_column(Date)
+    amount: Mapped[Decimal] = mapped_column(Numeric(18, 2))
+    party_id: Mapped[int | None] = mapped_column()
+    party_name: Mapped[str] = mapped_column(String(200), server_default="")
+    flag: Mapped[str] = mapped_column(String(200), server_default="")
+    # For the location scope of users (inv_user_locations). NULL: the document has no location.
+    location_id: Mapped[int | None] = mapped_column(ForeignKey("inv_locations.id"), index=True)
+    summary: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+    status: Mapped[str] = mapped_column(String(10), server_default="pending")
+    submitted_by: Mapped[int] = mapped_column(ForeignKey("plat_users.id"))
+    submitted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    decided_by: Mapped[int | None] = mapped_column(ForeignKey("plat_users.id"))
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    reason: Mapped[str] = mapped_column(Text, server_default="")
+    override_reason: Mapped[str] = mapped_column(Text, server_default="")
