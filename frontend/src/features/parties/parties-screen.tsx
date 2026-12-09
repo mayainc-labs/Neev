@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { Amount } from "@/components/erp/amount";
 import { DataTable, type Column } from "@/components/erp/data-table";
 import { Notice } from "@/components/erp/notice";
+import { createActionSlots } from "@/components/erp/create-action";
 import { PageHeader, SidePanel, StateTabs } from "@/components/erp/page";
 import { PanelSlot } from "@/components/erp/panel-slot";
 import { WordMark } from "@/components/erp/status-mark";
@@ -79,19 +80,23 @@ export function PartiesScreen() {
     },
   ];
 
+  const create = createActionSlots({
+    canCreate: can("parties.edit"),
+    noRecords: list.isSuccess && rows.length === 0 && tab === "all" && !q.trim(),
+    action: (
+      <Button variant="primary" onClick={() => setPanel({ mode: "new" })}>
+        <Plus className="size-4" aria-hidden /> New party
+      </Button>
+    ),
+  });
+
   return (
     <div className="flex min-h-dvh flex-col xl:flex-row">
       <div className="min-w-0 flex-1">
         <PageHeader
           title="Parties"
           context="Customers, suppliers, transporters and labour contractors. One record for each legal entity."
-          actions={
-            can("parties.edit") ? (
-              <Button variant="primary" onClick={() => setPanel({ mode: "new" })}>
-                <Plus className="size-4" aria-hidden /> New party
-              </Button>
-            ) : null
-          }
+          actions={create.header}
         >
           <StateTabs label="Party kind" tabs={TABS} active={tab} onChange={setTab} />
         </PageHeader>
@@ -107,13 +112,14 @@ export function PartiesScreen() {
             />
           </label>
           <DataTable
+            emptyAction={create.empty}
             caption="parties"
             columns={columns}
             rows={rows}
             rowKey={(p) => p.id}
             state={list.isPending ? "loading" : list.isError ? "error" : "ready"}
             onRetry={() => list.refetch()}
-            empty={q ? "No party matches this search." : "No parties yet."}
+            empty={q ? "No party matches this search." : tab !== "all" ? "No party of this kind." : "No parties yet."}
             onRowClick={(p) => setPanel({ mode: "view", id: p.id })}
             activeKey={panel?.mode === "view" ? panel.id : null}
           />

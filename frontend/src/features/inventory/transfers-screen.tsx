@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { DataTable, type Column } from "@/components/erp/data-table";
 import { DocStatusMark } from "@/components/erp/doc-status-mark";
+import { createActionSlots } from "@/components/erp/create-action";
 import { PageHeader, SidePanel, StateTabs } from "@/components/erp/page";
 import { PanelSlot } from "@/components/erp/panel-slot";
 import { SearchBox } from "@/components/erp/search-box";
@@ -47,19 +48,23 @@ export function TransfersScreen() {
     { label: "Status", cell: (t) => <DocStatusMark status={t.status} /> },
   ];
 
+  const create = createActionSlots({
+    canCreate: canEdit,
+    noRecords: list.isSuccess && all.length === 0 && !q,
+    action: (
+      <Button variant="primary" onClick={panel.openNew}>
+        <Plus className="size-4" aria-hidden /> New transfer
+      </Button>
+    ),
+  });
+
   return (
     <div className="flex min-h-dvh flex-col xl:flex-row">
       <div className="min-w-0 flex-1">
         <PageHeader
           title="Transfers"
           context={INVENTORY_CONTEXT}
-          actions={
-            canEdit ? (
-              <Button variant="primary" onClick={panel.openNew}>
-                <Plus className="size-4" aria-hidden /> New transfer
-              </Button>
-            ) : null
-          }
+          actions={create.header}
         >
           <InventoryTabs active="/inventory/transfers" />
         </PageHeader>
@@ -74,6 +79,7 @@ export function TransfersScreen() {
           </div>
           <SearchBox value={q} onChange={setQ} label="Search transfers" placeholder="Number or yard" />
           <DataTable
+            emptyAction={create.empty}
             caption="transfers"
             columns={columns}
             rows={rows}
