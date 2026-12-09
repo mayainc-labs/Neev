@@ -29,6 +29,7 @@ Clerk development instance ──webhook──> /api/v1/platform/webhooks/clerk
 
 ## Decisions
 
+0. **Address.** The company does not own `mayainc.org`. Dev uses the free address `<ip with dashes>.sslip.io` (it points to the server's fixed IP). A real domain can replace it later: set DomainName and HostedZoneId in the stack, run bootstrap again, and add the address in Clerk.
 0. **Region: Sydney (ap-southeast-2).** The AWS account (credits project) allows only this region. The response time from India is higher (about 150 ms), which is acceptable for dev. Before production, check the data-residency rules for accounting data with the CA.
 
 1. **One origin.** Nginx sends `/api/` to FastAPI and all other paths to Next.js. The frontend is built with an empty `NEXT_PUBLIC_API_URL`, so the browser calls `/api/v1/...` on the same host. No CORS setting is necessary.

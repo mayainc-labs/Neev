@@ -1,19 +1,22 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
-  Neev dev environment (dev.neev.mayainc.org): one EC2 server with Nginx, Next.js, FastAPI and PostgreSQL
+  Neev dev environment (free <ip>.sslip.io address, or a real domain later): one EC2 server with Nginx, Next.js, FastAPI and PostgreSQL
   containers, image registry, logs, backups, GitHub deploy role, and the account cost alerts.
   Deploy in ap-southeast-2. See docs/plans/2026-12-09-aws-dev-deploy.md.
 
 Parameters:
   DomainName:
     Type: String
-    Default: dev.neev.mayainc.org
+    Default: ""
+    Description: Leave empty to use the free <ip>.sslip.io address. Set it with HostedZoneId for a real domain
   HostedZoneId:
-    Type: AWS::Route53::HostedZone::Id
-    Description: The Route 53 hosted zone of mayainc.org
+    Type: String
+    Default: ""
+    Description: The Route 53 hosted zone of the domain (empty = no DNS record)
   AlertEmail:
     Type: String
-    Description: Email for the budget and cost anomaly alerts
+    Default: ""
+    Description: Email for the budget and cost anomaly alerts (empty = no alerts; set it soon)
   GitHubRepo:
     Type: String
     Default: mayainc-labs/Neev
@@ -36,7 +39,9 @@ Parameters:
 
 Conditions:
   MakeOidc: !Equals [!Ref CreateGitHubOidcProvider, "true"]
-  MakeMonitor: !Equals [!Ref CreateAnomalyMonitor, "true"]
+  HasZone: !And [!Not [!Equals [!Ref HostedZoneId, ""]], !Not [!Equals [!Ref DomainName, ""]]]
+  HasEmail: !Not [!Equals [!Ref AlertEmail, ""]]
+  MakeMonitor: !And [!Equals [!Ref CreateAnomalyMonitor, "true"], !Condition HasEmail]
 
 Resources:
   # --- Network -----------------------------------------------------------------------------
@@ -179,6 +184,7 @@ Resources:
     Properties: { Domain: vpc, InstanceId: !Ref Server }
   DnsRecord:
     Type: AWS::Route53::RecordSet
+    Condition: HasZone
     Properties:
       HostedZoneId: !Ref HostedZoneId
       Name: !Ref DomainName
@@ -261,6 +267,7 @@ Resources:
   # Net cost: credits are subtracted, so it stays at $0 while credits pay. Any alert means real money.
   NetCostBudget:
     Type: AWS::Budgets::Budget
+    Condition: HasEmail
     Properties:
       Budget:
         BudgetName: neev-net-cost
@@ -278,6 +285,7 @@ Resources:
   # Gross usage: credits not subtracted. Shows how fast the credits go down.
   GrossUsageBudget:
     Type: AWS::Budgets::Budget
+    Condition: HasEmail
     Properties:
       Budget:
         BudgetName: neev-gross-usage
@@ -310,4 +318,6 @@ Outputs:
   PublicIp: { Value: !Ref ServerAddress }
   DeployRoleArn: { Value: !GetAtt DeployRole.Arn }
   BackupBucket: { Value: !Ref BackupBucket }
-  Url: { Value: !Sub "https://${DomainName}" }
+  SslipDomain:
+    Description: The free address, when DomainName is empty
+    Value: !Join ["", [!Join ["-", !Split [".", !Ref ServerAddress]], ".sslip.io"]]

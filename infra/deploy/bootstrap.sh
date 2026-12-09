@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # First setup of the dev server (Amazon Linux 2023, arm64). Run one time through SSM, as root:
-#   bootstrap.sh <email for Lets Encrypt>   (the repository is already in /srv/neev/app)
+#   bootstrap.sh <domain> [email]   (the repository is already in /srv/neev/app)
+# <domain> is the real name, or the free address <ip with dashes>.sslip.io.
 # It installs Docker, the compose plugin, Nginx, certbot, and the nightly backup timer.
 set -euo pipefail
-EMAIL="${1:?usage: bootstrap.sh <email for the TLS certificate>}"
-DOMAIN=dev.neev.mayainc.org
+DOMAIN="${1:?usage: bootstrap.sh <domain> [email]}"
+EMAIL="${2:-}"
 APP=/srv/neev/app
 
 dnf install -y -q docker nginx python3-pip cronie
@@ -19,10 +20,11 @@ python3 -m venv /opt/certbot
 ln -sf /opt/certbot/bin/certbot /usr/local/bin/certbot
 
 mkdir -p /srv/neev/pgdata /var/www/certbot
-install -m 644 "$APP/infra/deploy/nginx/neev.conf" /etc/nginx/conf.d/neev.conf
+sed "s/__DOMAIN__/$DOMAIN/" "$APP/infra/deploy/nginx/neev.conf" > /etc/nginx/conf.d/neev.conf
 systemctl enable --now nginx
 nginx -t && systemctl reload nginx
-certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos -m "$EMAIL" --redirect
+if [ -n "$EMAIL" ]; then CONTACT=(-m "$EMAIL"); else CONTACT=(--register-unsafely-without-email); fi
+certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos "${CONTACT[@]}" --redirect
 echo "0 3 * * * root /usr/local/bin/certbot renew --quiet --deploy-hook 'systemctl reload nginx'" > /etc/cron.d/certbot
 
 install -m 755 "$APP/infra/backup/pg-backup.sh" /usr/local/bin/neev-pg-backup
