@@ -140,7 +140,7 @@ def test_ledger_rows_cannot_change(db_session: Session, world: LedgerWorld) -> N
         "TRUNCATE led_journal_entries CASCADE",
     ):
         nested = db_session.begin_nested()
-        with pytest.raises(DBAPIError, match=r"immutable|cannot TRUNCATE"):
+        with pytest.raises(DBAPIError, match=r"immutable|cannot TRUNCATE|permission denied"):
             db_session.execute(text(sql))
         nested.rollback()
 

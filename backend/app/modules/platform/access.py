@@ -17,9 +17,10 @@ from sqlalchemy import delete, func, select, text
 from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError, PermissionDeniedError
+from app.core.tenancy import current_org
 from app.modules.platform import audit
 from app.modules.platform.auth import CurrentUser
-from app.modules.platform.models import ApprovalLimit, Role, RolePermission, User, UserRole
+from app.modules.platform.models import ApprovalLimit, Membership, Role, RolePermission, User, UserRole
 from app.modules.platform.permissions import ALL_CODES, DIRECTOR_ONLY, DOCUMENT_TYPES, REGISTRY, user_permissions
 
 USER_STATUSES = ("active", "disabled")
@@ -44,11 +45,37 @@ def get_role(session: Session, code: str) -> Role:
     return role
 
 
+def _org(session: Session) -> int:
+    org_id = current_org(session)
+    if org_id is None:
+        raise RuntimeError("No organisation on the session")
+    return org_id
+
+
+def get_membership(session: Session, user_id: int) -> Membership:
+    """The membership of a user in the current organisation. A user of another organisation is not found."""
+    member = session.scalar(select(Membership).where(Membership.org_id == _org(session), Membership.user_id == user_id))
+    if member is None:
+        raise BusinessRuleError("not_found", "User not found")
+    return member
+
+
 def get_user(session: Session, user_id: int) -> User:
+    get_membership(session, user_id)
     user = session.get(User, user_id)
     if user is None:
         raise BusinessRuleError("not_found", "User not found")
     return user
+
+
+def org_members(session: Session) -> list[tuple[User, Membership]]:
+    rows = session.execute(
+        select(User, Membership)
+        .join(Membership, Membership.user_id == User.id)
+        .where(Membership.org_id == _org(session))
+        .order_by(User.full_name, User.email)
+    )
+    return [(u, m) for u, m in rows]
 
 
 def is_director(session: Session, user_id: int) -> bool:
@@ -56,16 +83,16 @@ def is_director(session: Session, user_id: int) -> bool:
 
 
 def _lock_directors(session: Session) -> None:
-    session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": _DIRECTOR_LOCK})
+    session.execute(text("SELECT pg_advisory_xact_lock(:key, :org)"), {"key": _DIRECTOR_LOCK, "org": _org(session)})
 
 
 def _active_directors(session: Session) -> int:
     return (
         session.scalar(
-            select(func.count(func.distinct(User.id)))
-            .join(UserRole, UserRole.user_id == User.id)
+            select(func.count(func.distinct(Membership.user_id)))
+            .join(UserRole, UserRole.user_id == Membership.user_id)
             .join(Role, Role.id == UserRole.role_id)
-            .where(Role.all_permissions.is_(True), User.status == "active")
+            .where(Role.all_permissions.is_(True), Membership.status == "active", Membership.org_id == _org(session))
         )
         or 0
     )
@@ -76,22 +103,23 @@ def _require_director(session: Session, actor: CurrentUser, message: str) -> Non
         raise PermissionDeniedError(message)
 
 
-def set_user_status(session: Session, actor: CurrentUser, user_id: int, status: str) -> User:
+def set_user_status(session: Session, actor: CurrentUser, user_id: int, status: str) -> Membership:
+    """Activate or disable the user in the current organisation (the membership)."""
     if status not in USER_STATUSES:
         raise BusinessRuleError("status", "The status is 'active' or 'disabled'")
     _lock_directors(session)
-    user = get_user(session, user_id)
-    if is_director(session, user.id):
+    user = get_membership(session, user_id)
+    if is_director(session, user.user_id):
         _require_director(session, actor, "Only a director can change the status of a director")
     if status == "disabled":
-        if user.id == actor.id:
+        if user.user_id == actor.id:
             raise BusinessRuleError("self_disable", "You cannot disable your own user")
-        if is_director(session, user.id) and user.status == "active" and _active_directors(session) <= 1:
+        if is_director(session, user.user_id) and user.status == "active" and _active_directors(session) <= 1:
             raise BusinessRuleError("last_director", "There must be at least one active director")
     before = {"status": user.status}
     user.status = status
     session.flush()
-    audit.record(session, actor, "user.status", "user", user.id, before=before, after={"status": status})
+    audit.record(session, actor, "user.status", "user", user.user_id, before=before, after={"status": status})
     return user
 
 
@@ -107,7 +135,8 @@ def set_user_roles(session: Session, actor: CurrentUser, user_id: int, codes: li
         raise PermissionDeniedError("You cannot change your own roles")
     if (was_director or becomes_director) and not actor_is_director:
         raise PermissionDeniedError("Only a director can give or remove the director role")
-    if was_director and not becomes_director and user.status == "active" and _active_directors(session) <= 1:
+    member_active = get_membership(session, user.id).status == "active"
+    if was_director and not becomes_director and member_active and _active_directors(session) <= 1:
         raise BusinessRuleError("last_director", "There must be at least one active director")
 
     before = {"roles": role_codes(session, user.id)}

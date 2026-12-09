@@ -19,6 +19,15 @@ class OnboardingStepOut(BaseModel):
     done: bool
 
 
+class OrganizationOut(BaseModel):
+    """An organisation where the user is an active member."""
+
+    id: int
+    name: str
+    trades: list[str]
+    plan: str
+
+
 class OnboardingOut(BaseModel):
     steps: list[OnboardingStepOut]
     hidden: bool = Field(description="The user hid the checklist")

@@ -15,6 +15,7 @@ from app.core.config import get_settings
 from app.core.db import get_session
 from app.modules.platform import audit
 from app.modules.platform.models import User
+from app.modules.platform.organizations import ensure_membership, only_org_id, organisation_count
 
 router = APIRouter(prefix="/webhooks", tags=["webhooks"])
 
@@ -49,14 +50,20 @@ async def clerk_webhook(request: Request, session: Annotated[Session, Depends(ge
 
     if kind in {"user.created", "user.updated"}:
         name = " ".join(p for p in (data.get("first_name"), data.get("last_name")) if p)
+        new = user is None
         if user is None:
-            # A new Clerk user starts as disabled. An ERP admin activates the user and assigns roles.
-            user = User(clerk_user_id=clerk_id, status="disabled")
+            # A new person can sign in, but sees no organisation until a membership gives access.
+            user = User(clerk_user_id=clerk_id, status="active")
             session.add(user)
         user.email = _primary_email(data)
         user.full_name = name
         if data.get("banned"):
             user.status = "disabled"
+        if new and organisation_count(session) == 1:
+            # Until invitations exist (phase 2): with one organisation, a new person gets a disabled
+            # membership in it, and an administrator activates it, as before multi-tenancy.
+            session.flush()
+            ensure_membership(session, only_org_id(session), user.id)
     elif kind == "user.deleted" and user is not None:
         user.status = "disabled"
     if user is not None:

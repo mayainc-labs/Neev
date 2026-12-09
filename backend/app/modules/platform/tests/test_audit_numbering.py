@@ -11,12 +11,13 @@ from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError
+from app.core.tenancy import APP_ROLE, ORG_KEY
 from app.modules.platform import access, audit, numbering
 from app.modules.platform import permissions as perm
 from app.modules.platform.auth import CurrentUser
 from app.modules.platform.models import AuditLog, FinancialYear, IdempotencyKey, NumberSeries, Period
 from app.modules.platform.permissions import DocumentType, register_document_types
-from tests.fixtures import PermissionSetter, add_user
+from tests.fixtures import DEFAULT_ORG, PermissionSetter, add_user
 
 API = "/api/v1/platform"
 COMPANY = {"legal_name": "Neev Khushi Pvt Ltd", "pan": "AAPFU0939F", "state_code": "27"}
@@ -81,18 +82,27 @@ def test_approval_limit_needs_reason_and_is_audited(
 
 def test_audit_log_refuses_update_and_delete(db_session: Session) -> None:
     row = audit.record(db_session, "cli", "test.event", "thing", 1, after={"a": 1})
-    for sql in (
+    statements = (
         "UPDATE plat_audit_log SET reason = 'edited' WHERE id = :id",
         "DELETE FROM plat_audit_log WHERE id = :id",
-    ):
-        nested = db_session.begin_nested()
-        with pytest.raises(DBAPIError, match="append-only"):
-            db_session.execute(text(sql), {"id": row.id})
-        nested.rollback()
+    )
+    # The app role has no UPDATE or DELETE policy on the audit log: the row is not touched.
+    for sql in statements:
+        assert db_session.execute(text(sql), {"id": row.id}).rowcount == 0  # type: ignore[attr-defined]
     nested = db_session.begin_nested()
-    with pytest.raises(DBAPIError, match="append-only"):
+    with pytest.raises(DBAPIError, match="permission denied"):
         db_session.execute(text("TRUNCATE plat_audit_log"))
     nested.rollback()
+    # The table owner is stopped by the trigger.
+    db_session.execute(text("RESET ROLE"))
+    try:
+        for sql in (*statements, "TRUNCATE plat_audit_log"):
+            nested = db_session.begin_nested()
+            with pytest.raises(DBAPIError, match="append-only"):
+                db_session.execute(text(sql), {"id": row.id})
+            nested.rollback()
+    finally:
+        db_session.execute(text(f"SET ROLE {APP_ROLE}"))
 
 
 def test_audit_endpoint_needs_permission_and_filters(api: Api, db_session: Session) -> None:
@@ -143,12 +153,12 @@ def test_number_needs_known_type_and_open_year(db_session: Session) -> None:
 @pytest.fixture
 def committed_year(db_engine: Engine) -> Iterator[int]:
     """A real committed year (2090-91) for the concurrency test. Removed at the end."""
-    with Session(db_engine) as s:
+    with Session(db_engine, info={ORG_KEY: DEFAULT_ORG}) as s:
         year = _year(s, 2090)
         s.commit()
         year_id = year.id
     yield year_id
-    with Session(db_engine) as s:
+    with Session(db_engine, info={ORG_KEY: DEFAULT_ORG}) as s:
         s.execute(delete(NumberSeries).where(NumberSeries.financial_year_id == year_id))
         s.execute(delete(Period).where(Period.financial_year_id == year_id))
         s.execute(delete(FinancialYear).where(FinancialYear.id == year_id))
@@ -157,7 +167,7 @@ def committed_year(db_engine: Engine) -> Iterator[int]:
 
 def test_fifty_concurrent_numbers_are_all_different(db_engine: Engine, committed_year: int) -> None:
     def take(_: int) -> str:
-        with Session(db_engine) as s:
+        with Session(db_engine, info={ORG_KEY: DEFAULT_ORG}) as s:
             number = numbering.next_number(s, "test_doc", date(2090, 6, 1))
             s.commit()
             return number

@@ -354,6 +354,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/me/organizations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Organizations
+         * @description The organisations where the signed-in user is an active member. Not in one organisation.
+         */
+        get: operations["my_organizations_api_v1_platform_me_organizations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/me/guides": {
         parameters: {
             query?: never;
@@ -3100,6 +3120,20 @@ export interface components {
              */
             updated_at: string;
         };
+        /**
+         * OrganizationOut
+         * @description An organisation where the user is an active member.
+         */
+        OrganizationOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Trades */
+            trades: string[];
+            /** Plan */
+            plan: string;
+        };
         /** PartyDetailOut */
         PartyDetailOut: {
             /** Legal Name */
@@ -4400,7 +4434,9 @@ export interface operations {
     read_company_api_v1_platform_company_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4415,12 +4451,23 @@ export interface operations {
                     "application/json": components["schemas"]["CompanyOut"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     save_company_api_v1_platform_company_put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4453,7 +4500,9 @@ export interface operations {
     list_gst_registrations_api_v1_platform_gst_registrations_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4468,6 +4517,15 @@ export interface operations {
                     "application/json": components["schemas"]["GstRegistrationOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     add_gst_registration_api_v1_platform_gst_registrations_post: {
@@ -4475,6 +4533,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "x-org-id"?: number | null;
             };
             path?: never;
             cookie?: never;
@@ -4508,7 +4567,9 @@ export interface operations {
     list_financial_years_api_v1_platform_financial_years_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4523,6 +4584,15 @@ export interface operations {
                     "application/json": components["schemas"]["FinancialYearOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     create_financial_year_api_v1_platform_financial_years_post: {
@@ -4530,6 +4600,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "x-org-id"?: number | null;
             };
             path?: never;
             cookie?: never;
@@ -4563,7 +4634,9 @@ export interface operations {
     set_costing_pool_api_v1_platform_financial_years__year_id__costing_pool_put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 year_id: number;
             };
@@ -4598,7 +4671,9 @@ export interface operations {
     close_period_api_v1_platform_periods__period_id__close_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 period_id: number;
             };
@@ -4629,7 +4704,9 @@ export interface operations {
     reopen_period_api_v1_platform_periods__period_id__reopen_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 period_id: number;
             };
@@ -4664,7 +4741,9 @@ export interface operations {
     read_settings_api_v1_platform_settings_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4681,12 +4760,23 @@ export interface operations {
                     };
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     save_setting_api_v1_platform_settings__key__put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 key: string;
             };
@@ -4723,7 +4813,9 @@ export interface operations {
     list_users_api_v1_platform_users_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4738,12 +4830,23 @@ export interface operations {
                     "application/json": components["schemas"]["UserOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     update_user_api_v1_platform_users__user_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 user_id: number;
             };
@@ -4778,7 +4881,9 @@ export interface operations {
     set_user_roles_api_v1_platform_users__user_id__roles_put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 user_id: number;
             };
@@ -4813,7 +4918,9 @@ export interface operations {
     list_roles_api_v1_platform_roles_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4828,12 +4935,23 @@ export interface operations {
                     "application/json": components["schemas"]["RoleOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     create_role_api_v1_platform_roles_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4866,7 +4984,9 @@ export interface operations {
     set_role_permissions_api_v1_platform_roles__code__permissions_put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 code: string;
             };
@@ -4901,7 +5021,9 @@ export interface operations {
     list_permissions_api_v1_platform_permissions_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4916,12 +5038,23 @@ export interface operations {
                     "application/json": components["schemas"]["PermissionOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     list_approval_limits_api_v1_platform_approval_limits_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -4936,12 +5069,23 @@ export interface operations {
                     "application/json": components["schemas"]["ApprovalLimitOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     set_approval_limit_api_v1_platform_approval_limits__role___document_type__put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 role: string;
                 document_type: string;
@@ -4986,7 +5130,9 @@ export interface operations {
                 before_id?: number | null;
                 limit?: number;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5015,7 +5161,9 @@ export interface operations {
     me_api_v1_platform_me_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5030,12 +5178,23 @@ export interface operations {
                     "application/json": components["schemas"]["MeOut"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     get_onboarding_api_v1_platform_onboarding_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5050,9 +5209,18 @@ export interface operations {
                     "application/json": components["schemas"]["OnboardingOut"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
-    get_my_guides_api_v1_platform_me_guides_get: {
+    my_organizations_api_v1_platform_me_organizations_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -5067,7 +5235,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
+                    "application/json": components["schemas"]["OrganizationOut"][];
+                };
+            };
+        };
+    };
+    get_my_guides_api_v1_platform_me_guides_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": string[];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -5075,7 +5274,9 @@ export interface operations {
     forget_all_guides_api_v1_platform_me_guides_delete: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5088,12 +5289,23 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     mark_guide_seen_api_v1_platform_me_guides__guide_key__post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 guide_key: string;
             };
@@ -5122,7 +5334,9 @@ export interface operations {
     forget_guide_api_v1_platform_me_guides__guide_key__delete: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 guide_key: string;
             };
@@ -5156,7 +5370,9 @@ export interface operations {
                 sort?: "waiting" | "amount";
                 limit?: number;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5185,7 +5401,9 @@ export interface operations {
     get_approval_api_v1_approvals__request_id__get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 request_id: number;
             };
@@ -5216,7 +5434,9 @@ export interface operations {
     bulk_approve_api_v1_approvals_bulk_approve_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5249,7 +5469,9 @@ export interface operations {
     approve_api_v1_approvals__request_id__approve_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 request_id: number;
             };
@@ -5284,7 +5506,9 @@ export interface operations {
     return_document_api_v1_approvals__request_id__return_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 request_id: number;
             };
@@ -5319,7 +5543,9 @@ export interface operations {
     reject_api_v1_approvals__request_id__reject_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 request_id: number;
             };
@@ -5354,7 +5580,9 @@ export interface operations {
     list_groups_api_v1_parties_business_groups_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5369,12 +5597,23 @@ export interface operations {
                     "application/json": components["schemas"]["BusinessGroupOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     create_group_api_v1_parties_business_groups_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5410,7 +5649,9 @@ export interface operations {
                 q?: string | null;
                 active?: boolean | null;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5441,6 +5682,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "x-org-id"?: number | null;
             };
             path?: never;
             cookie?: never;
@@ -5474,7 +5716,9 @@ export interface operations {
     update_vehicle_api_v1_parties_vehicles__vehicle_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 vehicle_id: number;
             };
@@ -5512,7 +5756,9 @@ export interface operations {
                 q?: string | null;
                 active?: boolean | null;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5543,6 +5789,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "x-org-id"?: number | null;
             };
             path?: never;
             cookie?: never;
@@ -5576,7 +5823,9 @@ export interface operations {
     update_driver_api_v1_parties_drivers__driver_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 driver_id: number;
             };
@@ -5611,7 +5860,9 @@ export interface operations {
     update_gstin_api_v1_parties_gstins__gstin_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 gstin_id: number;
             };
@@ -5646,7 +5897,9 @@ export interface operations {
     update_site_api_v1_parties_sites__site_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 site_id: number;
             };
@@ -5688,7 +5941,9 @@ export interface operations {
                 limit?: number;
                 offset?: number;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5719,6 +5974,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "x-org-id"?: number | null;
             };
             path?: never;
             cookie?: never;
@@ -5752,7 +6008,9 @@ export interface operations {
     get_party_api_v1_parties__party_id__get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 party_id: number;
             };
@@ -5783,7 +6041,9 @@ export interface operations {
     update_party_api_v1_parties__party_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 party_id: number;
             };
@@ -5818,7 +6078,9 @@ export interface operations {
     add_gstin_api_v1_parties__party_id__gstins_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 party_id: number;
             };
@@ -5853,7 +6115,9 @@ export interface operations {
     add_site_api_v1_parties__party_id__sites_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 party_id: number;
             };
@@ -5888,7 +6152,9 @@ export interface operations {
     list_units_api_v1_catalog_units_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5903,12 +6169,23 @@ export interface operations {
                     "application/json": components["schemas"]["UnitOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     create_unit_api_v1_catalog_units_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5941,7 +6218,9 @@ export interface operations {
     list_marks_api_v1_catalog_brick_marks_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5956,12 +6235,23 @@ export interface operations {
                     "application/json": components["schemas"]["BrickMarkOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     create_mark_api_v1_catalog_brick_marks_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -5994,7 +6284,9 @@ export interface operations {
     list_qualities_api_v1_catalog_brick_qualities_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6009,12 +6301,23 @@ export interface operations {
                     "application/json": components["schemas"]["BrickQualityOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     create_quality_api_v1_catalog_brick_qualities_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6047,7 +6350,9 @@ export interface operations {
     list_brands_api_v1_catalog_brands_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6062,12 +6367,23 @@ export interface operations {
                     "application/json": components["schemas"]["BrandOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     create_brand_api_v1_catalog_brands_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6103,7 +6419,9 @@ export interface operations {
                 kind?: ("brick" | "aac" | "bjm") | null;
                 active?: boolean | null;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6132,7 +6450,9 @@ export interface operations {
     create_product_api_v1_catalog_products_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6165,7 +6485,9 @@ export interface operations {
     update_product_api_v1_catalog_products__product_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 product_id: number;
             };
@@ -6205,7 +6527,9 @@ export interface operations {
                 q?: string | null;
                 active?: boolean | null;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6234,7 +6558,9 @@ export interface operations {
     create_variant_api_v1_catalog_variants_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6267,7 +6593,9 @@ export interface operations {
     get_variant_api_v1_catalog_variants__variant_id__get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 variant_id: number;
             };
@@ -6298,7 +6626,9 @@ export interface operations {
     update_variant_api_v1_catalog_variants__variant_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 variant_id: number;
             };
@@ -6333,7 +6663,9 @@ export interface operations {
     add_conversion_api_v1_catalog_variants__variant_id__conversions_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 variant_id: number;
             };
@@ -6372,7 +6704,9 @@ export interface operations {
                 from_unit: string;
                 to_unit: string;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 variant_id: number;
             };
@@ -6406,7 +6740,9 @@ export interface operations {
                 kind?: ("yard" | "in_transit" | "site") | null;
                 active?: boolean | null;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6435,7 +6771,9 @@ export interface operations {
     create_location_api_v1_inventory_locations_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6468,7 +6806,9 @@ export interface operations {
     update_location_api_v1_inventory_locations__location_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 location_id: number;
             };
@@ -6503,7 +6843,9 @@ export interface operations {
     my_locations_api_v1_inventory_my_locations_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6518,12 +6860,23 @@ export interface operations {
                     "application/json": components["schemas"]["UserLocationsOut"];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     user_locations_api_v1_inventory_users__user_id__locations_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 user_id: number;
             };
@@ -6554,7 +6907,9 @@ export interface operations {
     set_user_locations_api_v1_inventory_users__user_id__locations_put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 user_id: number;
             };
@@ -6589,7 +6944,9 @@ export interface operations {
     list_stock_api_v1_inventory_stock_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6604,12 +6961,23 @@ export interface operations {
                     "application/json": components["schemas"]["StockBalanceOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     list_in_transit_stock_api_v1_inventory_stock_in_transit_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6624,6 +6992,15 @@ export interface operations {
                     "application/json": components["schemas"]["TransitLotBalanceOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     list_transfers_api_v1_inventory_transfers_get: {
@@ -6634,7 +7011,9 @@ export interface operations {
                 date_from?: string | null;
                 date_to?: string | null;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6665,6 +7044,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "x-org-id"?: number | null;
             };
             path?: never;
             cookie?: never;
@@ -6698,7 +7078,9 @@ export interface operations {
     get_transfer_api_v1_inventory_transfers__transfer_id__get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 transfer_id: number;
             };
@@ -6729,7 +7111,9 @@ export interface operations {
     update_transfer_api_v1_inventory_transfers__transfer_id__put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 transfer_id: number;
             };
@@ -6764,7 +7148,9 @@ export interface operations {
     submit_transfer_api_v1_inventory_transfers__transfer_id__submit_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 transfer_id: number;
             };
@@ -6795,7 +7181,9 @@ export interface operations {
     cancel_transfer_api_v1_inventory_transfers__transfer_id__cancel_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 transfer_id: number;
             };
@@ -6835,7 +7223,9 @@ export interface operations {
                 date_from?: string | null;
                 date_to?: string | null;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -6866,6 +7256,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "x-org-id"?: number | null;
             };
             path?: never;
             cookie?: never;
@@ -6899,7 +7290,9 @@ export interface operations {
     get_adjustment_api_v1_inventory_adjustments__adjustment_id__get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 adjustment_id: number;
             };
@@ -6930,7 +7323,9 @@ export interface operations {
     update_adjustment_api_v1_inventory_adjustments__adjustment_id__put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 adjustment_id: number;
             };
@@ -6965,7 +7360,9 @@ export interface operations {
     submit_adjustment_api_v1_inventory_adjustments__adjustment_id__submit_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 adjustment_id: number;
             };
@@ -6996,7 +7393,9 @@ export interface operations {
     cancel_adjustment_api_v1_inventory_adjustments__adjustment_id__cancel_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 adjustment_id: number;
             };
@@ -7037,7 +7436,9 @@ export interface operations {
                 date_to?: string | null;
                 limit?: number;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -7068,6 +7469,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "x-org-id"?: number | null;
             };
             path?: never;
             cookie?: never;
@@ -7108,7 +7510,9 @@ export interface operations {
                 location_id?: number | null;
                 limit?: number;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -7137,7 +7541,9 @@ export interface operations {
     get_order_api_v1_purchasing_orders__order_id__get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 order_id: number;
             };
@@ -7168,7 +7574,9 @@ export interface operations {
     update_order_api_v1_purchasing_orders__order_id__put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 order_id: number;
             };
@@ -7203,7 +7611,9 @@ export interface operations {
     submit_order_api_v1_purchasing_orders__order_id__submit_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 order_id: number;
             };
@@ -7234,7 +7644,9 @@ export interface operations {
     confirm_order_api_v1_purchasing_orders__order_id__confirm_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 order_id: number;
             };
@@ -7269,7 +7681,9 @@ export interface operations {
     close_order_api_v1_purchasing_orders__order_id__close_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 order_id: number;
             };
@@ -7304,7 +7718,9 @@ export interface operations {
     cancel_order_api_v1_purchasing_orders__order_id__cancel_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 order_id: number;
             };
@@ -7346,7 +7762,9 @@ export interface operations {
                 date_to?: string | null;
                 limit?: number;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -7377,6 +7795,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "x-org-id"?: number | null;
             };
             path?: never;
             cookie?: never;
@@ -7410,7 +7829,9 @@ export interface operations {
     list_receivable_trips_api_v1_purchasing_receivable_trips_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -7425,12 +7846,23 @@ export interface operations {
                     "application/json": components["schemas"]["ReceivableTripOut"][];
                 };
             };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
         };
     };
     get_receipt_api_v1_purchasing_receipts__receipt_id__get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 receipt_id: number;
             };
@@ -7461,7 +7893,9 @@ export interface operations {
     update_receipt_api_v1_purchasing_receipts__receipt_id__put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 receipt_id: number;
             };
@@ -7496,7 +7930,9 @@ export interface operations {
     submit_receipt_api_v1_purchasing_receipts__receipt_id__submit_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 receipt_id: number;
             };
@@ -7527,7 +7963,9 @@ export interface operations {
     cancel_receipt_api_v1_purchasing_receipts__receipt_id__cancel_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 receipt_id: number;
             };
@@ -7562,7 +8000,9 @@ export interface operations {
     get_landed_cost_api_v1_purchasing_receipts__receipt_id__landed_cost_get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 receipt_id: number;
             };
@@ -7597,7 +8037,9 @@ export interface operations {
                 party_id?: number | null;
                 limit?: number;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -7626,7 +8068,9 @@ export interface operations {
     get_claim_api_v1_purchasing_claims__claim_id__get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 claim_id: number;
             };
@@ -7657,7 +8101,9 @@ export interface operations {
     create_write_off_api_v1_purchasing_claims__claim_id__write_offs_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 claim_id: number;
             };
@@ -7698,7 +8144,9 @@ export interface operations {
                 date_to?: string | null;
                 limit?: number;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -7729,6 +8177,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "x-org-id"?: number | null;
             };
             path?: never;
             cookie?: never;
@@ -7764,7 +8213,9 @@ export interface operations {
             query: {
                 supplier_party_id: number;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -7793,7 +8244,9 @@ export interface operations {
     get_bill_api_v1_purchasing_bills__bill_id__get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 bill_id: number;
             };
@@ -7824,7 +8277,9 @@ export interface operations {
     update_bill_api_v1_purchasing_bills__bill_id__put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 bill_id: number;
             };
@@ -7859,7 +8314,9 @@ export interface operations {
     submit_bill_api_v1_purchasing_bills__bill_id__submit_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 bill_id: number;
             };
@@ -7890,7 +8347,9 @@ export interface operations {
     cancel_bill_api_v1_purchasing_bills__bill_id__cancel_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 bill_id: number;
             };
@@ -7928,7 +8387,9 @@ export interface operations {
                 type?: ("asset" | "liability" | "equity" | "income" | "expense") | null;
                 active?: boolean | null;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -7957,7 +8418,9 @@ export interface operations {
     create_account_api_v1_accounting_accounts_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -7990,7 +8453,9 @@ export interface operations {
     update_account_api_v1_accounting_accounts__account_id__patch: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 account_id: number;
             };
@@ -8033,7 +8498,9 @@ export interface operations {
                 limit?: number;
                 offset?: number;
             };
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path?: never;
             cookie?: never;
         };
@@ -8064,6 +8531,7 @@ export interface operations {
             query?: never;
             header?: {
                 "Idempotency-Key"?: string | null;
+                "x-org-id"?: number | null;
             };
             path?: never;
             cookie?: never;
@@ -8097,7 +8565,9 @@ export interface operations {
     get_trip_api_v1_logistics_trips__trip_id__get: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 trip_id: number;
             };
@@ -8128,7 +8598,9 @@ export interface operations {
     update_trip_api_v1_logistics_trips__trip_id__put: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 trip_id: number;
             };
@@ -8163,7 +8635,9 @@ export interface operations {
     cancel_trip_api_v1_logistics_trips__trip_id__cancel_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
             path: {
                 trip_id: number;
             };

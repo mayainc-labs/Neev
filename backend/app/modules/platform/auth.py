@@ -8,14 +8,15 @@ from functools import lru_cache
 from typing import Annotated, Any, Protocol
 
 import jwt
-from fastapi import Depends, HTTPException, Request, status
+from fastapi import Depends, Header, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.db import get_session
-from app.modules.platform.models import User
+from app.core.tenancy import set_org
+from app.modules.platform.models import Membership, Organization, User
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -70,11 +71,20 @@ def get_token_verifier() -> TokenVerifier:
 
 
 @dataclass(frozen=True)
-class CurrentUser:
+class SignedInUser:
+    """A person who is signed in. The organisation is not chosen yet."""
+
     id: int
     clerk_user_id: str
     email: str
     full_name: str
+
+
+@dataclass(frozen=True)
+class CurrentUser(SignedInUser):
+    """A signed-in user who works in one organisation, with an active membership."""
+
+    org_id: int
 
 
 def _unauthorised() -> HTTPException:
@@ -101,25 +111,61 @@ def dev_user_email(request: Request) -> str | None:
     return email if email and email.lower() == s.dev_auth_user.lower() else None
 
 
-def get_current_user(
+def get_signed_in_user(
     request: Request,
     credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
     verifier: Annotated[TokenVerifier, Depends(get_token_verifier)],
     session: Annotated[Session, Depends(get_session)],
-) -> CurrentUser:
+) -> SignedInUser:
+    """The signed-in person. Use it only for endpoints that are not in one organisation."""
     if credentials is None:
         email = dev_user_email(request)
         if email is None:
             raise _unauthorised()
-        dev = session.scalar(select(User).where(User.email == email, User.status == "active"))
-        if dev is None:
-            raise HTTPException(status.HTTP_403_FORBIDDEN, "User is not active in the ERP")
-        return CurrentUser(dev.id, dev.clerk_user_id, dev.email, dev.full_name)
-    try:
-        claims = verifier.verify(credentials.credentials)
-    except jwt.PyJWTError as exc:
-        raise _unauthorised() from exc
-    user = session.scalar(select(User).where(User.clerk_user_id == claims["sub"]))
+        user = session.scalar(select(User).where(User.email == email))
+    else:
+        try:
+            claims = verifier.verify(credentials.credentials)
+        except jwt.PyJWTError as exc:
+            raise _unauthorised() from exc
+        user = session.scalar(select(User).where(User.clerk_user_id == claims["sub"]))
     if user is None or user.status != "active":
         raise HTTPException(status.HTTP_403_FORBIDDEN, "User is not active in the ERP")
-    return CurrentUser(user.id, user.clerk_user_id, user.email, user.full_name)
+    return SignedInUser(user.id, user.clerk_user_id, user.email, user.full_name)
+
+
+def active_org_ids(session: Session, user_id: int) -> list[int]:
+    """The organisations where the user has an active membership, and the organisation is active."""
+    return list(
+        session.scalars(
+            select(Membership.org_id)
+            .join(Organization, Organization.id == Membership.org_id)
+            .where(Membership.user_id == user_id, Membership.status == "active", Organization.status == "active")
+            .order_by(Membership.org_id)
+        )
+    )
+
+
+def get_current_user(
+    signed_in: Annotated[SignedInUser, Depends(get_signed_in_user)],
+    session: Annotated[Session, Depends(get_session)],
+    x_org_id: Annotated[int | None, Header()] = None,
+) -> CurrentUser:
+    """The signed-in user in the organisation of the request (header X-Org-Id).
+
+    Without the header, the user's only organisation is used. The membership is checked on each
+    request: the header alone never gives access. The organisation is then put on the session.
+    """
+    org_ids = active_org_ids(session, signed_in.id)
+    if x_org_id is not None:
+        if x_org_id not in org_ids:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, "You have no access to this organisation")
+        org_id = x_org_id
+    elif len(org_ids) == 1:
+        org_id = org_ids[0]
+    elif not org_ids:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "You are not an active member of an organisation")
+    else:
+        raise HTTPException(status.HTTP_409_CONFLICT, "Choose an organisation (header X-Org-Id)")
+    set_org(session, org_id)
+    return CurrentUser(signed_in.id, signed_in.clerk_user_id, signed_in.email, signed_in.full_name, org_id)

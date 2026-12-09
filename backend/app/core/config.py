@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     app_env: str = "local"
     app_timezone: str = "Asia/Kolkata"
     database_url: str = "postgresql+psycopg://neev:change-me-local-only@localhost:5432/neev"
+    # The app works as this database role, so Row-Level Security applies. Empty: no change of role.
+    database_app_role: str = "neev_app"
     database_host: str = ""
     database_port: int = 5432
     database_user: str = ""

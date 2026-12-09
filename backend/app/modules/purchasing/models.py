@@ -23,15 +23,17 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
+from app.core.tenancy import TenantMixin
 from app.modules.platform import Audited
 
 _STATUSES = "'draft', 'pending', 'returned', 'rejected', 'approved', 'confirmed', 'closed', 'cancelled'"
 _INCLUSIONS = "('included', 'separate', 'not_applicable')"
 
 
-class PurchaseOrder(Audited, Base):
+class PurchaseOrder(TenantMixin, Audited, Base):
     __tablename__ = "pur_orders"
     __table_args__ = (
+        UniqueConstraint("org_id", "number", name="uq_pur_orders_org_number"),
         CheckConstraint(f"status IN ({_STATUSES})", name="status"),
         CheckConstraint("destination_kind IN ('yard', 'direct_delivery')", name="destination_kind"),
         CheckConstraint(
@@ -45,7 +47,7 @@ class PurchaseOrder(Audited, Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    number: Mapped[str] = mapped_column(String(32), unique=True)
+    number: Mapped[str] = mapped_column(String(32))
     supplier_party_id: Mapped[int] = mapped_column(ForeignKey("pty_parties.id"), index=True)
     order_date: Mapped[date] = mapped_column(Date)
     expected_date: Mapped[date | None] = mapped_column(Date)
@@ -63,7 +65,7 @@ class PurchaseOrder(Audited, Base):
     )
 
 
-class PurchaseOrderLine(Base):
+class PurchaseOrderLine(TenantMixin, Base):
     __tablename__ = "pur_order_lines"
     __table_args__ = (
         UniqueConstraint("order_id", "line_no", name="uq_pur_order_lines_order_line"),
@@ -103,11 +105,12 @@ _RECEIPT_STATUSES = "'draft', 'pending', 'returned', 'rejected', 'approved', 'ca
 _COST_KINDS = "'freight', 'trip_charge', 'unloading_labour', 'other'"
 
 
-class GoodsReceipt(Audited, Base):
+class GoodsReceipt(TenantMixin, Audited, Base):
     """One purchase trip is one receipt. The stored results are set when the receipt is approved."""
 
     __tablename__ = "pur_goods_receipts"
     __table_args__ = (
+        UniqueConstraint("org_id", "number", name="uq_pur_goods_receipts_org_number"),
         CheckConstraint(f"status IN ({_RECEIPT_STATUSES})", name="status"),
         CheckConstraint("supplier_document_kind IN ('gst_invoice', 'other_commercial_document', 'none')", name="kind"),
         Index(
@@ -121,7 +124,7 @@ class GoodsReceipt(Audited, Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    number: Mapped[str] = mapped_column(String(32), unique=True)
+    number: Mapped[str] = mapped_column(String(32))
     trip_id: Mapped[int] = mapped_column(ForeignKey("log_trips.id"), index=True)
     supplier_party_id: Mapped[int] = mapped_column(ForeignKey("pty_parties.id"), index=True)
     receipt_date: Mapped[date] = mapped_column(Date)
@@ -142,7 +145,7 @@ class GoodsReceipt(Audited, Base):
     )
 
 
-class GoodsReceiptLine(Base):
+class GoodsReceiptLine(TenantMixin, Base):
     __tablename__ = "pur_goods_receipt_lines"
     __table_args__ = (
         UniqueConstraint("receipt_id", "line_no", name="uq_pur_goods_receipt_lines_receipt_line"),
@@ -185,7 +188,7 @@ class GoodsReceiptLine(Base):
     costs: Mapped[list["ReceiptCost"]] = relationship(cascade="all, delete-orphan", order_by="ReceiptCost.id")
 
 
-class ReceiptCost(Base):
+class ReceiptCost(TenantMixin, Base):
     """A cost of one receipt line only (for example, extra unloading of one item)."""
 
     __tablename__ = "pur_receipt_costs"
@@ -202,7 +205,7 @@ class ReceiptCost(Base):
     description: Mapped[str] = mapped_column(String(200), server_default="")
 
 
-class ReceiptChargeShare(Base):
+class ReceiptChargeShare(TenantMixin, Base):
     """The share of one trip charge on one receipt line. Manual input while draft, final values after approval."""
 
     __tablename__ = "pur_receipt_charge_shares"
@@ -220,7 +223,7 @@ class ReceiptChargeShare(Base):
     amount: Mapped[Decimal] = mapped_column(Numeric(18, 2))
 
 
-class ReceiptCharge(Base):
+class ReceiptCharge(TenantMixin, Base):
     """A snapshot of a trip charge, stored at approval."""
 
     __tablename__ = "pur_receipt_charges"
@@ -235,7 +238,7 @@ class ReceiptCharge(Base):
     allocation_method: Mapped[str] = mapped_column(String(16))
 
 
-class Claim(Audited, Base):
+class Claim(TenantMixin, Audited, Base):
     """A claim for abnormal loss on one receipt line. Settlement is Phase 4."""
 
     __tablename__ = "pur_claims"
@@ -258,15 +261,16 @@ class Claim(Audited, Base):
     status: Mapped[str] = mapped_column(String(20), server_default="open")
 
 
-class ClaimWriteOff(Audited, Base):
+class ClaimWriteOff(TenantMixin, Audited, Base):
     __tablename__ = "pur_claim_write_offs"
     __table_args__ = (
+        UniqueConstraint("org_id", "number", name="uq_pur_claim_write_offs_org_number"),
         CheckConstraint("status IN ('pending', 'approved', 'rejected', 'returned')", name="status"),
         CheckConstraint("amount > 0", name="amount"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    number: Mapped[str] = mapped_column(String(32), unique=True)
+    number: Mapped[str] = mapped_column(String(32))
     claim_id: Mapped[int] = mapped_column(ForeignKey("pur_claims.id"), index=True)
     write_off_date: Mapped[date] = mapped_column(Date)
     amount: Mapped[Decimal] = mapped_column(Numeric(18, 2))
@@ -280,11 +284,12 @@ class ClaimWriteOff(Audited, Base):
 _BILL_STATUSES = "'draft', 'pending', 'returned', 'rejected', 'approved', 'cancelled'"
 
 
-class SupplierBill(Audited, Base):
+class SupplierBill(TenantMixin, Audited, Base):
     """The supplier's invoice or other commercial document. The GST values are stored as typed."""
 
     __tablename__ = "pur_bills"
     __table_args__ = (
+        UniqueConstraint("org_id", "number", name="uq_pur_bills_org_number"),
         CheckConstraint(f"status IN ({_BILL_STATUSES})", name="status"),
         CheckConstraint("supplier_document_kind IN ('gst_invoice', 'other_commercial_document')", name="kind"),
         CheckConstraint(
@@ -309,7 +314,7 @@ class SupplierBill(Audited, Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    number: Mapped[str] = mapped_column(String(32), unique=True)
+    number: Mapped[str] = mapped_column(String(32))
     status: Mapped[str] = mapped_column(String(12), server_default="draft")
     supplier_party_id: Mapped[int] = mapped_column(ForeignKey("pty_parties.id"), index=True)
     supplier_gstin_id: Mapped[int | None] = mapped_column(ForeignKey("pty_party_gstins.id"))
@@ -341,7 +346,7 @@ class SupplierBill(Audited, Base):
     )
 
 
-class SupplierBillLine(Base):
+class SupplierBillLine(TenantMixin, Base):
     __tablename__ = "pur_bill_lines"
     __table_args__ = (
         UniqueConstraint("bill_id", "line_no", name="uq_pur_bill_lines_bill_line"),

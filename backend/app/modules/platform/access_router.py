@@ -32,9 +32,15 @@ LimitAdmin = Annotated[CurrentUser, Depends(require_permission(perm.APPROVAL_LIM
 
 
 def _user_out(session: Session, user: User) -> UserOut:
-    out = UserOut.model_validate(user)
-    out.roles = access.role_codes(session, user.id)
-    return out
+    member = access.get_membership(session, user.id)
+    return UserOut(
+        id=user.id,
+        email=user.email,
+        full_name=user.full_name,
+        phone=user.phone,
+        status="active" if member.status == "active" else "disabled",  # the status in this organisation
+        roles=access.role_codes(session, user.id),
+    )
 
 
 def _role_out(session: Session, role: Role) -> RoleOut:
@@ -49,7 +55,7 @@ def _role_out(session: Session, role: Role) -> RoleOut:
 
 @router.get("/users", response_model=list[UserOut])
 def list_users(_: Manager, session: SessionDep) -> list[UserOut]:
-    return [_user_out(session, u) for u in session.scalars(select(User).order_by(User.full_name, User.email))]
+    return [_user_out(session, u) for u, _m in access.org_members(session)]
 
 
 @router.patch("/users/{user_id}", response_model=UserOut)

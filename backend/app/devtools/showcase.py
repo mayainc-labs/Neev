@@ -23,6 +23,7 @@ import app.posting  # noqa: F401  (loads the ledger tables that transfer lines p
 from app.core.config import business_today, get_settings
 from app.core.gstin import gstin_check_char
 from app.core.money import money
+from app.core.tenancy import current_org
 from app.modules.accounting import create_account
 from app.modules.catalog.service import create_brand, create_mark, create_product, create_variant, list_qualities
 from app.modules.inventory.documents import (
@@ -39,6 +40,7 @@ from app.modules.parties.service import add_gstin, add_site, create_driver, crea
 from app.modules.platform import CurrentUser, latest_request
 from app.modules.platform.approvals import approve, return_or_reject
 from app.modules.platform.models import Company, Role, User, UserRole
+from app.modules.platform.organizations import ensure_membership
 from app.modules.platform.service import add_gst_registration, create_financial_year, save_company
 from app.modules.purchasing.bill_schemas import BillIn, BillLineIn
 from app.modules.purchasing.bills import create_bill, submit_bill
@@ -113,7 +115,11 @@ def _user(session: Session, email: str, name: str, role: str, *, preserve_name: 
     if session.get(UserRole, (user.id, role_row.id)) is None:
         session.add(UserRole(user_id=user.id, role_id=role_row.id))
     session.flush()
-    return CurrentUser(user.id, user.clerk_user_id, user.email, user.full_name)
+    org_id = current_org(session)
+    assert org_id is not None, "set the organisation first"
+    ensure_membership(session, org_id, user.id).status = "active"
+    session.flush()
+    return CurrentUser(user.id, user.clerk_user_id, user.email, user.full_name, org_id)
 
 
 def _approve(session: Session, director: CurrentUser, document_type: str, document_id: int, reason: str = "") -> None:
@@ -958,7 +964,7 @@ def seed(
 ) -> str:
     if not get_settings().allows_provisional_posting:
         return "seed-showcase needs APP_ENV=local or demo, and PROVISIONAL_POSTING_ENABLED=true."
-    if session.get(Company, 1) is not None:
+    if session.scalar(select(Company)) is not None:
         return "The company exists already. seed-showcase runs only on an empty database (make db-reset)."
 
     profile = profile or ShowcaseProfile()

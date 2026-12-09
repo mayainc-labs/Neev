@@ -4,6 +4,7 @@ import { useAuth } from "@clerk/nextjs";
 import createClient, { type Middleware } from "openapi-fetch";
 import { useMemo } from "react";
 
+import { getActiveOrg } from "../active-org";
 import type { paths } from "./generated/schema";
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -52,6 +53,8 @@ function makeClient(getToken: () => Promise<string | null>) {
   const client = createClient<paths>({ baseUrl });
   const auth: Middleware = {
     async onRequest({ request }) {
+      const org = getActiveOrg();
+      if (org) request.headers.set("X-Org-Id", org);
       if (DEV_AUTH_USER) {
         request.headers.set("X-Dev-User", DEV_AUTH_USER);
         return request;

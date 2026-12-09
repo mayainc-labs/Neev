@@ -7,6 +7,7 @@ from sqlalchemy import Boolean, CheckConstraint, Date, ForeignKey, Numeric, Stri
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
+from app.core.tenancy import TenantMixin
 from app.modules.platform import Audited
 
 LOCATION_KINDS = ("yard", "in_transit", "site")
@@ -16,18 +17,19 @@ ADJUSTMENT_REASON_KINDS = ("damage", "breakage", "shortage", "excess", "count_co
 _STATUS_CHECK = "status IN ('draft', 'pending', 'returned', 'rejected', 'approved', 'cancelled')"
 
 
-class Location(Audited, Base):
+class Location(TenantMixin, Audited, Base):
     """A place that holds stock. A branch (scope 4.1) is a yard with its own GST registration."""
 
     __tablename__ = "inv_locations"
     __table_args__ = (
+        UniqueConstraint("org_id", "code", name="uq_inv_locations_org_code"),
         CheckConstraint("kind IN ('yard', 'in_transit', 'site')", name="kind"),
         CheckConstraint("code ~ '^[A-Z0-9][A-Z0-9_-]{1,15}$'", name="code"),
         CheckConstraint("gst_registration_id IS NULL OR kind = 'yard'", name="gst_only_yard"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    code: Mapped[str] = mapped_column(String(16), unique=True)
+    code: Mapped[str] = mapped_column(String(16))
     name: Mapped[str] = mapped_column(String(200))
     kind: Mapped[str] = mapped_column(String(12))
     address: Mapped[str] = mapped_column(Text, server_default="")
@@ -35,7 +37,7 @@ class Location(Audited, Base):
     active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
 
 
-class UserLocation(Base):
+class UserLocation(TenantMixin, Base):
     """The locations where a user can work. A user with no row works at all locations."""
 
     __tablename__ = "inv_user_locations"
@@ -44,17 +46,18 @@ class UserLocation(Base):
     location_id: Mapped[int] = mapped_column(ForeignKey("inv_locations.id"), primary_key=True)
 
 
-class Transfer(Audited, Base):
+class Transfer(TenantMixin, Audited, Base):
     """Stock moves from one location to another. Work package 14 keeps the life cycle only: no posting."""
 
     __tablename__ = "inv_transfers"
     __table_args__ = (
+        UniqueConstraint("org_id", "number", name="uq_inv_transfers_org_number"),
         CheckConstraint(_STATUS_CHECK, name="status"),
         CheckConstraint("from_location_id <> to_location_id", name="locations_differ"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    number: Mapped[str] = mapped_column(String(32), unique=True)
+    number: Mapped[str] = mapped_column(String(32))
     transfer_date: Mapped[date] = mapped_column(Date, index=True)
     from_location_id: Mapped[int] = mapped_column(ForeignKey("inv_locations.id"), index=True)
     to_location_id: Mapped[int] = mapped_column(ForeignKey("inv_locations.id"), index=True)
@@ -66,7 +69,7 @@ class Transfer(Audited, Base):
     lines: Mapped[list["TransferLine"]] = relationship(order_by="TransferLine.line_no", cascade="all, delete-orphan")
 
 
-class TransferLine(Base):
+class TransferLine(TenantMixin, Base):
     __tablename__ = "inv_transfer_lines"
     __table_args__ = (
         UniqueConstraint("transfer_id", "line_no", name="uq_inv_transfer_lines_no"),
@@ -82,11 +85,12 @@ class TransferLine(Base):
     lot_id: Mapped[int | None] = mapped_column(ForeignKey("led_lots.id"))
 
 
-class Adjustment(Audited, Base):
+class Adjustment(TenantMixin, Audited, Base):
     """A correction of stock at one location (damage, breakage, shortage, excess, count). No posting yet."""
 
     __tablename__ = "inv_adjustments"
     __table_args__ = (
+        UniqueConstraint("org_id", "number", name="uq_inv_adjustments_org_number"),
         CheckConstraint(_STATUS_CHECK, name="status"),
         CheckConstraint(
             "reason_kind IN ('damage', 'breakage', 'shortage', 'excess', 'count_correction')", name="reason_kind"
@@ -95,7 +99,7 @@ class Adjustment(Audited, Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    number: Mapped[str] = mapped_column(String(32), unique=True)
+    number: Mapped[str] = mapped_column(String(32))
     adjustment_date: Mapped[date] = mapped_column(Date, index=True)
     location_id: Mapped[int] = mapped_column(ForeignKey("inv_locations.id"), index=True)
     reason_kind: Mapped[str] = mapped_column(String(16))
@@ -107,7 +111,7 @@ class Adjustment(Audited, Base):
     )
 
 
-class AdjustmentLine(Base):
+class AdjustmentLine(TenantMixin, Base):
     __tablename__ = "inv_adjustment_lines"
     __table_args__ = (
         UniqueConstraint("adjustment_id", "line_no", name="uq_inv_adjustment_lines_no"),

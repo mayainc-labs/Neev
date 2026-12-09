@@ -21,10 +21,13 @@ from sqlalchemy.orm import Session
 from alembic import command
 from app.core.config import get_settings
 from app.core.db import get_session
+from app.core.tenancy import set_org, use_app_role
 from app.main import app
 from app.modules.platform.auth import CurrentUser, get_current_user
-from app.modules.platform.models import Role, User, UserRole
+from app.modules.platform.models import Membership, Role, User, UserRole
 from app.modules.platform.permissions import get_permission_checker
+
+DEFAULT_ORG = 1  # the organisation of the seeded data (migration efa0c4204b3c)
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
@@ -51,8 +54,12 @@ def db_engine() -> Iterator[Engine]:
     cfg.set_main_option("script_location", str(BACKEND / "alembic"))
     cfg.attributes["url"] = TEST_DATABASE_URL
     command.upgrade(cfg, "head")
-    yield engine
     engine.dispose()
+    # The tests work as the app does: role neev_app, so Row-Level Security applies.
+    app_engine = create_engine(TEST_DATABASE_URL)
+    use_app_role(app_engine)
+    yield app_engine
+    app_engine.dispose()
 
 
 @pytest.fixture
@@ -63,6 +70,7 @@ def db_session(db_engine: Engine) -> Iterator[Session]:
     with db_engine.connect() as connection:
         transaction = connection.begin()
         session = Session(bind=connection, join_transaction_mode="create_savepoint")
+        set_org(session, DEFAULT_ORG)
         try:
             yield session
         finally:
@@ -71,17 +79,23 @@ def db_session(db_engine: Engine) -> Iterator[Session]:
             settings.provisional_posting_enabled = old_provisional
 
 
-def add_user(session: Session, name: str, roles: tuple[str, ...] = (), status: str = "active") -> CurrentUser:
-    """Create a user with the given role codes (seeded roles: director, accountant, manager, ...)."""
-    user = User(clerk_user_id=f"user_{name}", email=f"{name}@example.test", full_name=name.title(), status=status)
+def add_user(
+    session: Session, name: str, roles: tuple[str, ...] = (), status: str = "active", org_id: int = DEFAULT_ORG
+) -> CurrentUser:
+    """Create a member of the organisation with the given role codes (seeded: director, accountant, ...).
+
+    `status` is the membership status in the organisation.
+    """
+    user = User(clerk_user_id=f"user_{name}", email=f"{name}@example.test", full_name=name.title())
     session.add(user)
     session.flush()
+    session.add(Membership(org_id=org_id, user_id=user.id, status=status))
     for code in roles:
         role = session.scalar(select(Role).where(Role.code == code))
         assert role is not None, code
         session.add(UserRole(user_id=user.id, role_id=role.id))
     session.flush()
-    return CurrentUser(user.id, user.clerk_user_id, user.email, user.full_name)
+    return CurrentUser(user.id, user.clerk_user_id, user.email, user.full_name, org_id)
 
 
 @pytest.fixture

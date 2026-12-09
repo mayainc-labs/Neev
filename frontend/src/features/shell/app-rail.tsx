@@ -11,6 +11,7 @@ import { FyLabel } from "@/components/erp/fy-label";
 import { RailSkeleton } from "@/components/erp/skeleton";
 
 import { NAV_ITEMS, type NavItem } from "./nav-items";
+import { OrgSwitcher } from "./org-switcher";
 
 const GROUPS: { id: NavItem["group"]; label: string }[] = [
   { id: undefined, label: "" },
@@ -140,7 +141,8 @@ export function AppRail({
   return (
     <>
       <aside className="sticky top-0 hidden h-dvh w-[232px] shrink-0 flex-col bg-rail py-5 text-white lg:flex">
-        <div className="px-5 pb-6">{brand}</div>
+        <div className="px-5 pb-4">{brand}</div>
+        <OrgSwitcher />
         {loading ? (
           <RailSkeleton />
         ) : accessError ? (
@@ -184,6 +186,9 @@ export function AppRail({
         inert={!open}
         className="curtain fixed inset-x-0 top-12 bottom-0 z-50 flex flex-col overflow-auto bg-rail pb-6 text-white lg:hidden"
       >
+        <div className="pt-4">
+          <OrgSwitcher />
+        </div>
         {loading ? (
           <RailSkeleton />
         ) : accessError ? (

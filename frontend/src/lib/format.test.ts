@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { compareMoney, financialYear, formatDate, formatDateTime, formatMoney, formatQty, sumMoney } from "./format";
+import {
+  compareMoney,
+  financialYear,
+  formatDate,
+  formatDateTime,
+  formatMoney,
+  formatQty,
+  sumMoney,
+} from "./format";
 
 describe("format", () => {
   it("uses Indian digit groups for money", () => {

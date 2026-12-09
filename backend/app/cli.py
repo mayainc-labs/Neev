@@ -19,7 +19,8 @@ from sqlalchemy import func, select
 
 from app.core.db import SessionLocal
 from app.modules.platform import audit
-from app.modules.platform.models import Role, User, UserRole
+from app.modules.platform.models import Membership, Role, User, UserRole
+from app.modules.platform.organizations import OrganisationChoiceError, ensure_membership, use_only_org
 
 
 def make_director(email: str, force: bool = False) -> str:
@@ -31,20 +32,26 @@ def make_director(email: str, force: bool = False) -> str:
             )
         if len(users) > 1:
             return f"More than one user has the email {email}. Fix the users first."
+        try:
+            org_id = use_only_org(session)
+        except OrganisationChoiceError as exc:
+            return str(exc)
         role = session.scalar(select(Role).where(Role.code == "director"))
         if role is None:
             return "The director role does not exist. Run `make migrate` first."
         active_directors = session.scalar(
             select(func.count())
             .select_from(UserRole)
-            .join(User, User.id == UserRole.user_id)
-            .where(UserRole.role_id == role.id, User.status == "active")
+            .join(Membership, Membership.user_id == UserRole.user_id)
+            .where(UserRole.role_id == role.id, Membership.org_id == org_id, Membership.status == "active")
         )
         if active_directors and not force:
             return "An active director exists. The director manages users in the ERP. Use --force only for recovery."
         user = users[0]
-        before = {"status": user.status}
+        member = ensure_membership(session, org_id, user.id)
+        before = {"status": member.status}
         user.status = "active"
+        member.status = "active"
         if session.get(UserRole, (user.id, role.id)) is None:
             session.add(UserRole(user_id=user.id, role_id=role.id))
         audit.record(
@@ -69,12 +76,14 @@ def main(argv: list[str]) -> int:
         from app.devtools import demo
 
         with SessionLocal() as session:
+            use_only_org(session)
             print(demo.seed(session, argv[1]))
         return 0
     if len(argv) == 2 and argv[0] == "seed-showcase":
         from app.devtools import showcase
 
         with SessionLocal() as session:
+            use_only_org(session)
             print(showcase.seed(session, argv[1]))
         return 0
     if argv and argv[0] == "seed-bricksprime" and len(argv) in (2, 4):
@@ -84,6 +93,7 @@ def main(argv: list[str]) -> int:
             return 2
         reference_date = date.fromisoformat(argv[3]) if len(argv) == 4 else None
         with SessionLocal() as session:
+            use_only_org(session)
             result = bricksprime.seed(session, argv[1], reference_date)
             print(result)
         return 0 if result.startswith("BricksPrime sample data is ready.") else 1
