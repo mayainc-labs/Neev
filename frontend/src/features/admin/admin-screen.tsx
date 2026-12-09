@@ -10,6 +10,7 @@ import { Notice } from "@/components/erp/notice";
 import { Button } from "@/components/ui/button";
 import { Field, TextInput } from "@/components/ui/field";
 import { DevUserPicker } from "@/features/welcome/dev-user-picker";
+import { EmailState } from "@/features/welcome/email-state";
 import { apiError, useApi } from "@/lib/api/client";
 import type { components } from "@/lib/api/generated/schema";
 import { formatDate } from "@/lib/format";
@@ -45,6 +46,16 @@ function useAdmin() {
     },
     onSuccess: refresh,
   });
+  const resend = useMutation({
+    mutationFn: async (id: number) => {
+      const { data, error } = await api.POST("/api/v1/admin/invitations/{invitation_id}/send", {
+        params: { path: { invitation_id: id } },
+      });
+      if (error) throw apiError(error);
+      return data;
+    },
+    onSuccess: refresh,
+  });
   const revoke = useMutation({
     mutationFn: async (id: number) => {
       const { error } = await api.DELETE("/api/v1/admin/invitations/{invitation_id}", {
@@ -54,7 +65,7 @@ function useAdmin() {
     },
     onSuccess: refresh,
   });
-  return { orgs, invitations, invite, revoke };
+  return { orgs, invitations, invite, resend, revoke };
 }
 
 const STATUS: Record<string, string> = {
@@ -66,7 +77,7 @@ const STATUS: Record<string, string> = {
 
 /** The super admin's screen: invite directors and see the businesses. No business data is shown. */
 export function AdminScreen() {
-  const { orgs, invitations, invite, revoke } = useAdmin();
+  const { orgs, invitations, invite, resend, revoke } = useAdmin();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const forbidden = orgs.error?.message.includes("platform administrator");
@@ -91,7 +102,13 @@ export function AdminScreen() {
       className: "text-right",
       cell: (i) =>
         i.status === "pending" ? (
-          <span className="inline-flex gap-1">
+          <span className="inline-flex flex-wrap items-center justify-end gap-1">
+            <EmailState
+              status={i.email_status ?? "not_sent"}
+              error={i.email_error ?? ""}
+              pending={resend.isPending && resend.variables === i.id}
+              onSend={() => resend.mutate(i.id, { onError: (err) => setError(err.message) })}
+            />
             <Button size="sm" variant="quiet" onClick={() => void navigator.clipboard?.writeText(i.link)}>
               <Copy className="size-3.5" aria-hidden /> Copy link
             </Button>

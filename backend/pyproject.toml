@@ -11,6 +11,7 @@ dependencies = [
     "pydantic-settings>=2.6",
     "pyjwt[crypto]>=2.10",
     "svix>=1.40",
+    "boto3>=1.35",
 ]
 
 [dependency-groups]
@@ -43,7 +44,7 @@ plugins = []
 exclude = ["alembic/"]
 
 [[tool.mypy.overrides]]
-module = ["svix.*"]
+module = ["svix.*", "boto3", "boto3.*", "botocore.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

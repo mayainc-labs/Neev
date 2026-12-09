@@ -1,5 +1,6 @@
 """FastAPI application factory."""
 
+import logging
 import uuid
 from collections.abc import Awaitable, Callable
 
@@ -12,6 +13,18 @@ from app.api import api_router
 from app.core.config import get_settings
 from app.core.errors import BusinessRuleError, NotFoundError, PermissionDeniedError
 from app.core.request_context import request_id
+
+
+def configure_logging() -> None:
+    """Show the app's INFO messages (for example, the emails of the "log" mailer). Without a handler,
+    Python shows only warnings and errors."""
+    logger = logging.getLogger("app")
+    if not logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s:     %(name)s: %(message)s"))
+        logger.addHandler(handler)
+        logger.setLevel(logging.INFO)
+        logger.propagate = False
 
 
 def create_app() -> FastAPI:
@@ -68,4 +81,5 @@ def create_app() -> FastAPI:
     return app
 
 
+configure_logging()
 app = create_app()

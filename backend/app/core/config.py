@@ -34,8 +34,18 @@ class Settings(BaseSettings):
     dev_auth_user: str = ""
     # The super admins of the platform (comma-separated emails). They invite directors (Platform screen).
     platform_admin_emails: str = ""
-    # Optional. With it, Neev asks Clerk to send the invitation email to a new address.
+    # Optional. With it, Neev makes a Clerk invitation (sign-up link) for a person without an account.
     clerk_secret_key: str = ""
+    # Outgoing email (app/core/email.py): "log", "smtp", or "ses".
+    email_backend: str = "log"
+    email_from: str = ""  # for example: Neev <no-reply@mail.example.com>. smtp: the default is the SMTP user.
+    email_reply_to: str = ""
+    smtp_host: str = "smtp.gmail.com"
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""  # a secret: an SSM SecureString on the server, never in git
+    ses_configuration_set: str = ""
+    ses_region: str = "ap-southeast-2"
     # The public address of the web app, for the links in invitations.
     app_url: str = "http://localhost:3000"
 

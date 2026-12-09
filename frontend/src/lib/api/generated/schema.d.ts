@@ -335,6 +335,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/invitations/{invitation_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send Invitation
+         * @description Send the invitation email again (at most once a minute).
+         */
+        post: operations["send_invitation_api_v1_platform_invitations__invitation_id__send_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/platform/invitations/{invitation_id}": {
         parameters: {
             query?: never;
@@ -636,6 +656,23 @@ export interface paths {
         put?: never;
         /** Admin Invite */
         post: operations["admin_invite_api_v1_admin_invitations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/invitations/{invitation_id}/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin Send */
+        post: operations["admin_send_api_v1_admin_invitations__invitation_id__send_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2813,6 +2850,19 @@ export interface components {
              * @description The address to send to the person (by WhatsApp or email)
              */
             link: string;
+            /**
+             * Email Status
+             * @default not_sent
+             * @enum {string}
+             */
+            email_status: "not_sent" | "sent" | "failed";
+            /** Email At */
+            email_at?: string | null;
+            /**
+             * Email Error
+             * @default
+             */
+            email_error: string;
         };
         /** LandedChargeOut */
         LandedChargeOut: {
@@ -5493,6 +5543,39 @@ export interface operations {
             };
         };
     };
+    send_invitation_api_v1_platform_invitations__invitation_id__send_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-org-id"?: number | null;
+            };
+            path: {
+                invitation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     revoke_invitation_api_v1_platform_invitations__invitation_id__delete: {
         parameters: {
             query?: never;
@@ -6082,6 +6165,37 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InvitationOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_send_api_v1_admin_invitations__invitation_id__send_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                invitation_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

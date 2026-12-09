@@ -42,6 +42,9 @@ def _out(i: Invitation) -> InvitationOut:
         expires_at=i.expires_at,
         created_at=i.created_at,
         link=inv.invite_link(),
+        email_status=i.email_status,  # type: ignore[arg-type]
+        email_at=i.email_at,
+        email_error=i.email_error,
     )
 
 
@@ -61,6 +64,17 @@ def list_invitations(user: Manager, session: SessionDep) -> list[InvitationOut]:
 def invite(body: InvitationIn, user: Manager, session: SessionDep) -> InvitationOut:
     row = inv.invite_member(session, user, body.email, body.roles)
     session.commit()
+    inv.deliver(session, row)  # after the commit: no email for an invitation that is not saved
+    session.commit()
+    return _out(row)
+
+
+@router.post("/invitations/{invitation_id}/send", response_model=InvitationOut)
+def send_invitation(invitation_id: int, user: Manager, session: SessionDep) -> InvitationOut:
+    """Send the invitation email again (at most once a minute)."""
+    row = inv.org_invitation(session, user.org_id, invitation_id)
+    inv.resend(session, row)
+    session.commit()
     return _out(row)
 
 
@@ -79,13 +93,9 @@ def welcome(user: SignedIn, session: SessionDep) -> WelcomeOut:
     org_ids: list[int] = state["organization_ids"]  # type: ignore[assignment]
     orgs = session.scalars(select(Organization).where(Organization.id.in_(org_ids)).order_by(Organization.name))
     rows: list[Invitation] = state["invitations"]  # type: ignore[assignment]
-    names = dict(session.execute(select(Organization.id, Organization.name)).tuples().all()) if rows else {}
+    names = dict(session.execute(select(Organization.id, Organization.name)).all()) if rows else {}
     inviters = (
-        dict(
-            session.execute(select(User.id, User.full_name).where(User.id.in_([r.invited_by for r in rows])))
-            .tuples()
-            .all()
-        )
+        dict(session.execute(select(User.id, User.full_name).where(User.id.in_([r.invited_by for r in rows]))).all())
         if rows
         else {}
     )
@@ -142,13 +152,11 @@ def admin_organizations(_: Admin, session: SessionDep) -> list[AdminOrganization
     members = dict(
         session.execute(
             select(Membership.org_id, func.count()).where(Membership.status == "active").group_by(Membership.org_id)
-        )
-        .tuples()
-        .all()
+        ).all()
     )
     rows = session.execute(
         select(Organization, User.email).outerjoin(User, User.id == Organization.created_by).order_by(Organization.id)
-    ).tuples()
+    )
     return [
         AdminOrganizationOut(
             id=o.id,
@@ -171,13 +179,27 @@ def admin_invitations(_: Admin, session: SessionDep) -> list[InvitationOut]:
 def admin_invite(body: DirectorInvitationIn, user: Admin, session: SessionDep) -> InvitationOut:
     row = inv.invite_director(session, user, body.email)
     session.commit()
+    inv.deliver(session, row)
+    session.commit()
+    return _out(row)
+
+
+def _director_invitation(session: Session, invitation_id: int) -> Invitation:
+    row = session.get(Invitation, invitation_id)
+    if row is None or row.org_id is not None:
+        raise NotFoundError("Invitation", invitation_id)
+    return row
+
+
+@admin_router.post("/invitations/{invitation_id}/send", response_model=InvitationOut)
+def admin_send(invitation_id: int, _: Admin, session: SessionDep) -> InvitationOut:
+    row = _director_invitation(session, invitation_id)
+    inv.resend(session, row)
+    session.commit()
     return _out(row)
 
 
 @admin_router.delete("/invitations/{invitation_id}", status_code=204)
 def admin_revoke(invitation_id: int, user: Admin, session: SessionDep) -> None:
-    row = session.get(Invitation, invitation_id)
-    if row is None or row.org_id is not None:
-        raise NotFoundError("Invitation", invitation_id)
-    inv.revoke(session, user, row)
+    inv.revoke(session, user, _director_invitation(session, invitation_id))
     session.commit()
