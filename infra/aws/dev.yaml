@@ -20,6 +20,10 @@ Parameters:
   GitHubRepo:
     Type: String
     Default: mayainc-labs/Neev
+  GitHubImmutableRepo:
+    Type: String
+    Default: mayainc-labs@366654182/Neev@1488838094
+    Description: The repository with owner and repository IDs, for GitHub's immutable OIDC subject
   CreateGitHubOidcProvider:
     Type: String
     AllowedValues: ["true", "false"]
@@ -236,7 +240,9 @@ Resources:
             Condition:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
-                token.actions.githubusercontent.com:sub: !Sub repo:${GitHubRepo}:ref:refs/heads/main
+                token.actions.githubusercontent.com:sub:
+                  - !Sub repo:${GitHubRepo}:ref:refs/heads/main
+                  - !Sub repo:${GitHubImmutableRepo}:ref:refs/heads/main
       Policies:
         - PolicyName: neev-dev-deploy
           PolicyDocument:
