@@ -1,6 +1,6 @@
 # Plan: invitation email from Neev's own domain (Amazon SES)
 
-Status: approved 2026-12-10. Part 1 done.
+Status: approved 2026-12-10. Part 1 done. Gmail SMTP until there is a domain (decided 2026-12-10).
 Date: 2026-12-10
 Follows: `2026-12-09-platform-onboarding.md` ("Not ready yet": email from Neev's own domain)
 
@@ -88,6 +88,24 @@ Today the backend asks Clerk to send its invitation email (`invitations.send_ema
 3. SES production access request (manual, in the AWS console, by the account owner).
 4. Deploy with `EMAIL_BACKEND=ses` and `EMAIL_FROM`, then a real test: invite a new person and a person with an
    account.
+
+## The sender until there is a domain (decided 2026-12-10)
+
+There is no domain yet, so Neev sends through **Gmail SMTP** with an app password (`EMAIL_BACKEND=smtp`). It is
+free, Google allows about 500 emails each day, and the emails usually reach the inbox because Google sends them.
+
+- `SmtpMailer` in `app/core/email.py`: STARTTLS on port 587, then sign-in, then one message with text and HTML.
+  A refused sign-in gives a short error without the password or the server's full answer.
+- Limits: the sender is a Gmail address, and Google can stop an account that sends much automated email.
+  Parts 2–4 (SES and a domain) stay the plan for production.
+
+Steps for dev (the account owner does steps 1–3; a person, not Claude, handles the password):
+
+1. Make a Gmail account for Neev, and turn on 2-Step Verification.
+2. Make an app password (Google account → Security → App passwords).
+3. Add the SSM parameter `/neev/dev/SMTP_PASSWORD` as a **SecureString** with the app password.
+4. Add `/neev/dev/EMAIL_BACKEND` = `smtp` and `/neev/dev/SMTP_USER` = the Gmail address.
+5. Merge and deploy. Then invite a test address, and check the inbox and the status on the screen.
 
 ## Decision needed
 
