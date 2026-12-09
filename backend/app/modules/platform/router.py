@@ -13,6 +13,8 @@ from app.modules.platform.approvals_router import router as approvals_router
 from app.modules.platform.audit_router import router as audit_router
 from app.modules.platform.auth import CurrentUser, SignedInUser, active_org_ids, get_current_user, get_signed_in_user
 from app.modules.platform.company_router import router as company_router
+from app.modules.platform.invitations_router import admin_router
+from app.modules.platform.invitations_router import router as invitations_router
 from app.modules.platform.models import Organization
 from app.modules.platform.permissions import PermissionChecker, get_permission_checker, user_permissions
 from app.modules.platform.schemas import MeOut, OnboardingOut, OnboardingStepOut, OrganizationOut
@@ -23,8 +25,9 @@ router.include_router(webhook_router)
 router.include_router(company_router)
 router.include_router(access_router)
 router.include_router(audit_router)
+router.include_router(invitations_router)
 
-__all__ = ["approvals_router", "router"]
+__all__ = ["admin_router", "approvals_router", "router"]
 
 
 @router.get("/me", response_model=MeOut)

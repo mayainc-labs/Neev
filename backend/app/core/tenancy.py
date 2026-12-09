@@ -25,7 +25,9 @@ APP_ROLE = "neev_app"
 CURRENT_ORG_SQL = "NULLIF(current_setting('app.org_id', true), '')::integer"
 
 # Tables without org_id. Everything else must be a tenant table (tests/test_tenancy.py checks it).
-GLOBAL_TABLES = frozenset({"plat_users", "plat_organizations", "plat_memberships", "alembic_version"})
+GLOBAL_TABLES = frozenset(
+    {"plat_users", "plat_organizations", "plat_memberships", "plat_invitations", "alembic_version"}
+)
 
 
 class TenantMixin:
@@ -102,15 +104,25 @@ def use_app_role(engine: Engine, role: str = APP_ROLE) -> None:
         dbapi_connection.commit()
 
 
+def optional_read_policy(table: str) -> list[str]:
+    """The read policy of an `org_optional` table: the current organisation, or platform rows for a platform session."""
+    return [
+        f"CREATE POLICY tenant_read ON {table} FOR SELECT "
+        f"USING (org_id = {CURRENT_ORG_SQL} OR (org_id IS NULL AND {CURRENT_ORG_SQL} IS NULL))",
+    ]
+
+
 def rls_sql(table: str, org_optional: bool = False) -> list[str]:
     """SQL that turns on Row-Level Security for a tenant table. Use it in each migration of a new table.
 
-    `org_optional`: a row with org_id NULL (a platform event) can be inserted, but no tenant reads it.
+    `org_optional`: a row with org_id NULL (a platform event) can be inserted. Only a session without an
+    organisation (a platform request) reads it; no tenant reads it. INSERT ... RETURNING also needs the read
+    policy, so the platform session must read its own row.
     """
     if org_optional:
         return [
             f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY",
-            f"CREATE POLICY tenant_read ON {table} FOR SELECT USING (org_id = {CURRENT_ORG_SQL})",
+            *optional_read_policy(table),
             f"CREATE POLICY tenant_insert ON {table} FOR INSERT "
             f"WITH CHECK (org_id IS NULL OR org_id = {CURRENT_ORG_SQL})",
         ]

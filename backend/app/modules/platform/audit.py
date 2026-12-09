@@ -12,10 +12,10 @@ from sqlalchemy import inspect
 from sqlalchemy.orm import Session
 
 from app.core.request_context import request_id
-from app.modules.platform.auth import CurrentUser
+from app.modules.platform.auth import SignedInUser
 from app.modules.platform.models import AuditLog
 
-Actor = CurrentUser | str  # a signed-in user, or a system label such as "cli" or "clerk_webhook"
+Actor = SignedInUser | str  # a signed-in user, or a system label such as "cli" or "clerk_webhook"
 
 
 def _json(value: Any) -> Any:
@@ -49,8 +49,8 @@ def record(
     reason: str = "",
 ) -> AuditLog:
     row = AuditLog(
-        actor_id=actor.id if isinstance(actor, CurrentUser) else None,
-        actor_label=actor.email if isinstance(actor, CurrentUser) else actor,
+        actor_id=actor.id if isinstance(actor, SignedInUser) else None,
+        actor_label=actor.email if isinstance(actor, SignedInUser) else actor,
         action=action,
         entity_type=entity_type,
         entity_id=str(entity_id),

@@ -10,7 +10,8 @@ from typing import Annotated, Any, Protocol
 import jwt
 from fastapi import Depends, Header, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy import select
+from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -80,6 +81,10 @@ class SignedInUser:
     full_name: str
 
 
+def is_platform_admin(user: SignedInUser) -> bool:
+    return user.email.lower() in get_settings().platform_admins
+
+
 @dataclass(frozen=True)
 class CurrentUser(SignedInUser):
     """A signed-in user who works in one organisation, with an active membership."""
@@ -97,9 +102,9 @@ LOOPBACK = {"127.0.0.1", "::1", "localhost"}
 def dev_user_email(request: Request) -> str | None:
     """The local development sign-in (no Clerk). All these must be true, or it is off:
 
-    - APP_ENV is "local", and DEV_AUTH_USER has an email (create_app refuses other environments);
+    - APP_ENV is "local", and DEV_AUTH_USER has one or more emails (create_app refuses other environments);
     - the request comes from this computer (loopback address);
-    - the header X-Dev-User has the same email.
+    - the header X-Dev-User has one of these emails.
     """
     s = get_settings()
     if s.app_env != "local" or not s.dev_auth_user:
@@ -108,7 +113,7 @@ def dev_user_email(request: Request) -> str | None:
     if host not in LOOPBACK:
         return None
     email = request.headers.get("x-dev-user", "")
-    return email if email and email.lower() == s.dev_auth_user.lower() else None
+    return email.lower() if email and email.lower() in s.dev_auth_emails else None
 
 
 def get_signed_in_user(
@@ -122,7 +127,17 @@ def get_signed_in_user(
         email = dev_user_email(request)
         if email is None:
             raise _unauthorised()
-        user = session.scalar(select(User).where(User.email == email))
+        user = session.scalar(select(User).where(func.lower(User.email) == email))
+        if user is None:
+            # Local development has no Clerk webhook: the first request makes the person. The first page
+            # sends several requests at the same time, so a second insert does nothing.
+            session.execute(
+                pg_insert(User)
+                .values(clerk_user_id=f"dev_{email}", email=email, full_name=email.split("@")[0].title())
+                .on_conflict_do_nothing()
+            )
+            session.commit()
+            user = session.scalar(select(User).where(func.lower(User.email) == email))
     else:
         try:
             claims = verifier.verify(credentials.credentials)

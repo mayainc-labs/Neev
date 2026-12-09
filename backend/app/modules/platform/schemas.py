@@ -28,6 +28,65 @@ class OrganizationOut(BaseModel):
     plan: str
 
 
+class InvitationIn(BaseModel):
+    email: str = Field(max_length=320)
+    roles: list[str] = Field(min_length=1, max_length=10)
+
+
+class DirectorInvitationIn(BaseModel):
+    email: str = Field(max_length=320)
+
+
+class InvitationOut(BaseModel):
+    id: int
+    email: str
+    roles: list[str]
+    status: str
+    expires_at: datetime
+    created_at: datetime
+    link: str = Field(description="The address to send to the person (by WhatsApp or email)")
+
+
+class WelcomeInvitationOut(BaseModel):
+    id: int
+    kind: Literal["join", "register"]
+    organization_name: str | None
+    roles: list[str]
+    invited_by: str
+    expires_at: datetime
+
+
+class WelcomeOut(BaseModel):
+    """What the signed-in person can do first: open, join, or register an organisation."""
+
+    email: str
+    full_name: str
+    organizations: list[OrganizationOut]
+    invitations: list[WelcomeInvitationOut]
+    can_register: bool
+    is_platform_admin: bool
+
+
+class OrganisationIn(BaseModel):
+    name: str = Field(min_length=2, max_length=200, description="The business name (trade name)")
+    legal_name: str = Field(min_length=2, max_length=200)
+    address: str = Field(min_length=3, max_length=500)
+    city: str = Field(min_length=2, max_length=100)
+    pincode: str = Field(pattern=r"^[1-9][0-9]{5}$")
+    state_code: str = Field(default="", max_length=2, description="Not needed with a GSTIN")
+    gstin: str = Field(default="", max_length=15)
+    pan: str = Field(default="", max_length=10, description="Needed without a GSTIN")
+
+
+class AdminOrganizationOut(BaseModel):
+    id: int
+    name: str
+    status: str
+    created_at: datetime
+    registered_by: str
+    members: int
+
+
 class OnboardingOut(BaseModel):
     steps: list[OnboardingStepOut]
     hidden: bool = Field(description="The user hid the checklist")

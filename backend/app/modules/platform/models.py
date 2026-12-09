@@ -92,6 +92,38 @@ class Membership(Base):
     joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class Invitation(Base):
+    """An invitation for one email. Global: it is read before the person is a member.
+
+    org_id NULL: an invitation from a super admin to register a new organisation (a director).
+    With org_id: an invitation to join that organisation with the roles in role_codes.
+    """
+
+    __tablename__ = "plat_invitations"
+    __table_args__ = (
+        CheckConstraint("status IN ('pending', 'accepted', 'revoked')", name="status"),
+        CheckConstraint("email = lower(email)", name="email_lower"),
+        Index(
+            "uq_plat_invitations_pending",
+            func.coalesce(text("org_id"), text("0")),
+            "email",
+            unique=True,
+            postgresql_where=text("status = 'pending'"),
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    org_id: Mapped[int | None] = mapped_column(ForeignKey("plat_organizations.id"), index=True)
+    email: Mapped[str] = mapped_column(String(320), index=True)
+    role_codes: Mapped[list[str]] = mapped_column(ARRAY(String(32)), server_default="{}")
+    status: Mapped[str] = mapped_column(String(16), server_default="pending")
+    invited_by: Mapped[int] = mapped_column(ForeignKey("plat_users.id"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    accepted_by: Mapped[int | None] = mapped_column(ForeignKey("plat_users.id"))
+    accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
 class Audited:
     """Columns that every ERP table has: who created the row and when it changed.
 
