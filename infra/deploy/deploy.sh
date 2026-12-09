@@ -5,7 +5,7 @@
 # 2. Pull the images, run the migrations, start the containers.
 set -euo pipefail
 TAG="${1:?usage: deploy.sh <image tag>}"
-REGION=ap-south-1
+REGION=ap-southeast-2
 HERE="$(cd "$(dirname "$0")" && pwd)"
 ENV_FILE=/srv/neev/.env
 

@@ -13,7 +13,7 @@ Production (`neev.mayainc.org`) is out of scope now. It will be a separate envir
 ```
 Test users ──HTTPS──> Route 53 (dev.neev.mayainc.org) ──> Elastic IP
                                                           │
-EC2 t4g.medium (Amazon Linux 2023, arm64, Mumbai)         ▼
+EC2 t4g.medium (Amazon Linux 2023, arm64, Sydney)         ▼
   Nginx (Let's Encrypt certificate)
     /api/*  ──> backend container  (FastAPI, port 8000, local only)
     /*      ──> frontend container (Next.js, port 3000, local only)
@@ -28,6 +28,8 @@ Clerk development instance ──webhook──> /api/v1/platform/webhooks/clerk
 ```
 
 ## Decisions
+
+0. **Region: Sydney (ap-southeast-2).** The AWS account (credits project) allows only this region. The response time from India is higher (about 150 ms), which is acceptable for dev. Before production, check the data-residency rules for accounting data with the CA.
 
 1. **One origin.** Nginx sends `/api/` to FastAPI and all other paths to Next.js. The frontend is built with an empty `NEXT_PUBLIC_API_URL`, so the browser calls `/api/v1/...` on the same host. No CORS setting is necessary.
 2. **No SSH.** The security group opens ports 80 and 443 only. Access and deployment use Systems Manager.

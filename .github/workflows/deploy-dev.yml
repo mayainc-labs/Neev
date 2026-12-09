@@ -17,7 +17,7 @@ permissions:
   contents: read
 
 env:
-  AWS_REGION: ap-south-1
+  AWS_REGION: ap-southeast-2
 
 jobs:
   deploy:
@@ -61,7 +61,7 @@ jobs:
           COMMANDS=$(jq -cn --arg b "$BUCKET" --arg t "$TAG" '{commands: [
             "set -e",
             "mkdir -p /srv/neev/app",
-            ("aws s3 cp s3://" + $b + "/deploy/" + $t + ".tgz /tmp/neev-deploy.tgz --region ap-south-1"),
+            ("aws s3 cp s3://" + $b + "/deploy/" + $t + ".tgz /tmp/neev-deploy.tgz --region ap-southeast-2"),
             "rm -rf /srv/neev/app/infra && tar xzf /tmp/neev-deploy.tgz -C /srv/neev/app",
             ("/srv/neev/app/infra/deploy/deploy.sh " + $t)
           ]}')

@@ -2,7 +2,7 @@ AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
   Neev dev environment (dev.neev.mayainc.org): one EC2 server with Nginx, Next.js, FastAPI and PostgreSQL
   containers, image registry, logs, backups, GitHub deploy role, and the account cost alerts.
-  Deploy in ap-south-1. See docs/plans/2026-12-09-aws-dev-deploy.md.
+  Deploy in ap-southeast-2. See docs/plans/2026-12-09-aws-dev-deploy.md.
 
 Parameters:
   DomainName:

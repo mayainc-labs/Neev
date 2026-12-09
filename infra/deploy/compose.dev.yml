@@ -3,7 +3,7 @@
 x-logs: &logs
   driver: awslogs
   options:
-    awslogs-region: ap-south-1
+    awslogs-region: ap-southeast-2
     awslogs-group: /neev/dev
     awslogs-stream: "{{.Name}}"
 

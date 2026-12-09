@@ -2,7 +2,7 @@
 # Nightly logical backup of the dev database to S3. The bucket keeps 30 days (lifecycle rule).
 # Restore: aws s3 cp s3://<bucket>/<file> - | gunzip | docker exec -i neev-db-1 psql -U <user> <db>
 set -euo pipefail
-REGION=ap-south-1
+REGION=ap-southeast-2
 BUCKET="$(aws ssm get-parameter --region "$REGION" --name /neev/infra/backup-bucket --query Parameter.Value --output text)"
 set -a; . /srv/neev/.env; set +a
 FILE="neev-dev-$(date -u +%Y%m%dT%H%M%SZ).sql.gz"
