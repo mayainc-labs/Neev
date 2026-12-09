@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { DataTable, type Column } from "@/components/erp/data-table";
 import { DocStatusMark } from "@/components/erp/doc-status-mark";
+import { createActionSlots } from "@/components/erp/create-action";
 import { PageHeader, SidePanel, StateTabs } from "@/components/erp/page";
 import { PanelSlot } from "@/components/erp/panel-slot";
 import { SearchBox } from "@/components/erp/search-box";
@@ -50,19 +51,23 @@ export function TripsScreen() {
     { label: "Status", cell: (t) => <DocStatusMark status={t.status} /> },
   ];
 
+  const create = createActionSlots({
+    canCreate: canEdit,
+    noRecords: list.isSuccess && all.length === 0 && !q,
+    action: (
+      <Button variant="primary" onClick={panel.openNew}>
+        <Plus className="size-4" aria-hidden /> New trip
+      </Button>
+    ),
+  });
+
   return (
     <div className="flex min-h-dvh flex-col xl:flex-row">
       <div className="min-w-0 flex-1">
         <PageHeader
           title="Trips"
           context="One record for each truck run, with its lines and its charges."
-          actions={
-            canEdit ? (
-              <Button variant="primary" onClick={panel.openNew}>
-                <Plus className="size-4" aria-hidden /> New trip
-              </Button>
-            ) : null
-          }
+          actions={create.header}
         >
           <LogisticsTabs active="/logistics/trips" />
         </PageHeader>
@@ -72,6 +77,7 @@ export function TripsScreen() {
           </div>
           <SearchBox value={q} onChange={setQ} label="Search trips" placeholder="Number, vehicle, or driver" />
           <DataTable
+            emptyAction={create.empty}
             caption="trips"
             columns={columns}
             rows={rows}

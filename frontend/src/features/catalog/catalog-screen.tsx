@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { DataTable, type Column } from "@/components/erp/data-table";
 import { InlineForm } from "@/components/erp/inline-form";
 import { Notice } from "@/components/erp/notice";
+import { createActionSlots } from "@/components/erp/create-action";
 import { PageHeader, SidePanel, StateTabs } from "@/components/erp/page";
 import { PanelSlot } from "@/components/erp/panel-slot";
 import { WordMark } from "@/components/erp/status-mark";
@@ -89,19 +90,23 @@ export function CatalogScreen() {
   const q = tab === "items" ? data.variants : data.products;
   const state = q.isPending ? "loading" : q.isError ? "error" : "ready";
 
+  const create = createActionSlots({
+    canCreate: editor && tab !== "names",
+    noRecords: q.isSuccess && (q.data ?? []).length === 0,
+    action: (
+      <Button variant="primary" onClick={() => setPanel(tab === "items" ? "variant" : "product")}>
+        <Plus className="size-4" aria-hidden /> {tab === "items" ? "New item" : "New product"}
+      </Button>
+    ),
+  });
+
   return (
     <div className="flex min-h-dvh flex-col xl:flex-row">
       <div className="min-w-0 flex-1">
         <PageHeader
           title="Catalog"
           context="Bricks by mark and quality, AAC blocks by brand and size, BJM by brand and bag."
-          actions={
-            editor && tab !== "names" ? (
-              <Button variant="primary" onClick={() => setPanel(tab === "items" ? "variant" : "product")}>
-                <Plus className="size-4" aria-hidden /> {tab === "items" ? "New item" : "New product"}
-              </Button>
-            ) : null
-          }
+          actions={create.header}
         >
           <StateTabs
             label="Catalog section"
@@ -138,20 +143,22 @@ export function CatalogScreen() {
                   caption="items"
                   columns={variantColumns}
                   rows={variants}
+                  emptyAction={create.empty}
                   rowKey={(v) => v.id}
                   state={state}
                   onRetry={() => q.refetch()}
-                  empty="No items yet. Make a product first, then its items."
+                  empty={create.empty || !q.data?.length ? "No items yet. Make a product first, then its items." : "No item of this kind."}
                 />
               ) : (
                 <DataTable
                   caption="products"
                   columns={productColumns}
                   rows={products}
+                  emptyAction={create.empty}
                   rowKey={(p) => p.id}
                   state={state}
                   onRetry={() => q.refetch()}
-                  empty="No products yet."
+                  empty={create.empty || !q.data?.length ? "No products yet." : "No product of this kind."}
                 />
               )}
             </>

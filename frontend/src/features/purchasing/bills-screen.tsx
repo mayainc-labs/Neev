@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Amount } from "@/components/erp/amount";
 import { DataTable, type Column } from "@/components/erp/data-table";
 import { DocStatusMark } from "@/components/erp/doc-status-mark";
+import { createActionSlots } from "@/components/erp/create-action";
 import { PageHeader, SidePanel, StateTabs } from "@/components/erp/page";
 import { PanelSlot } from "@/components/erp/panel-slot";
 import { SearchBox } from "@/components/erp/search-box";
@@ -48,19 +49,23 @@ export function BillsScreen() {
     { label: "Status", cell: (b) => <DocStatusMark status={b.status} /> },
   ];
 
+  const create = createActionSlots({
+    canCreate: canEdit,
+    noRecords: list.isSuccess && all.length === 0 && !q,
+    action: (
+      <Button variant="primary" onClick={panel.openNew}>
+        <Plus className="size-4" aria-hidden /> New bill
+      </Button>
+    ),
+  });
+
   return (
     <div className="flex min-h-dvh flex-col xl:flex-row">
       <div className="min-w-0 flex-1">
         <PageHeader
           title="Supplier bills"
           context="What suppliers charge us, checked against what we received."
-          actions={
-            canEdit ? (
-              <Button variant="primary" onClick={panel.openNew}>
-                <Plus className="size-4" aria-hidden /> New bill
-              </Button>
-            ) : null
-          }
+          actions={create.header}
         >
           <PurchasingTabs active="/purchasing/bills" />
         </PageHeader>
@@ -80,6 +85,7 @@ export function BillsScreen() {
             placeholder="Number, supplier, or supplier bill"
           />
           <DataTable
+            emptyAction={create.empty}
             caption="supplier bills"
             columns={columns}
             rows={rows}

@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Amount } from "@/components/erp/amount";
 import { DataTable, type Column } from "@/components/erp/data-table";
 import { DocStatusMark } from "@/components/erp/doc-status-mark";
+import { createActionSlots } from "@/components/erp/create-action";
 import { PageHeader, StateTabs } from "@/components/erp/page";
 import { PanelSlot } from "@/components/erp/panel-slot";
 import { SearchBox } from "@/components/erp/search-box";
@@ -51,19 +52,23 @@ export function ReceiptsScreen() {
     { label: "Status", cell: (r) => <DocStatusMark status={r.status} /> },
   ];
 
+  const create = createActionSlots({
+    canCreate: canEdit,
+    noRecords: list.isSuccess && all.length === 0 && !q,
+    action: (
+      <Button variant="primary" onClick={panel.openNew} className="max-md:h-11">
+        <Plus className="size-4" aria-hidden /> New receipt
+      </Button>
+    ),
+  });
+
   return (
     <div className="flex min-h-dvh flex-col xl:flex-row">
       <div className="min-w-0 flex-1">
         <PageHeader
           title="Goods receipts"
           context="What came in on each trip, and what it cost to land."
-          actions={
-            canEdit ? (
-              <Button variant="primary" onClick={panel.openNew} className="max-md:h-11">
-                <Plus className="size-4" aria-hidden /> New receipt
-              </Button>
-            ) : null
-          }
+          actions={create.header}
         >
           <PurchasingTabs active="/purchasing/receipts" />
         </PageHeader>
@@ -78,6 +83,7 @@ export function ReceiptsScreen() {
           </div>
           <SearchBox value={q} onChange={setQ} label="Search receipts" placeholder="Number or supplier" />
           <DataTable
+            emptyAction={create.empty}
             caption="goods receipts"
             columns={columns}
             rows={rows}

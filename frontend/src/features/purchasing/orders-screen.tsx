@@ -6,6 +6,7 @@ import { useState } from "react";
 import { Amount } from "@/components/erp/amount";
 import { DataTable, type Column } from "@/components/erp/data-table";
 import { DocStatusMark } from "@/components/erp/doc-status-mark";
+import { createActionSlots } from "@/components/erp/create-action";
 import { PageHeader, SidePanel, StateTabs } from "@/components/erp/page";
 import { PanelSlot } from "@/components/erp/panel-slot";
 import { SearchBox } from "@/components/erp/search-box";
@@ -45,19 +46,23 @@ export function OrdersScreen() {
     { label: "Status", cell: (o) => <DocStatusMark status={o.status} /> },
   ];
 
+  const create = createActionSlots({
+    canCreate: canEdit,
+    noRecords: list.isSuccess && all.length === 0 && !q,
+    action: (
+      <Button variant="primary" onClick={panel.openNew}>
+        <Plus className="size-4" aria-hidden /> New order
+      </Button>
+    ),
+  });
+
   return (
     <div className="flex min-h-dvh flex-col xl:flex-row">
       <div className="min-w-0 flex-1">
         <PageHeader
           title="Purchase orders"
           context="What we ordered from suppliers, and how much has come."
-          actions={
-            canEdit ? (
-              <Button variant="primary" onClick={panel.openNew}>
-                <Plus className="size-4" aria-hidden /> New order
-              </Button>
-            ) : null
-          }
+          actions={create.header}
         >
           <PurchasingTabs active="/purchasing/orders" />
         </PageHeader>
@@ -72,6 +77,7 @@ export function OrdersScreen() {
           </div>
           <SearchBox value={q} onChange={setQ} label="Search orders" placeholder="Number or supplier" />
           <DataTable
+            emptyAction={create.empty}
             caption="purchase orders"
             columns={columns}
             rows={rows}

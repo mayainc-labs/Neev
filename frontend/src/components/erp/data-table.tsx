@@ -13,6 +13,7 @@ export function DataTable<T>({
   state = "ready",
   onRetry,
   empty,
+  emptyAction,
   onRowClick,
   activeKey,
   caption,
@@ -23,6 +24,8 @@ export function DataTable<T>({
   state?: "ready" | "loading" | "error";
   onRetry?: () => void;
   empty: string;
+  /** A primary action below the empty message. Give it only when the list has no records at all. */
+  emptyAction?: ReactNode;
   onRowClick?: (row: T) => void;
   activeKey?: string | number | null;
   caption: string;
@@ -58,6 +61,7 @@ export function DataTable<T>({
       <div className="flex flex-col items-center gap-2 py-16 text-center">
         <Inbox className="size-6 text-muted" aria-hidden />
         <p className="font-[650]">{empty}</p>
+        {emptyAction ? <div className="mt-2">{emptyAction}</div> : null}
       </div>
     );
   }
