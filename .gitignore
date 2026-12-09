@@ -27,6 +27,8 @@ test-results/
 .idea/
 .vscode/*
 !.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
 
 # Claude local settings
 .claude/settings.local.json

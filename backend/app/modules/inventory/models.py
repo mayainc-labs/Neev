@@ -51,7 +51,6 @@ class Transfer(Audited, Base):
     __table_args__ = (
         CheckConstraint(_STATUS_CHECK, name="status"),
         CheckConstraint("from_location_id <> to_location_id", name="locations_differ"),
-        # A trip link (kind "transfer") is added with the logistics work package.
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -62,6 +61,8 @@ class Transfer(Audited, Base):
     status: Mapped[str] = mapped_column(String(12), server_default="draft", index=True)
     reason: Mapped[str] = mapped_column(Text, server_default="")
     return_reason: Mapped[str] = mapped_column(Text, server_default="")
+    # The return trip that brought the load back, when the transfer takes a refused load from in transit.
+    trip_id: Mapped[int | None] = mapped_column(ForeignKey("log_trips.id"), index=True)
     lines: Mapped[list["TransferLine"]] = relationship(order_by="TransferLine.line_no", cascade="all, delete-orphan")
 
 
@@ -119,3 +120,4 @@ class AdjustmentLine(Base):
     line_no: Mapped[int]
     variant_id: Mapped[int] = mapped_column(ForeignKey("cat_variants.id"))
     quantity: Mapped[Decimal] = mapped_column(Numeric(18, 4), doc="Signed: minus takes stock out, plus puts it in")
+    unit_cost: Mapped[Decimal | None] = mapped_column(Numeric(18, 4))

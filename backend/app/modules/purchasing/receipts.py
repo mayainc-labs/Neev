@@ -3,8 +3,7 @@
 One purchase trip is one receipt. The receipt counts what came (declared, received, accepted,
 damaged) and links each trip line to one order line. The landed cost comes from `costing.py`.
 
-Nothing posts here. Approval stores the landed values on the receipt, makes the claims for abnormal
-loss, and sets the status to `approved`. The trip stays locked. WP15 posts the stored values.
+Approval stores the landed values, makes claims, and posts provisional local demo entries.
 """
 
 from collections.abc import Sequence
@@ -47,7 +46,9 @@ from app.modules.purchasing.models import (
     ReceiptChargeShare,
     ReceiptCost,
 )
+from app.modules.purchasing.posting import receipt_batch
 from app.modules.purchasing.service import supplier_names
+from app.posting import post
 
 TYPE = "goods_receipt"
 ENTITY = "goods_receipt"
@@ -756,7 +757,7 @@ class ReceiptApprovalHandler:
         return DocumentState(result.totals.total_cost, _flag(session, receipt, result))
 
     def post(self, session: Session, document_id: int, approver: CurrentUser) -> None:
-        """Store the landed values, make the claims, and set `approved`. Nothing goes to the ledger."""
+        """Store the landed values and post stock in the same transaction."""
         receipt = get_receipt(session, document_id, lock=True)
         trip = get_trip(session, receipt.trip_id, lock=True)
         result = _compute(session, receipt, trip)
@@ -819,6 +820,13 @@ class ReceiptApprovalHandler:
                 session.flush()
                 record_audit(session, approver, "claim.create", "claim", claim.id, after=snapshot(claim))
         session.flush()
+        post(
+            session,
+            receipt_batch(receipt, result, trip),
+            posting_date=receipt.receipt_date,
+            posted_by=approver.id,
+            memo=receipt.number,
+        )
         record_audit(session, approver, f"{ENTITY}.store_landed_cost", ENTITY, receipt.id, after=_snapshot(receipt))
         _change_status(session, approver, receipt, "approved", "approve")
 

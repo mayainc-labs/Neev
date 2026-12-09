@@ -19,8 +19,10 @@ from app.modules.inventory.schemas import (
     LocationKind,
     LocationOut,
     LocationPatch,
+    StockBalanceOut,
     TransferIn,
     TransferOut,
+    TransitLotBalanceOut,
     UserLocationsIn,
     UserLocationsOut,
 )
@@ -79,6 +81,16 @@ def set_user_locations(
     ids = service.set_user_locations(session, actor, user_id, body.location_ids)
     session.commit()
     return _scope(user_id, ids)
+
+
+@router.get("/stock", response_model=list[StockBalanceOut])
+def list_stock(user: DocViewer, session: SessionDep) -> list[StockBalanceOut]:
+    return [StockBalanceOut.model_validate(row.__dict__) for row in service.list_stock(session, user)]
+
+
+@router.get("/stock/in-transit", response_model=list[TransitLotBalanceOut])
+def list_in_transit_stock(user: DocViewer, session: SessionDep) -> list[TransitLotBalanceOut]:
+    return [TransitLotBalanceOut.model_validate(row.__dict__) for row in service.list_in_transit_stock(session, user)]
 
 
 # --- Transfers ------------------------------------------------------------------------------

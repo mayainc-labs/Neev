@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { LineGrid, scrollToLine, type LineColumn } from "@/components/erp/line-grid";
 import { QtyInput } from "@/components/erp/money-input";
 import { Notice } from "@/components/erp/notice";
-import { LocationPicker, VariantPicker } from "@/components/erp/pickers";
+import { ChoiceSelect, LocationPicker, VariantPicker } from "@/components/erp/pickers";
 import { Button } from "@/components/ui/button";
 import { Field, TextInput } from "@/components/ui/field";
 import type { ApiError } from "@/lib/api/client";
@@ -13,17 +13,27 @@ import { trimZeros } from "@/lib/decimal";
 import { todayIso } from "@/lib/format";
 import { errorLine } from "@/lib/line-errors";
 import { useIdempotencyKey } from "@/lib/use-idempotency-key";
+import { useLocationList } from "@/features/lookups/use-lookups";
+import { useTrip, useTrips } from "@/features/logistics/use-trips";
+
+import { useTransitStock } from "./use-stock";
 
 import { useTransferMutations, type Transfer, type TransferIn } from "./use-transfers";
 
-type Line = { variant_id: number | null; quantity: string };
-const newLine = (): Line => ({ variant_id: null, quantity: "" });
+type Line = { variant_id: number | null; quantity: string; lot_id: number | null };
+const newLine = (): Line => ({ variant_id: null, quantity: "", lot_id: null });
+const NONE = "";
 
 // Which header input an API code points at, so the message shows next to the input.
 const FIELD_OF_CODE: Record<string, string> = {
   same_location: "to",
   not_a_yard: "to",
   location_scope: "from",
+  transfer_trip_kind: "trip",
+  transfer_trip_cancelled: "trip",
+  transfer_trip_used: "trip",
+  transfer_trip_source: "from",
+  transfer_trip_target: "to",
 };
 
 /** The form of a stock transfer: new, or an edit of a draft or returned transfer. */
@@ -45,9 +55,15 @@ export function TransferForm({
   const [reason, setReason] = useState(transfer?.reason ?? "");
   const [lines, setLines] = useState<Line[]>(
     transfer
-      ? transfer.lines.map((l) => ({ variant_id: l.variant_id, quantity: trimZeros(l.quantity) }))
+      ? transfer.lines.map((l) => ({ variant_id: l.variant_id, quantity: trimZeros(l.quantity), lot_id: l.lot_id }))
       : [newLine()],
   );
+  const [tripId, setTripId] = useState<string>(transfer?.trip_id ? String(transfer.trip_id) : NONE);
+  const fromTrip = tripId !== NONE;
+  const trips = useTrips();
+  const trip = useTrip(fromTrip ? Number(tripId) : null);
+  const transitPlaces = useLocationList("in_transit");
+  const transit = useTransitStock();
   const [error, setError] = useState<ApiError | Error | null>(null);
   const [lineMessages, setLineMessages] = useState<Record<number, string>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -81,6 +97,7 @@ export function TransferForm({
     lines.forEach((l, i) => {
       if (l.variant_id === null) rowChecks[i] = "Choose an item.";
       else if (!l.quantity) rowChecks[i] = "Enter the quantity.";
+      else if (fromTrip && l.lot_id === null) rowChecks[i] = "Choose the lot in transit.";
     });
     setFieldErrors(checks);
     setLineMessages(rowChecks);
@@ -95,11 +112,42 @@ export function TransferForm({
       from_location_id: from!,
       to_location_id: to!,
       reason,
-      lines: lines.map((l) => ({ variant_id: l.variant_id!, quantity: l.quantity })),
+      trip_id: fromTrip ? Number(tripId) : null,
+      lines: lines.map((l) => ({ variant_id: l.variant_id!, quantity: l.quantity, lot_id: fromTrip ? l.lot_id : null })),
     };
     const done = { onSuccess: (saved: Transfer) => onSaved(saved.id), onError: fail };
     if (transfer) update.mutate({ id: transfer.id, body }, done);
     else create.mutate({ body, key: idem.key }, done);
+  };
+
+  // An open return trip fills the transfer: from in transit, to the trip's yard, with the trip's load.
+  const tripChoices = [
+    { value: NONE, label: "None: a move between yards" },
+    ...(trips.data ?? [])
+      .filter((t) => (t.kind === "return" && t.status === "open") || String(t.id) === tripId)
+      .map((t) => ({ value: String(t.id), label: `${t.number} · ${t.vehicle_number || "no vehicle"}` })),
+  ];
+  const lotsOf = (variantId: number | null) => (transit.data ?? []).filter((r) => r.variant_id === variantId);
+  const fillFromTrip = () => {
+    const t = trip.data;
+    if (!t) return;
+    const lots = transit.data ?? [];
+    const place = lots.find((r) => r.variant_id === t.lines[0]?.variant_id)?.location_id ?? transitPlaces.data?.[0]?.id ?? null;
+    setFrom(place);
+    setTo(t.return_location_id ?? null);
+    setLines(
+      t.lines.map((l) => {
+        const candidates = lots.filter((r) => r.variant_id === l.variant_id);
+        return {
+          variant_id: l.variant_id,
+          quantity: trimZeros(l.dispatched_quantity),
+          lot_id: candidates.length === 1 ? candidates[0].lot_id : null,
+        };
+      }),
+    );
+    if (!reason) setReason(`Load came back on ${t.number}`);
+    setLineMessages({});
+    setFieldErrors({});
   };
 
   const columns: LineColumn<Line>[] = [
@@ -130,6 +178,28 @@ export function TransferForm({
       ),
     },
   ];
+  if (fromTrip) {
+    columns.push({
+      key: "lot",
+      label: "Lot in transit",
+      width: "minmax(0, 1.4fr)",
+      cell: (l, i) => (
+        <ChoiceSelect<string>
+          bare
+          ariaLabel={`Lot in transit, line ${i + 1}`}
+          value={l.lot_id === null ? NONE : String(l.lot_id)}
+          onChange={(v) => setLine(i, { lot_id: v === NONE ? null : Number(v) })}
+          choices={[
+            { value: NONE, label: "Choose the lot" },
+            ...lotsOf(l.variant_id).map((r) => ({ value: String(r.lot_id), label: `Lot ${r.lot_id} · ${trimZeros(r.quantity)} left` })),
+            ...(l.lot_id !== null && !lotsOf(l.variant_id).some((r) => r.lot_id === l.lot_id)
+              ? [{ value: String(l.lot_id), label: `Lot ${l.lot_id}` }]
+              : []),
+          ]}
+        />
+      ),
+    });
+  }
 
   return (
     <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
@@ -144,8 +214,19 @@ export function TransferForm({
           <TextInput {...p} type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
         )}
       </Field>
+      <div className="flex flex-col gap-2">
+        <ChoiceSelect<string> label="From trip (a load that came back)" value={tripId} onChange={setTripId} choices={tripChoices} error={fieldErrors.trip} />
+        {fromTrip ? (
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-[13px] text-muted">Fill the places and items from the return trip, then check the counts.</p>
+            <Button variant="quiet" onClick={fillFromTrip} disabled={!trip.data || transit.isPending}>
+              Fill from trip
+            </Button>
+          </div>
+        ) : null}
+      </div>
       <div className="grid grid-cols-2 gap-3">
-        <LocationPicker mode="yard" label="From" value={from} onChange={setFrom} error={fieldErrors.from} />
+        <LocationPicker mode={fromTrip ? "in_transit" : "yard"} label="From" value={from} onChange={setFrom} error={fieldErrors.from} />
         <LocationPicker mode="yard" anyYard label="To" value={to} onChange={setTo} error={fieldErrors.to} />
       </div>
       <LineGrid

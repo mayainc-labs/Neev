@@ -38,6 +38,10 @@ class TripIn(BaseModel):
     eway_bill_number: str = Field(default="", max_length=20)
     eway_bill_valid_until: date | None = None
     notes: str = ""
+    # Only for kind "return".
+    return_of_trip_id: int | None = None
+    return_location_id: int | None = None
+    return_reason: str = Field(default="", max_length=500)
     lines: list[TripLineIn] = Field(min_length=1)
     charges: list[TripChargeIn] = []
 
@@ -67,6 +71,13 @@ class TripChargeOut(BaseModel):
     description: str
 
 
+class TripRefOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    number: str
+    status: TripStatus
+
+
 class TripListOut(BaseModel):
     """A row of the trip list, without lines and charges."""
 
@@ -79,6 +90,8 @@ class TripListOut(BaseModel):
     vehicle_number: str
     driver_name: str
     dispatch_date: date
+    return_of_trip_id: int | None
+    return_location_id: int | None
 
 
 class TripOut(TripListOut):
@@ -90,6 +103,9 @@ class TripOut(TripListOut):
     locked_by_type: str | None
     locked_by_id: int | None
     notes: str
+    return_reason: str
+    # For a trip that took a load to a customer: the return trips of it.
+    return_trips: list["TripRefOut"] = []
     lines: list[TripLineOut]
     charges: list[TripChargeOut]
     total_quantity: Decimal

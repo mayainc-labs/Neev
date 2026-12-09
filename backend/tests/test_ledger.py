@@ -13,8 +13,9 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError
 from app.modules.accounting.service import account_by_code, update_account
+from app.modules.inventory.service import create_location
 from app.modules.platform.models import FinancialYear
-from app.modules.platform.service import close_period, set_costing_pool
+from app.modules.platform.service import close_period, create_financial_year, set_costing_pool
 from app.posting import (
     JournalLineIn,
     LotIn,
@@ -200,6 +201,179 @@ def test_stock_value_is_kept_as_given(db_session: Session, world: LedgerWorld) -
     assert stock_value(db_session) == 0
 
 
+def test_pool_average_values_issues_and_sweeps_the_last_value(db_session: Session, world: LedgerWorld) -> None:
+    post(db_session, receipt(world, 50, amount="1000.00", pieces="100"), posting_date=DAY, posted_by=world.user.id)
+    post(db_session, receipt(world, 51, amount="2000.00", pieces="100"), posting_date=DAY, posted_by=world.user.id)
+
+    def issue(source_id: int, pieces: str, journal_value: str) -> None:
+        amount = Decimal(journal_value)
+        post(
+            db_session,
+            PostingBatch(
+                "test_voucher",
+                source_id,
+                journal_lines=[JournalLineIn("T-FRT", debit=amount), JournalLineIn("T-INV", credit=amount)],
+                stock_movements=[StockMovementIn(world.variant_id, world.location_id, -Decimal(pieces), None)],
+            ),
+            posting_date=DAY,
+            posted_by=world.user.id,
+        )
+
+    issue(52, "50", "750.00")
+    assert stock_on_hand(db_session, world.variant_id, world.location_id) == 150
+    assert stock_value(db_session) == Decimal("2250.00")
+    issue(53, "150", "2250.00")
+    assert stock_on_hand(db_session, world.variant_id, world.location_id) == 0
+    assert stock_value(db_session) == 0
+
+
+def test_pool_average_supplies_the_journal_amount(db_session: Session, world: LedgerWorld) -> None:
+    post(db_session, receipt(world, 80, amount="100.00", pieces="3"), posting_date=DAY, posted_by=world.user.id)
+    post(
+        db_session,
+        PostingBatch(
+            "test_voucher",
+            81,
+            journal_lines=[
+                JournalLineIn("T-FRT", stock_value_index=0, stock_value_side="debit"),
+                JournalLineIn("T-INV", stock_value_index=0, stock_value_side="credit"),
+            ],
+            stock_movements=[StockMovementIn(world.variant_id, world.location_id, Decimal(-1), None)],
+        ),
+        posting_date=DAY,
+        posted_by=world.user.id,
+    )
+    assert account_balance(db_session, "T-INV") == Decimal("66.67")
+    assert stock_value(db_session) == Decimal("66.67")
+
+
+def test_yard_issue_rejects_a_value_other_than_pool_average(db_session: Session, world: LedgerWorld) -> None:
+    post(db_session, receipt(world, 82, amount="100.00", pieces="10"), posting_date=DAY, posted_by=world.user.id)
+    with pytest.raises(PostingError, match="pool average"):
+        post(
+            db_session,
+            PostingBatch(
+                "test_voucher",
+                83,
+                journal_lines=[JournalLineIn("T-FRT", debit=Decimal(20)), JournalLineIn("T-INV", credit=Decimal(20))],
+                stock_movements=[StockMovementIn(world.variant_id, world.location_id, Decimal(-1), Decimal(-20))],
+            ),
+            posting_date=DAY,
+            posted_by=world.user.id,
+        )
+
+
+def test_transit_issue_checks_each_later_date(db_session: Session, world: LedgerWorld) -> None:
+    transit = create_location(db_session, world.user, {"code": "TR1", "name": "Transit", "kind": "in_transit"})
+    first = receipt(world, 84, amount="1000.00", pieces="100")
+    first.stock_movements[0] = StockMovementIn(
+        world.variant_id, transit.id, Decimal(100), Decimal(1000), new_lot=LotIn(DAY)
+    )
+    post(db_session, first, posting_date=DAY, posted_by=world.user.id)
+    lot_id = db_session.scalars(select(Lot.id)).one()
+
+    def movement(source_id: int, day: date, quantity: int) -> None:
+        value = Decimal(quantity * 10)
+        post(
+            db_session,
+            PostingBatch(
+                "test_voucher",
+                source_id,
+                journal_lines=[
+                    JournalLineIn("T-INV", debit=value) if quantity > 0 else JournalLineIn("T-FRT", debit=-value),
+                    JournalLineIn("T-SUP", credit=value) if quantity > 0 else JournalLineIn("T-INV", credit=-value),
+                ],
+                stock_movements=[
+                    StockMovementIn(world.variant_id, transit.id, Decimal(quantity), value, lot_id=lot_id)
+                ],
+            ),
+            posting_date=day,
+            posted_by=world.user.id,
+        )
+
+    movement(85, date(2026, 5, 12), -100)
+    movement(86, date(2026, 5, 13), 100)
+    with pytest.raises(PostingError, match="negative on"):
+        movement(87, date(2026, 5, 11), -50)
+
+
+def test_company_wide_average_uses_both_yards(db_session: Session, world: LedgerWorld) -> None:
+    set_costing_pool(db_session, world.user, world.year_id, "company_wide")
+    other = create_location(db_session, world.user, {"code": "Y2", "name": "Yard 2", "kind": "yard"})
+    post(db_session, receipt(world, 54, amount="1000.00", pieces="100"), posting_date=DAY, posted_by=world.user.id)
+    second = receipt(world, 55, amount="3000.00", pieces="100")
+    second.stock_movements[0] = StockMovementIn(world.variant_id, other.id, Decimal(100), Decimal(3000))
+    post(db_session, second, posting_date=DAY, posted_by=world.user.id)
+    post(
+        db_session,
+        PostingBatch(
+            "test_voucher",
+            56,
+            journal_lines=[JournalLineIn("T-FRT", debit=Decimal(1000)), JournalLineIn("T-INV", credit=Decimal(1000))],
+            stock_movements=[StockMovementIn(world.variant_id, world.location_id, Decimal(-50), None)],
+        ),
+        posting_date=DAY,
+        posted_by=world.user.id,
+    )
+    assert stock_value(db_session) == Decimal("3000.00")
+
+
+def test_back_date_checks_later_company_wide_issue(db_session: Session, world: LedgerWorld) -> None:
+    other = create_location(db_session, world.user, {"code": "Y3", "name": "Yard 3", "kind": "yard"})
+    first = receipt(world, 88, amount="1000.00", pieces="100")
+    first.stock_movements[0] = StockMovementIn(world.variant_id, other.id, Decimal(100), Decimal(1000))
+    post(db_session, first, posting_date=DAY, posted_by=world.user.id)
+    next_year = create_financial_year(db_session, world.user, 2027)
+    set_costing_pool(db_session, world.user, next_year.id, "company_wide")
+    post(
+        db_session,
+        PostingBatch(
+            "test_voucher",
+            89,
+            journal_lines=[
+                JournalLineIn("T-FRT", stock_value_index=0, stock_value_side="debit"),
+                JournalLineIn("T-INV", stock_value_index=0, stock_value_side="credit"),
+            ],
+            stock_movements=[StockMovementIn(world.variant_id, other.id, Decimal(-10), None)],
+        ),
+        posting_date=date(2027, 4, 10),
+        posted_by=world.user.id,
+    )
+    with pytest.raises(PostingError, match="cost-forward"):
+        post(db_session, receipt(world, 90), posting_date=date(2026, 5, 11), posted_by=world.user.id)
+
+
+def test_stock_issue_checks_posting_date_and_back_date(db_session: Session, world: LedgerWorld) -> None:
+    later = date(2026, 5, 15)
+    post(db_session, receipt(world, 57), posting_date=later, posted_by=world.user.id)
+    with pytest.raises(PostingError, match="on hand"):
+        post(
+            db_session,
+            PostingBatch(
+                "test_voucher",
+                58,
+                journal_lines=[JournalLineIn("T-FRT", debit=Decimal(18)), JournalLineIn("T-INV", credit=Decimal(18))],
+                stock_movements=[StockMovementIn(world.variant_id, world.location_id, Decimal(-1), None)],
+            ),
+            posting_date=DAY,
+            posted_by=world.user.id,
+        )
+    post(db_session, receipt(world, 59), posting_date=DAY, posted_by=world.user.id)
+    post(
+        db_session,
+        PostingBatch(
+            "test_voucher",
+            60,
+            journal_lines=[JournalLineIn("T-FRT", debit=Decimal(18)), JournalLineIn("T-INV", credit=Decimal(18))],
+            stock_movements=[StockMovementIn(world.variant_id, world.location_id, Decimal(-1), None)],
+        ),
+        posting_date=later,
+        posted_by=world.user.id,
+    )
+    with pytest.raises(PostingError, match="later date"):
+        post(db_session, receipt(world, 61), posting_date=date(2026, 5, 12), posted_by=world.user.id)
+
+
 def test_reversal_works_after_master_data_is_inactive(db_session: Session, world: LedgerWorld) -> None:
     post(db_session, receipt(world, 21), posting_date=DAY, posted_by=world.user.id)
     update_account(db_session, world.user, account_by_code(db_session, "T-INV").id, {"active": False})
@@ -231,7 +405,7 @@ def test_stock_and_lots_do_not_go_below_zero(db_session: Session, world: LedgerW
         post(db_session, issue(24, "101"), posting_date=DAY, posted_by=world.user.id)
     post(db_session, issue(25, "60"), posting_date=DAY, posted_by=world.user.id)
     # The receipt cannot be reversed now: 60 of its 100 pieces are issued.
-    with pytest.raises(PostingError, match="on hand"):
+    with pytest.raises(PostingError, match="later stock issue"):
         reverse(db_session, "test_voucher", 23, posting_date=DAY, posted_by=world.user.id, reason="Too late")
 
 

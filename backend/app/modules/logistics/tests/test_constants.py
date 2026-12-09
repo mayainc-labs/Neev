@@ -10,4 +10,4 @@ def test_rate_bases_match_the_literal() -> None:
 
 def test_trip_kinds_match_the_literal() -> None:
     assert TRIP_KINDS == get_args(TripKind)
-    assert set(TRIP_KINDS) == {"purchase", "direct", "transfer", "outbound"}
+    assert set(TRIP_KINDS) == {"purchase", "direct", "transfer", "outbound", "return"}

@@ -16,7 +16,16 @@ from app.core.config import business_today
 from app.core.errors import BusinessRuleError, NotFoundError, PermissionDeniedError
 from app.modules.catalog import Variant
 from app.modules.inventory.models import Adjustment, AdjustmentLine, Location, Transfer, TransferLine
+from app.modules.inventory.posting import adjustment_batch, lot_costs, transfer_batch
 from app.modules.inventory.service import get_location, user_location_ids
+from app.modules.logistics import (
+    Trip,
+    get_trip,
+    lock_trip,
+    register_return_location_check,
+    register_trip_guard,
+    unlock_trip,
+)
 from app.modules.platform import (
     CurrentUser,
     Decision,
@@ -32,6 +41,7 @@ from app.modules.platform import (
     snapshot,
     submit_for_approval,
 )
+from app.posting import post
 
 TRANSFER = "stock_transfer"
 ADJUSTMENT = "stock_adjustment"
@@ -43,6 +53,7 @@ ADJUSTMENT_FLAG_QUANTITY = Decimal("500")
 FLAG_BACKDATED = "back_dated"
 FLAG_LARGE = "large_adjustment"
 EDITABLE = ("draft", "returned")
+DEAD = ("cancelled", "rejected")
 NEGATIVE_KINDS = ("damage", "breakage", "shortage")
 
 register_document_types(
@@ -122,7 +133,7 @@ def _check_editable(doc: Transfer | Adjustment) -> None:
 # --- Transfers ------------------------------------------------------------------------------
 
 
-def _check_transfer(session: Session, user: CurrentUser, data: dict[str, Any]) -> None:
+def _check_transfer(session: Session, user: CurrentUser, data: dict[str, Any], transfer_id: int | None = None) -> None:
     if not data["lines"]:
         raise BusinessRuleError("no_lines", "Add at least one line")
     if data["from_location_id"] == data["to_location_id"]:
@@ -147,6 +158,48 @@ def _check_transfer(session: Session, user: CurrentUser, data: dict[str, Any]) -
                 raise BusinessRuleError("lot_variant", f"Line {number}: the lot is of another item")
         elif lot_id is not None:
             raise BusinessRuleError("lot_not_allowed", f"Line {number}: only stock from in transit has a lot")
+    if data.get("trip_id") is not None:
+        _check_return_trip(session, data, source, target, transfer_id)
+
+
+def _check_return_trip(
+    session: Session, data: dict[str, Any], source: Location, target: Location, transfer_id: int | None
+) -> None:
+    """A transfer from a return trip takes the refused load from in transit to the trip's yard."""
+    trip = get_trip(session, data["trip_id"])
+    if trip.kind != "return":
+        raise BusinessRuleError("transfer_trip_kind", f"Trip {trip.number} is not a return trip")
+    if trip.status == "cancelled":
+        raise BusinessRuleError("transfer_trip_cancelled", f"Trip {trip.number} is cancelled")
+    if source.kind != "in_transit":
+        raise BusinessRuleError("transfer_trip_source", "A load that comes back is taken from the in transit location")
+    if target.id != trip.return_location_id:
+        raise BusinessRuleError("transfer_trip_target", f"Trip {trip.number} brings the load to another yard")
+    other = session.scalar(
+        select(Transfer.number).where(
+            Transfer.trip_id == trip.id,
+            Transfer.status.not_in(DEAD),
+            Transfer.id != (transfer_id or 0),
+        )
+    )
+    if other is not None:
+        raise BusinessRuleError("transfer_trip_used", f"Trip {trip.number} already has the transfer {other}")
+    on_trip: dict[int, Decimal] = {}
+    for line in trip.lines:
+        on_trip[line.variant_id] = on_trip.get(line.variant_id, Decimal(0)) + line.dispatched_quantity
+    asked: dict[int, Decimal] = {}
+    for line in data["lines"]:
+        asked[line["variant_id"]] = asked.get(line["variant_id"], Decimal(0)) + line["quantity"]
+    for variant_id, quantity in asked.items():
+        if variant_id not in on_trip:
+            raise BusinessRuleError(
+                "transfer_trip_item", f"{_variant_name(session, variant_id)} is not on trip {trip.number}"
+            )
+        if quantity > on_trip[variant_id]:
+            raise BusinessRuleError(
+                "transfer_trip_quantity",
+                f"{_variant_name(session, variant_id)}: trip {trip.number} brings back only {_q(on_trip[variant_id])}",
+            )
 
 
 def _transfer_lines(data: dict[str, Any]) -> list[TransferLine]:
@@ -164,6 +217,7 @@ def create_transfer(session: Session, user: CurrentUser, data: dict[str, Any]) -
         from_location_id=data["from_location_id"],
         to_location_id=data["to_location_id"],
         reason=data["reason"],
+        trip_id=data.get("trip_id"),
         status="draft",
         created_by=user.id,
     )
@@ -208,9 +262,9 @@ def update_transfer(session: Session, user: CurrentUser, transfer_id: int, data:
     transfer = get_transfer(session, user, transfer_id, lock=True)
     _check_editable(transfer)
     _require_scope(session, user, transfer.from_location_id)
-    _check_transfer(session, user, data)
+    _check_transfer(session, user, data, transfer.id)
     before = _doc_snapshot(transfer)
-    for name in ("transfer_date", "from_location_id", "to_location_id", "reason"):
+    for name in ("transfer_date", "from_location_id", "to_location_id", "reason", "trip_id"):
         setattr(transfer, name, data[name])
     transfer.lines.clear()
     session.flush()  # delete the old lines before the new ones use the same line numbers
@@ -228,9 +282,13 @@ def submit_transfer(session: Session, user: CurrentUser, transfer_id: int) -> Tr
     data = {
         "from_location_id": source.id,
         "to_location_id": target.id,
+        "trip_id": transfer.trip_id,
         "lines": [{"variant_id": ln.variant_id, "quantity": ln.quantity, "lot_id": ln.lot_id} for ln in transfer.lines],
     }
-    _check_transfer(session, user, data)  # the locations and items can change after the save
+    _check_transfer(session, user, data, transfer.id)  # the locations and items can change after the save
+    if transfer.trip_id is not None:
+        # The return trip stays locked while the transfer waits and after approval.
+        lock_trip(session, user, transfer.trip_id, by_type=TRANSFER, by_id=transfer.id)
     flag = _flag(session, transfer.transfer_date, [])
     lines = [{"label": _variant_name(session, ln.variant_id), "quantity": str(ln.quantity)} for ln in transfer.lines]
     submit_for_approval(
@@ -293,12 +351,17 @@ def _check_adjustment(session: Session, user: CurrentUser, data: dict[str, Any])
     kind = data["reason_kind"]
     for number, line in enumerate(data["lines"], start=1):
         quantity = line["quantity"]
+        unit_cost = line.get("unit_cost")
         if quantity == 0:
             raise BusinessRuleError("quantity", f"Line {number}: the quantity must not be zero")
         if kind in NEGATIVE_KINDS and quantity > 0:
             raise BusinessRuleError("sign", f"Line {number}: a {kind} takes stock out. Use a negative quantity")
         if kind == "excess" and quantity < 0:
             raise BusinessRuleError("sign", f"Line {number}: an excess puts stock in. Use a positive quantity")
+        if quantity > 0 and (unit_cost is None or unit_cost < 0):
+            raise BusinessRuleError("unit_cost", f"Line {number}: stock that goes in needs a documented unit cost")
+        if quantity < 0 and unit_cost is not None:
+            raise BusinessRuleError("unit_cost", f"Line {number}: stock that goes out uses the pool cost")
         _check_variant(session, line["variant_id"])
 
 
@@ -392,7 +455,9 @@ def submit_adjustment(session: Session, user: CurrentUser, adjustment_id: int) -
         "reason": adjustment.reason,
         "reason_kind": adjustment.reason_kind,
         "location_id": adjustment.location_id,
-        "lines": [{"variant_id": ln.variant_id, "quantity": ln.quantity} for ln in adjustment.lines],
+        "lines": [
+            {"variant_id": ln.variant_id, "quantity": ln.quantity, "unit_cost": ln.unit_cost} for ln in adjustment.lines
+        ],
     }
     _check_adjustment(session, user, data)
     lines = [{"label": _variant_name(session, ln.variant_id), "quantity": str(ln.quantity)} for ln in adjustment.lines]
@@ -456,10 +521,29 @@ class _Handler:
         request = latest_request(session, self.document_type, document_id)
         # A pending document cannot change, so the flag from the submit is still true.
         # Re-reading it would make a back-date flag change from day to day.
-        return DocumentState(Decimal(0), request.flag if request else "")
+        return DocumentState(Decimal(0), request.flag if request else "", director_only=True)
 
     def post(self, session: Session, document_id: int, approver: CurrentUser) -> None:
         doc = _lock(session, self.model, document_id)
+        if isinstance(doc, Transfer):
+            source = get_location(session, doc.from_location_id)
+            target = get_location(session, doc.to_location_id)
+            post(
+                session,
+                transfer_batch(doc, source, target, lot_costs(session, source)),
+                posting_date=doc.transfer_date,
+                posted_by=approver.id,
+                memo=doc.number,
+            )
+        else:
+            location = get_location(session, doc.location_id)
+            post(
+                session,
+                adjustment_batch(doc, location),
+                posting_date=doc.adjustment_date,
+                posted_by=approver.id,
+                memo=doc.number,
+            )
         doc.status = "approved"
         session.flush()
         _audit(
@@ -471,6 +555,8 @@ class _Handler:
         if decision == "approved":
             return  # post() did it
         doc = _lock(session, self.model, document_id)
+        if isinstance(doc, Transfer) and doc.trip_id is not None:
+            unlock_trip(session, "approval", doc.trip_id, by_type=TRANSFER, by_id=doc.id)
         doc.status = decision
         doc.return_reason = reason if decision == "returned" else ""
         session.flush()
@@ -482,3 +568,29 @@ class _Handler:
 
 register_approval_handler(TRANSFER, _Handler(Transfer, TRANSFER, "transfer"))
 register_approval_handler(ADJUSTMENT, _Handler(Adjustment, ADJUSTMENT, "adjustment"))
+
+
+# --- Return trips ---------------------------------------------------------------------------
+
+
+def _check_return_location(session: Session, user: CurrentUser, location_id: int) -> None:
+    """Logistics calls this for the yard of a return trip."""
+    location = _active_location(session, location_id)
+    if location.kind != "yard":
+        raise BusinessRuleError("return_location_kind", f"{location.name} is not a yard")
+    _require_scope(session, user, location.id)
+
+
+def _trip_guard(
+    session: Session, trip: Trip, action: str, removed_line_ids: frozenset[int], removed_charge_ids: frozenset[int]
+) -> None:
+    """A return trip with a live transfer cannot be cancelled."""
+    if action != "cancel":
+        return
+    live = session.scalar(select(Transfer.number).where(Transfer.trip_id == trip.id, Transfer.status.not_in(DEAD)))
+    if live is not None:
+        raise BusinessRuleError("trip_has_transfer", f"Trip {trip.number} has the transfer {live}. Cancel it first")
+
+
+register_return_location_check(_check_return_location)
+register_trip_guard(_trip_guard)

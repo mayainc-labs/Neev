@@ -19,6 +19,7 @@ from app.modules.logistics.schemas import (
     TripLineOut,
     TripListOut,
     TripOut,
+    TripRefOut,
 )
 from app.modules.platform import CurrentUser, IdempotencyHeader, require_permission, run_once
 
@@ -42,6 +43,8 @@ def _out(session: Session, trip: Trip) -> TripOut:
         locked_by_type=trip.locked_by_type,
         locked_by_id=trip.locked_by_id,
         notes=trip.notes,
+        return_reason=trip.return_reason,
+        return_trips=[TripRefOut.model_validate(x) for x in service.return_trips_of(session, trip.id)],
         lines=[TripLineOut.model_validate(x) for x in trip.lines],
         charges=[TripChargeOut.model_validate(x) for x in trip.charges],
         total_quantity=t.quantity,

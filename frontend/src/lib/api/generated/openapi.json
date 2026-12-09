@@ -3635,6 +3635,66 @@
         }
       }
     },
+    "/api/v1/inventory/stock": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "List Stock",
+        "operationId": "list_stock_api_v1_inventory_stock_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StockBalanceOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Stock Api V1 Inventory Stock Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/inventory/stock/in-transit": {
+      "get": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "List In Transit Stock",
+        "operationId": "list_in_transit_stock_api_v1_inventory_stock_in_transit_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TransitLotBalanceOut"
+                  },
+                  "type": "array",
+                  "title": "Response List In Transit Stock Api V1 Inventory Stock In Transit Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
     "/api/v1/inventory/transfers": {
       "get": {
         "tags": [
@@ -6388,7 +6448,8 @@
                     "purchase",
                     "direct",
                     "transfer",
-                    "outbound"
+                    "outbound",
+                    "return"
                   ],
                   "type": "string"
                 },
@@ -6981,6 +7042,21 @@
             ],
             "title": "Quantity",
             "description": "Signed. Minus takes stock out, plus puts stock in. Not zero"
+          },
+          "unit_cost": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Cost",
+            "description": "Documented cost per unit for stock that goes in"
           }
         },
         "type": "object",
@@ -7003,13 +7079,25 @@
           "quantity": {
             "type": "string",
             "title": "Quantity"
+          },
+          "unit_cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Cost"
           }
         },
         "type": "object",
         "required": [
           "line_no",
           "variant_id",
-          "quantity"
+          "quantity",
+          "unit_cost"
         ],
         "title": "AdjustmentLineOut"
       },
@@ -12217,6 +12305,29 @@
         "type": "object",
         "title": "SitePatch"
       },
+      "StockBalanceOut": {
+        "properties": {
+          "variant_id": {
+            "type": "integer",
+            "title": "Variant Id"
+          },
+          "location_id": {
+            "type": "integer",
+            "title": "Location Id"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variant_id",
+          "location_id",
+          "quantity"
+        ],
+        "title": "StockBalanceOut"
+      },
       "TransferIn": {
         "properties": {
           "transfer_date": {
@@ -12236,6 +12347,18 @@
             "type": "string",
             "title": "Reason",
             "default": ""
+          },
+          "trip_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trip Id",
+            "description": "A return trip: the transfer takes its load from in transit"
           },
           "lines": {
             "items": {
@@ -12369,6 +12492,17 @@
             "type": "string",
             "title": "Return Reason"
           },
+          "trip_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Trip Id"
+          },
           "lines": {
             "items": {
               "$ref": "#/components/schemas/TransferLineOut"
@@ -12387,9 +12521,43 @@
           "status",
           "reason",
           "return_reason",
+          "trip_id",
           "lines"
         ],
         "title": "TransferOut"
+      },
+      "TransitLotBalanceOut": {
+        "properties": {
+          "variant_id": {
+            "type": "integer",
+            "title": "Variant Id"
+          },
+          "location_id": {
+            "type": "integer",
+            "title": "Location Id"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "lot_id": {
+            "type": "integer",
+            "title": "Lot Id"
+          },
+          "landed_unit_cost": {
+            "type": "string",
+            "title": "Landed Unit Cost"
+          }
+        },
+        "type": "object",
+        "required": [
+          "variant_id",
+          "location_id",
+          "quantity",
+          "lot_id",
+          "landed_unit_cost"
+        ],
+        "title": "TransitLotBalanceOut"
       },
       "TripCancelIn": {
         "properties": {
@@ -12566,7 +12734,8 @@
               "purchase",
               "direct",
               "transfer",
-              "outbound"
+              "outbound",
+              "return"
             ],
             "title": "Kind"
           },
@@ -12641,6 +12810,34 @@
           "notes": {
             "type": "string",
             "title": "Notes",
+            "default": ""
+          },
+          "return_of_trip_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Of Trip Id"
+          },
+          "return_location_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Location Id"
+          },
+          "return_reason": {
+            "type": "string",
+            "maxLength": 500,
+            "title": "Return Reason",
             "default": ""
           },
           "lines": {
@@ -12750,7 +12947,8 @@
               "purchase",
               "direct",
               "transfer",
-              "outbound"
+              "outbound",
+              "return"
             ],
             "title": "Kind"
           },
@@ -12786,6 +12984,28 @@
             "type": "string",
             "format": "date",
             "title": "Dispatch Date"
+          },
+          "return_of_trip_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Of Trip Id"
+          },
+          "return_location_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Location Id"
           }
         },
         "type": "object",
@@ -12797,7 +13017,9 @@
           "transporter_party_id",
           "vehicle_number",
           "driver_name",
-          "dispatch_date"
+          "dispatch_date",
+          "return_of_trip_id",
+          "return_location_id"
         ],
         "title": "TripListOut",
         "description": "A row of the trip list, without lines and charges."
@@ -12818,7 +13040,8 @@
               "purchase",
               "direct",
               "transfer",
-              "outbound"
+              "outbound",
+              "return"
             ],
             "title": "Kind"
           },
@@ -12854,6 +13077,28 @@
             "type": "string",
             "format": "date",
             "title": "Dispatch Date"
+          },
+          "return_of_trip_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Of Trip Id"
+          },
+          "return_location_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Location Id"
           },
           "vehicle_id": {
             "anyOf": [
@@ -12923,6 +13168,18 @@
             "type": "string",
             "title": "Notes"
           },
+          "return_reason": {
+            "type": "string",
+            "title": "Return Reason"
+          },
+          "return_trips": {
+            "items": {
+              "$ref": "#/components/schemas/TripRefOut"
+            },
+            "type": "array",
+            "title": "Return Trips",
+            "default": []
+          },
           "lines": {
             "items": {
               "$ref": "#/components/schemas/TripLineOut"
@@ -12960,6 +13217,8 @@
           "vehicle_number",
           "driver_name",
           "dispatch_date",
+          "return_of_trip_id",
+          "return_location_id",
           "vehicle_id",
           "driver_id",
           "eway_bill_number",
@@ -12968,6 +13227,7 @@
           "locked_by_type",
           "locked_by_id",
           "notes",
+          "return_reason",
           "lines",
           "charges",
           "total_quantity",
@@ -12975,6 +13235,34 @@
           "total_charges"
         ],
         "title": "TripOut"
+      },
+      "TripRefOut": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "locked",
+              "cancelled"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "status"
+        ],
+        "title": "TripRefOut"
       },
       "UnitIn": {
         "properties": {

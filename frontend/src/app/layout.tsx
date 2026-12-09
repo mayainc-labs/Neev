@@ -13,15 +13,21 @@ const mono = Roboto_Mono({ subsets: ["latin"], variable: "--font-roboto-mono" })
 export const metadata: Metadata = {
   title: "Neev",
   description: "Neev: purchase, trucks, stock, and approvals for building-material suppliers",
+  icons: { icon: { url: "/assets/logo.svg", type: "image/svg+xml" } },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const page = (
+  return (
     <html lang="en-IN" className={`${flex.variable} ${mono.variable}`}>
       <body>
-        <QueryProvider>{children}</QueryProvider>
+        {DESIGN_PREVIEW ? (
+          <QueryProvider>{children}</QueryProvider>
+        ) : (
+          <ClerkProvider>
+            <QueryProvider>{children}</QueryProvider>
+          </ClerkProvider>
+        )}
       </body>
     </html>
   );
-  return DESIGN_PREVIEW ? page : <ClerkProvider>{page}</ClerkProvider>;
 }

@@ -91,6 +91,7 @@ class StockMovement(Base):
         CheckConstraint("unit_cost >= 0", name="unit_cost"),
         CheckConstraint("value * quantity >= 0", name="value_sign"),
         Index("ix_led_stock_movements_variant_location", "variant_id", "location_id"),
+        Index("ix_led_stock_movements_variant_location_date", "variant_id", "location_id", "posting_date"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)

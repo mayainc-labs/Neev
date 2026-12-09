@@ -47,6 +47,8 @@ def test_dev_sign_in_works_only_with_every_condition(
     # Not local.
     monkeypatch.setattr(get_settings(), "app_env", "production")
     assert local_client.get(me, headers={"X-Dev-User": DEV}).status_code == 401
+    monkeypatch.setattr(get_settings(), "app_env", "demo")
+    assert local_client.get(me, headers={"X-Dev-User": DEV}).status_code == 401
 
 
 def test_dev_sign_in_refuses_a_disabled_user(dev_settings: None, local_client: TestClient, db_session: Session) -> None:
@@ -99,6 +101,13 @@ def test_approval_type_labels_are_plural() -> None:
     assert labels["trip"] == "Trips"
 
 
+def test_sample_demo_environment_can_seed_showcase(
+    dev_settings: None, db_session: Session, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(get_settings(), "app_env", "demo")
+    assert "Showcase data is ready" in showcase.seed(db_session, DEV)
+
+
 def test_seed_showcase_makes_five_weeks_of_history_and_open_items(dev_settings: None, db_session: Session) -> None:
     message = showcase.seed(db_session, "director@example.test")
     assert "Showcase data is ready" in message
@@ -110,9 +119,9 @@ def test_seed_showcase_makes_five_weeks_of_history_and_open_items(dev_settings: 
     def rows(sql: str) -> list[tuple[object, ...]]:
         return [tuple(r) for r in db_session.execute(text(sql)).all()]
 
-    # Nothing posts, and the fake demo type is not used.
-    assert count("SELECT count(*) FROM led_journal_entries") == 0
-    assert count("SELECT count(*) FROM led_stock_movements") == 0
+    # Approved documents post stock and journal rows.
+    assert count("SELECT count(*) FROM led_journal_entries") > 0
+    assert count("SELECT count(*) FROM led_stock_movements") > 0
     assert count("SELECT count(*) FROM plat_approval_requests WHERE document_type = 'demo_document'") == 0
 
     users = dict(
@@ -156,7 +165,7 @@ def test_seed_showcase_makes_five_weeks_of_history_and_open_items(dev_settings: 
     assert count("SELECT count(*) FROM pur_bills WHERE status = 'draft'") == 1
     assert count("SELECT count(*) FROM pur_bills WHERE status = 'approved'") == 4
     assert count("SELECT count(*) FROM pur_bills WHERE igst > 0") == 2
-    assert count("SELECT count(*) FROM pur_bill_lines WHERE difference <> 0") >= 2
+    assert count("SELECT count(*) FROM pur_bill_lines WHERE difference <> 0") >= 1
     assert count("SELECT count(*) FROM inv_transfers WHERE status = 'approved'") == 2
     assert count("SELECT count(*) FROM inv_adjustments WHERE status = 'approved' AND reason_kind = 'breakage'") == 1
 

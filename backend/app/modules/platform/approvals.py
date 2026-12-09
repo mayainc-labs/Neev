@@ -36,6 +36,7 @@ class DocumentState:
 
     amount: Decimal
     flag: str = ""
+    director_only: bool = False
 
 
 class ApprovalHandler(Protocol):
@@ -186,6 +187,8 @@ def approve(
     handler = _handler(request.document_type)
     # The checks use the document as it is now, not as it was at submit.
     state = handler.validate(session, request.document_id)
+    if state.director_only and not director:
+        raise PermissionDeniedError(f"{request.number} needs a director because its stock value is not known yet")
     if state.amount != request.amount or state.flag != request.flag:
         raise BusinessRuleError("changed", f"{request.number} changed after it was submitted. Submit it again")
     if not can_approve_amount(session, user.id, request.document_type, state.amount):

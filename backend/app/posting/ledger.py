@@ -5,7 +5,7 @@ This package must not import app.modules (layer rule). It reads the tables of ot
 plat_financial_years.first_posting_at (decision D1: the costing pool is fixed after the first posting).
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from decimal import Decimal
 
@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.errors import BusinessRuleError
+from app.core.money import money
 from app.posting.engine import JournalLineIn, PostingBatch, StockMovementIn
 from app.posting.models import JournalEntry, JournalLine, Lot, StockMovement
 
@@ -36,6 +37,22 @@ class PostedEntry:
     is_reversal: bool
     journal_line_count: int
     stock_movement_count: int
+
+
+@dataclass(frozen=True)
+class StockBalance:
+    variant_id: int
+    location_id: int
+    quantity: Decimal
+
+
+@dataclass(frozen=True)
+class TransitLotBalance:
+    lot_id: int
+    variant_id: int
+    location_id: int
+    quantity: Decimal
+    landed_unit_cost: Decimal
 
 
 def _open_period(session: Session, day: date) -> tuple[int, int]:
@@ -106,12 +123,120 @@ def _check_refs(session: Session, batch: PostingBatch, *, reversal: bool) -> Non
                 raise PostingError("lot", f"Lot {m.lot_id} is not a lot of variant {m.product_variant_id}")
 
 
-def _check_stock_levels(session: Session, movements: list[StockMovementIn]) -> None:
-    """No stock and no lot goes below zero (fail closed: no approved rule permits negative stock).
+def _location_kinds(session: Session, movements: list[StockMovementIn]) -> dict[int, str]:
+    ids = sorted({m.location_id for m in movements})
+    if not ids:
+        return {}
+    rows = session.execute(text("SELECT id, kind FROM inv_locations WHERE id = ANY(:ids)"), {"ids": ids})
+    return {row.id: row.kind for row in rows}
 
-    Advisory locks serialise the movements of one (variant, location) and of one lot, so two
-    issues at the same time cannot both pass the check. Keys are taken in a fixed order.
-    """
+
+def _costing_pool(session: Session, year_id: int) -> str:
+    # Lock the year before its first posting. A concurrent pool change waits for this transaction.
+    row = session.execute(
+        text("SELECT start_date, costing_pool FROM plat_financial_years WHERE id = :id FOR UPDATE"), {"id": year_id}
+    ).one()
+    pool = row.costing_pool
+    if pool not in ("per_location", "company_wide"):
+        raise PostingError("costing_pool", "The financial year has no valid costing pool")
+    previous = session.scalar(
+        text(
+            "SELECT costing_pool FROM plat_financial_years WHERE start_date < :start ORDER BY start_date DESC LIMIT 1"
+        ),
+        {"start": row.start_date},
+    )
+    if previous == "company_wide" and pool == "per_location":
+        stock_left = session.scalar(
+            text(
+                "SELECT EXISTS (SELECT 1 FROM led_stock_movements AS m "
+                "JOIN inv_locations AS l ON l.id = m.location_id "
+                "WHERE l.kind = 'yard' AND m.posting_date < :start "
+                "GROUP BY m.variant_id, m.location_id HAVING SUM(m.quantity) <> 0)"
+            ),
+            {"start": row.start_date},
+        )
+        if stock_left:
+            raise PostingError(
+                "costing_pool_rebase", "Stock remains from a company-wide pool. A per-location pool needs a rebase"
+            )
+    return str(pool)
+
+
+def _pool_key(movement: StockMovementIn, kinds: dict[int, str], costing_pool: str) -> tuple[int, int] | None:
+    if kinds[movement.location_id] != "yard":
+        return None
+    return (movement.product_variant_id, movement.location_id if costing_pool == "per_location" else 0)
+
+
+def _lock_stock_keys(
+    session: Session, movements: list[StockMovementIn], kinds: dict[int, str], costing_pool: str
+) -> None:
+    """Lock every touched physical location, costing pool, and lot in one fixed order."""
+    keys = {(m.product_variant_id, m.location_id) for m in movements}
+    keys.update(key for m in movements if (key := _pool_key(m, kinds, costing_pool)) is not None)
+    keys.update((m.product_variant_id, 0) for m in movements if kinds[m.location_id] == "yard")
+    keys.update((-1, m.lot_id) for m in movements if m.lot_id is not None)
+    for first, second in sorted(keys):
+        session.execute(text("SELECT pg_advisory_xact_lock(:a, :b)"), {"a": first, "b": second})
+
+
+def _pool_balance(session: Session, key: tuple[int, int], day: date) -> tuple[Decimal, Decimal]:
+    variant_id, location_id = key
+    row = session.execute(
+        text(
+            "SELECT COALESCE(SUM(m.quantity), 0) AS quantity, COALESCE(SUM(m.value), 0) AS value "
+            "FROM led_stock_movements AS m JOIN inv_locations AS l ON l.id = m.location_id "
+            "WHERE m.variant_id = :variant AND l.kind = 'yard' AND m.posting_date <= :day "
+            "AND (:location = 0 OR m.location_id = :location)"
+        ),
+        {"variant": variant_id, "location": location_id, "day": day},
+    ).one()
+    return Decimal(row.quantity), Decimal(row.value)
+
+
+def _latest_pool_issue(
+    session: Session, key: tuple[int, int], *, after_date: date, after_entry_id: int | None = None
+) -> bool:
+    variant_id, location_id = key
+    return bool(
+        session.scalar(
+            text(
+                "SELECT EXISTS (SELECT 1 FROM led_stock_movements AS m "
+                "JOIN inv_locations AS l ON l.id = m.location_id "
+                "JOIN plat_periods AS p ON m.posting_date BETWEEN p.start_date AND p.end_date "
+                "JOIN plat_financial_years AS y ON y.id = p.financial_year_id "
+                "WHERE m.variant_id = :variant AND l.kind = 'yard' AND m.quantity < 0 "
+                "AND (:location = 0 OR m.location_id = :location OR y.costing_pool = 'company_wide') "
+                "AND (m.posting_date > :day OR "
+                "(CAST(:entry_id AS BIGINT) IS NOT NULL AND m.posting_date = :day "
+                "AND m.entry_id > CAST(:entry_id AS BIGINT))))"
+            ),
+            {"variant": variant_id, "location": location_id, "day": after_date, "entry_id": after_entry_id},
+        )
+    )
+
+
+def _check_pool_dates(
+    session: Session,
+    movements: list[StockMovementIn],
+    kinds: dict[int, str],
+    costing_pool: str,
+    posting_date: date,
+    reverses: JournalEntry | None,
+) -> None:
+    keys = {_pool_key(m, kinds, costing_pool) for m in movements}
+    for key in sorted(k for k in keys if k is not None):
+        if _latest_pool_issue(session, key, after_date=posting_date):
+            raise PostingError("back_dated_stock", "Post on a later date, or wait for cost-forward in Phase 3")
+    if reverses is not None:
+        receipt_keys = {_pool_key(m, kinds, costing_pool) for m in movements if m.quantity < 0}
+        for key in sorted(k for k in receipt_keys if k is not None):
+            if _latest_pool_issue(session, key, after_date=reverses.posting_date, after_entry_id=reverses.id):
+                raise PostingError("later_pool_issue", "This receipt has a later stock issue in its costing pool")
+
+
+def _check_stock_levels(session: Session, movements: list[StockMovementIn], posting_date: date) -> None:
+    """No stock or lot goes below zero on the posting date or with all current entries."""
     out: dict[tuple[int, int], Decimal] = {}
     lots: dict[int, Decimal] = {}
     for m in movements:
@@ -122,22 +247,120 @@ def _check_stock_levels(session: Session, movements: list[StockMovementIn]) -> N
     for (variant_id, location_id), change in sorted(out.items()):
         if change >= 0:
             continue
-        session.execute(text("SELECT pg_advisory_xact_lock(:a, :b)"), {"a": variant_id, "b": location_id})
-        on_hand = stock_on_hand(session, variant_id, location_id)
-        if on_hand + change < 0:
-            raise PostingError(
-                "negative_stock",
-                f"Variant {variant_id} at location {location_id}: {on_hand} on hand, {-change} needed",
-            )
+        for on_hand in (
+            stock_on_hand(session, variant_id, location_id),
+            stock_on_hand_at(session, variant_id, location_id, posting_date),
+        ):
+            if on_hand + change < 0:
+                raise PostingError(
+                    "negative_stock",
+                    f"Variant {variant_id} at location {location_id}: {on_hand} on hand, {-change} needed",
+                )
+        future = session.execute(
+            text(
+                "SELECT posting_date, SUM(quantity) AS quantity FROM led_stock_movements "
+                "WHERE variant_id = :variant AND location_id = :location AND posting_date > :day "
+                "GROUP BY posting_date ORDER BY posting_date"
+            ),
+            {"variant": variant_id, "location": location_id, "day": posting_date},
+        )
+        balance = stock_on_hand_at(session, variant_id, location_id, posting_date) + change
+        for row in future:
+            balance += Decimal(row.quantity)
+            if balance < 0:
+                raise PostingError(
+                    "negative_stock", f"Variant {variant_id} at location {location_id}: negative on {row.posting_date}"
+                )
     for lot_id, change in sorted(lots.items()):
         if change >= 0:
             continue
-        session.execute(text("SELECT pg_advisory_xact_lock(:a, :b)"), {"a": -1, "b": lot_id})
-        left = session.scalar(
-            select(func.coalesce(func.sum(StockMovement.quantity), 0)).where(StockMovement.lot_id == lot_id)
+        for cutoff in (None, posting_date):
+            stmt = select(func.coalesce(func.sum(StockMovement.quantity), 0)).where(StockMovement.lot_id == lot_id)
+            if cutoff is not None:
+                stmt = stmt.where(StockMovement.posting_date <= cutoff)
+            left = Decimal(session.scalar(stmt) or 0)
+            if left + change < 0:
+                raise PostingError("negative_lot", f"Lot {lot_id}: {left} left, {-change} needed")
+        future_lot = session.execute(
+            select(StockMovement.posting_date, func.sum(StockMovement.quantity))
+            .where(StockMovement.lot_id == lot_id, StockMovement.posting_date > posting_date)
+            .group_by(StockMovement.posting_date)
+            .order_by(StockMovement.posting_date)
         )
-        if Decimal(left or 0) + change < 0:
-            raise PostingError("negative_lot", f"Lot {lot_id}: {left} left, {-change} needed")
+        balance = (
+            Decimal(
+                session.scalar(
+                    select(func.coalesce(func.sum(StockMovement.quantity), 0)).where(
+                        StockMovement.lot_id == lot_id, StockMovement.posting_date <= posting_date
+                    )
+                )
+                or 0
+            )
+            + change
+        )
+        for future_date, future_change in future_lot:
+            balance += Decimal(future_change)
+            if balance < 0:
+                raise PostingError("negative_lot", f"Lot {lot_id}: negative on {future_date}")
+
+
+def _valued_movements(
+    session: Session,
+    movements: list[StockMovementIn],
+    kinds: dict[int, str],
+    costing_pool: str,
+    posting_date: date,
+    is_reversal: bool,
+) -> list[StockMovementIn]:
+    balances: dict[tuple[int, int], tuple[Decimal, Decimal]] = {}
+    valued: list[StockMovementIn] = []
+    for movement in movements:
+        key = _pool_key(movement, kinds, costing_pool)
+        if movement.value is None:
+            if movement.value_from_index is not None:
+                index = movement.value_from_index
+                if index >= len(valued):
+                    raise PostingError("value_reference", "The source stock issue must come before the receipt")
+                source = valued[index]
+                if (
+                    source.quantity >= 0
+                    or source.product_variant_id != movement.product_variant_id
+                    or -source.quantity != movement.quantity
+                    or source.value is None
+                ):
+                    raise PostingError("value_reference", "The source stock issue does not match the receipt")
+                movement = replace(movement, value=-source.value, value_from_index=None)
+            else:
+                if key is None:
+                    raise PostingError("pool_value", "Only a yard stock issue can use the pool average")
+                if key not in balances:
+                    balances[key] = _pool_balance(session, key, posting_date)
+                balance_qty, balance_value = balances[key]
+                needed = -movement.quantity
+                if balance_qty < needed or balance_value < 0:
+                    raise PostingError("pool_balance", "The costing pool has insufficient quantity or value")
+                value = (
+                    -balance_value if balance_qty == needed else money(balance_value * movement.quantity / balance_qty)
+                )
+                movement = replace(movement, value=value)
+        if key is not None:
+            if key not in balances:
+                balances[key] = _pool_balance(session, key, posting_date)
+            balance_qty, balance_value = balances[key]
+            assert movement.value is not None
+            if movement.quantity < 0 and movement.value < -balance_value:
+                raise PostingError("pool_value", "A yard issue exceeds the value in its costing pool")
+            if movement.quantity < 0 and not is_reversal:
+                expected = (
+                    -balance_value
+                    if balance_qty == -movement.quantity
+                    else money(balance_value * movement.quantity / balance_qty)
+                )
+                if movement.value != expected:
+                    raise PostingError("pool_value", "A yard issue must use the pool average")
+            balances[key] = (balance_qty + movement.quantity, balance_value + movement.value)
+        valued.append(movement)
+    return valued
 
 
 def _write(
@@ -166,7 +389,13 @@ def _write(
     )
     if exists is not None:
         raise PostingError("posted_already", f"{batch.source_type} {batch.source_id} is {what} already")
-    _check_stock_levels(session, batch.stock_movements)
+    costing_pool = _costing_pool(session, year_id)
+    kinds = _location_kinds(session, batch.stock_movements)
+    _lock_stock_keys(session, batch.stock_movements, kinds, costing_pool)
+    _check_pool_dates(session, batch.stock_movements, kinds, costing_pool, posting_date, reverses)
+    _check_stock_levels(session, batch.stock_movements, posting_date)
+    movements = _valued_movements(session, batch.stock_movements, kinds, costing_pool, posting_date, is_reversal)
+    batch = batch.with_stock_values(movements)
 
     entry = JournalEntry(
         source_type=batch.source_type,
@@ -197,7 +426,8 @@ def _write(
         )
         for line in batch.journal_lines
     )
-    for m in batch.stock_movements:
+    for m in movements:
+        assert m.value is not None
         lot_id = m.lot_id
         if m.new_lot is not None:
             lot = Lot(
@@ -237,7 +467,7 @@ def _write(
         {"id": year_id},
     )
     session.flush()
-    return PostedEntry(entry.id, is_reversal, len(batch.journal_lines), len(batch.stock_movements))
+    return PostedEntry(entry.id, is_reversal, len(batch.journal_lines), len(movements))
 
 
 def post(session: Session, batch: PostingBatch, *, posting_date: date, posted_by: int, memo: str = "") -> PostedEntry:
@@ -299,6 +529,51 @@ def stock_on_hand(session: Session, variant_id: int, location_id: int | None = N
     if location_id is not None:
         stmt = stmt.where(StockMovement.location_id == location_id)
     return Decimal(session.scalar(stmt) or 0)
+
+
+def stock_on_hand_at(session: Session, variant_id: int, location_id: int, day: date) -> Decimal:
+    """Quantity at one location through the given posting date."""
+    stmt = select(func.coalesce(func.sum(StockMovement.quantity), 0)).where(
+        StockMovement.variant_id == variant_id,
+        StockMovement.location_id == location_id,
+        StockMovement.posting_date <= day,
+    )
+    return Decimal(session.scalar(stmt) or 0)
+
+
+def stock_balances(session: Session, location_ids: set[int] | None = None) -> list[StockBalance]:
+    """Return non-zero yard stock at each permitted location."""
+    rows = session.execute(
+        text(
+            "SELECT m.variant_id, m.location_id, SUM(m.quantity) AS quantity "
+            "FROM led_stock_movements AS m JOIN inv_locations AS l ON l.id = m.location_id "
+            "WHERE l.kind = 'yard' AND (:all_locations OR l.id = ANY(:location_ids)) "
+            "GROUP BY m.variant_id, m.location_id HAVING SUM(m.quantity) <> 0 "
+            "ORDER BY m.variant_id, m.location_id"
+        ),
+        {"all_locations": location_ids is None, "location_ids": sorted(location_ids or [])},
+    )
+    return [StockBalance(r.variant_id, r.location_id, Decimal(r.quantity)) for r in rows]
+
+
+def transit_lot_balances(session: Session, location_ids: set[int] | None = None) -> list[TransitLotBalance]:
+    """Return the open lots in each permitted in-transit location."""
+    rows = session.execute(
+        text(
+            "SELECT m.lot_id, m.variant_id, m.location_id, SUM(m.quantity) AS quantity, "
+            "l.landed_unit_cost FROM led_stock_movements AS m "
+            "JOIN inv_locations AS loc ON loc.id = m.location_id "
+            "JOIN led_lots AS l ON l.id = m.lot_id "
+            "WHERE loc.kind = 'in_transit' AND (:all_locations OR loc.id = ANY(:location_ids)) "
+            "GROUP BY m.lot_id, m.variant_id, m.location_id, l.landed_unit_cost "
+            "HAVING SUM(m.quantity) > 0 ORDER BY m.lot_id, m.location_id"
+        ),
+        {"all_locations": location_ids is None, "location_ids": sorted(location_ids or [])},
+    )
+    return [
+        TransitLotBalance(r.lot_id, r.variant_id, r.location_id, Decimal(r.quantity), Decimal(r.landed_unit_cost))
+        for r in rows
+    ]
 
 
 def entry_for(session: Session, source_type: str, source_id: int) -> JournalEntry | None:

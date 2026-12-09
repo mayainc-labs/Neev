@@ -1,16 +1,16 @@
-"""Showcase data for a local database: `uv run python -m app.cli seed-showcase <email>`.
+"""Showcase data for a sample-data database: `uv run python -m app.cli seed-showcase <email>`.
 
 It makes a made-up building-material supplier near Pune, with about five weeks of Phase 2 history.
 Every document goes through the real services, as a user would make it. The data is for demos and
-videos only. It runs only with APP_ENV=local and only on an empty database.
+videos only. It runs with APP_ENV=local or demo and only on an empty database.
 
-Nothing here posts to the ledger (nothing in Phase 2 posts). The fake `demo_document` type is not
-registered. The GST amounts on the supplier bills are typed values, as a user types them from the
-supplier invoice: the ERP does not calculate tax in Phase 2.
+The provisional demo rules post approved documents to demo accounts. The fake `demo_document`
+type is not registered. The GST amounts on supplier bills are typed values.
 
 The seed makes one transaction. When it fails, nothing is saved.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
@@ -23,6 +23,7 @@ import app.posting  # noqa: F401  (loads the ledger tables that transfer lines p
 from app.core.config import business_today, get_settings
 from app.core.gstin import gstin_check_char
 from app.core.money import money
+from app.modules.accounting import create_account
 from app.modules.catalog.service import create_brand, create_mark, create_product, create_variant, list_qualities
 from app.modules.inventory.documents import (
     create_adjustment,
@@ -52,6 +53,16 @@ D = Decimal
 
 # GST percent that the supplier bills show (typed values, see the module text).
 GST_PERCENT = {"aac": D("5"), "brick": D("5"), "bjm": D("18")}
+
+
+@dataclass(frozen=True)
+class ShowcaseProfile:
+    legal_name: str = "Sahyadri Build Mart Pvt Ltd"
+    trade_name: str = "Sahyadri Build Mart"
+    pan: str = "AABCS6174M"
+    address: str = "Gat No. 431, Chakan-Talegaon Road, Chakan, Pune 410501"
+    reference_date: date | None = None
+    preserve_director_name: bool = False
 
 
 def _gstin(state: str, pan: str) -> str:
@@ -88,13 +99,14 @@ class _Ctx:
         return self.today - timedelta(days=days_ago)
 
 
-def _user(session: Session, email: str, name: str, role: str) -> CurrentUser:
+def _user(session: Session, email: str, name: str, role: str, *, preserve_name: bool = False) -> CurrentUser:
     user = session.scalar(select(User).where(User.email == email))
     if user is None:
         user = User(clerk_user_id=f"dev_{email}", email=email, full_name=name, status="active")
         session.add(user)
         session.flush()
-    user.full_name = name
+    if not preserve_name or not user.full_name:
+        user.full_name = name
     user.status = "active"
     role_row = session.scalar(select(Role).where(Role.code == role))
     assert role_row is not None
@@ -842,16 +854,13 @@ def _seed_bills(ctx: _Ctx, r: _Receipts) -> tuple[Any, Any]:
     submit_bill(s, ctx.anita, bill.id)
     _approve(s, ctx.director, "supplier_bill", bill.id)
 
-    # The supplier asks 82.00 for the 150 mm block, the order says 81.00: a rate warning.
+    # Use the receipt rate for an approved demo bill.
     bill = _bill(
         ctx, ctx.anita, "mulshi", "MAC/INV/4417", 27, 24,
-        [(rb.lines[0], "900", "82.00"), (rb.lines[1], "400", "108.00")],
+        [(rb.lines[0], "900", "81.00"), (rb.lines[1], "400", "108.00")],
     )  # fmt: skip
     submit_bill(s, ctx.anita, bill.id)
-    _approve(
-        s, ctx.director, "supplier_bill", bill.id,
-        "Plant raised the 150 mm rate by 1 rupee. Accepted for this bill. Rate to be fixed in the next order.",
-    )  # fmt: skip
+    _approve(s, ctx.director, "supplier_bill", bill.id)
 
     bill = _bill(
         ctx, ctx.anita, "mulshi", "MAC/INV/4562", 20, 17,
@@ -940,14 +949,23 @@ def _adjustment(
 # --- Entry point ----------------------------------------------------------------------------
 
 
-def seed(session: Session, director_email: str) -> str:
-    if get_settings().app_env != "local":
-        return "seed-showcase runs only with APP_ENV=local."
+def seed(
+    session: Session,
+    director_email: str,
+    *,
+    profile: ShowcaseProfile | None = None,
+    extend: Callable[[_Ctx], None] | None = None,
+) -> str:
+    if not get_settings().allows_provisional_posting:
+        return "seed-showcase needs APP_ENV=local or demo, and PROVISIONAL_POSTING_ENABLED=true."
     if session.get(Company, 1) is not None:
         return "The company exists already. seed-showcase runs only on an empty database (make db-reset)."
 
-    today = business_today()
-    director = _user(session, director_email, "Rajesh Kulkarni", "director")
+    profile = profile or ShowcaseProfile()
+    today = profile.reference_date or business_today()
+    director = _user(
+        session, director_email, "Rajesh Kulkarni", "director", preserve_name=profile.preserve_director_name
+    )
     anita = _user(session, "anita@example.test", "Anita Deshpande", "accountant")
     suresh = _user(session, "suresh@example.test", "Suresh Patil", "manager")
     vikas = _user(session, "vikas@example.test", "Vikas More", "yard_staff")
@@ -957,24 +975,49 @@ def seed(session: Session, director_email: str) -> str:
         session,
         director,
         {
-            "legal_name": "Sahyadri Build Mart Pvt Ltd",
-            "trade_name": "Sahyadri Build Mart",
-            "pan": "AABCS6174M",
+            "legal_name": profile.legal_name,
+            "trade_name": profile.trade_name,
+            "pan": profile.pan,
             "state_code": "27",
-            "address": "Gat No. 431, Chakan-Talegaon Road, Chakan, Pune 410501",
+            "address": profile.address,
         },
     )
-    # The financial year of today, and the year before it when the 35 day window starts in that year.
-    starts = {d.year if d.month >= 4 else d.year - 1 for d in (today, today - timedelta(days=40))}
+    # Create the financial years that the profile can use.
+    first_day = 89 if extend is not None else 40
+    starts = {d.year if d.month >= 4 else d.year - 1 for d in (today, today - timedelta(days=first_day))}
     for start in sorted(starts):
         create_financial_year(session, director, start)
-    gst = add_gst_registration(session, director, _gstin("27", "AABCS6174M"), "Chakan, Pune", date(min(starts), 4, 1))
+    gst = add_gst_registration(session, director, _gstin("27", profile.pan), "Chakan, Pune", date(min(starts), 4, 1))
 
     chakan = create_location(
         session, director, {"code": "CHAKAN", "name": "Yard 1, Chakan", "kind": "yard", "gst_registration_id": gst.id}
     )
-    wagholi = create_location(session, director, {"code": "WAGHOLI", "name": "Yard 2, Wagholi", "kind": "yard"})
+    wagholi = create_location(
+        session, director, {"code": "WAGHOLI", "name": "Yard 2, Wagholi", "kind": "yard", "gst_registration_id": gst.id}
+    )
     create_location(session, director, {"code": "TRANSIT", "name": "In transit", "kind": "in_transit"})
+    groups = {
+        kind: create_account(
+            session, director, {"code": f"DEMO-{code}", "name": f"Demo {kind}", "type": kind, "is_posting": False}
+        ).id
+        for kind, code in (("asset", "ASSETS"), ("liability", "LIABS"), ("expense", "EXPS"), ("income", "INCOME"))
+    }
+    for code, kind in (
+        ("DEMO-STOCK", "asset"),
+        ("DEMO-CLAIMS", "asset"),
+        ("DEMO-GST-SUSPENSE", "asset"),
+        ("DEMO-GRNI", "liability"),
+        ("DEMO-OTHER-PAYABLES", "liability"),
+        ("DEMO-SUPPLIERS", "liability"),
+        ("DEMO-LOSS", "expense"),
+        ("DEMO-ROUND-OFF", "expense"),
+        ("DEMO-STOCK-DIFF", "income"),
+    ):
+        create_account(
+            session,
+            director,
+            {"code": code, "name": code, "type": kind, "is_posting": True, "parent_id": groups[kind]},
+        )
     set_user_locations(session, director, vikas.id, [chakan.id])
     set_user_locations(session, director, ganesh.id, [wagholi.id])
 
@@ -1011,7 +1054,7 @@ def seed(session: Session, director_email: str) -> str:
         ctx, suresh, 5, [("ml1n", "2000")], "Bricks for the Wagholi yard orders.", approve_it=True,
     )  # fmt: skip
     _adjustment(
-        ctx, vikas, 6, ctx.chakan, "breakage", "ml1n", "-120",
+        ctx, vikas, 4, ctx.chakan, "breakage", "ml1n", "-120",
         "Cracked bricks found while stacking the Malhar load. Counted and removed.", approve_it=True,
     )  # fmt: skip
 
@@ -1040,6 +1083,9 @@ def seed(session: Session, director_email: str) -> str:
         [_freight(ctx, "bhairavnath", "0.55", basis="per_kg", description="Mulshi to Chakan, by weight")],
         eway="271084552817", notes="Loaded this morning. Driver will call at the gate.",
     )  # fmt: skip
+
+    if extend is not None:
+        extend(ctx)
 
     session.commit()
     return (

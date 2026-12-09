@@ -14,6 +14,7 @@ from sqlalchemy import text
 from app.core.config import business_today
 from app.core.money import money
 from app.modules.purchasing.tests.test_receipts import APPROVALS, PUR, TODAY, W
+from app.posting import account_balance, entry_for
 from tests.fixtures import add_user
 
 PLAT = "/api/v1/platform"
@@ -184,6 +185,10 @@ def test_create_and_approve_a_bill_over_two_grns(b: Bills) -> None:
     assert r.status_code == 200, r.text
     done = b.get(bill["id"])
     assert done["status"] == "approved"
+    assert entry_for(w.session, "supplier_bill", bill["id"]) is not None
+    assert account_balance(w.session, "DEMO-SUPPLIERS", party_id=w.supplier) == -D("11720.50")
+    assert account_balance(w.session, "DEMO-GST-SUSPENSE") == D("720.00")
+    assert account_balance(w.session, "DEMO-GRNI", party_id=w.supplier) == -D("5000.00")
     # billed quantity and bill status on the receipts
     w.act_as(w.clerk)
     r1 = w.ok(w.client.get(f"{PUR}/receipts/{g1['id']}"))
@@ -192,8 +197,13 @@ def test_create_and_approve_a_bill_over_two_grns(b: Bills) -> None:
     assert [D(x["billed_quantity"]) for x in r2["lines"]] == [0, 10] and r2["bill_status"] == "part_billed"
     other = grn_approved(w)
     assert w.client.get(f"{PUR}/receipts/{other['id']}").json()["bill_status"] == "unbilled"
-    # nothing posted
-    assert w.session.execute(text("SELECT count(*) FROM led_stock_movements")).scalar_one() == 0
+    # The bill clears GRNI. Goods receipts own all stock movements.
+    assert (
+        w.session.execute(
+            text("SELECT count(*) FROM led_stock_movements WHERE source_type = 'supplier_bill'")
+        ).scalar_one()
+        == 0
+    )
     audit = w.session.execute(
         text("SELECT action FROM plat_audit_log WHERE entity_type = 'supplier_bill' AND entity_id = :i ORDER BY id"),
         {"i": str(bill["id"])},
@@ -371,7 +381,8 @@ def test_flags_need_an_override_reason(b: Bills) -> None:
     r = b.approve(bill["id"])
     assert r.status_code == 422 and r.json()["code"] == "override_reason"
     r = b.approve(bill["id"], override_reason="Supplier raised the rate")
-    assert r.status_code == 200, r.text
+    assert r.status_code == 422 and r.json()["code"] == "bill_difference"
+    assert w.decide("supplier_bill", bill["id"], "return", reason="Check the rate").status_code == 200
     # a bill at the GRN rate has no flag and needs no reason
     clean = b.pending([goods(g["lines"][0], "10", "50")])
     assert clean["flag"] == ""

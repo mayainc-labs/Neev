@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  distDir: process.env.NEEV_DEMO_DIST_DIR ?? ".next",
   /* config options here */
   cacheComponents: true,
   // No dev badge: it covers the page in design screenshots.
