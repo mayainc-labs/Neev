@@ -6,6 +6,7 @@ from sqlalchemy import MetaData, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import get_settings
+from app.core.tenancy import use_app_role
 
 # Stable constraint names, so that Alembic migrations are predictable.
 NAMING_CONVENTION = {
@@ -22,6 +23,8 @@ class Base(DeclarativeBase):
 
 
 engine = create_engine(get_settings().database_url, pool_pre_ping=True)
+if get_settings().database_app_role:
+    use_app_role(engine, get_settings().database_app_role)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
 
 

@@ -11,64 +11,70 @@ from sqlalchemy import Boolean, CheckConstraint, ForeignKey, Integer, Numeric, S
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
+from app.core.tenancy import TenantMixin
 from app.modules.platform import Audited
 
 PRODUCT_KINDS = ("brick", "aac", "bjm")
 
 
-class Unit(Audited, Base):
+class Unit(TenantMixin, Audited, Base):
     __tablename__ = "cat_units"
+    __table_args__ = (UniqueConstraint("org_id", "code", name="uq_cat_units_org_code"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    code: Mapped[str] = mapped_column(String(16), unique=True)
+    code: Mapped[str] = mapped_column(String(16))
     name: Mapped[str] = mapped_column(String(64))
 
 
-class Product(Audited, Base):
+class Product(TenantMixin, Audited, Base):
     __tablename__ = "cat_products"
     __table_args__ = (
+        UniqueConstraint("org_id", "name", name="uq_cat_products_org_name"),
         CheckConstraint("kind IN ('brick', 'aac', 'bjm')", name="kind"),
         CheckConstraint("hsn_code ~ '^([0-9]{4}|[0-9]{6}|[0-9]{8})$'", name="hsn_code"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     kind: Mapped[str] = mapped_column(String(8))
-    name: Mapped[str] = mapped_column(String(200), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
     hsn_code: Mapped[str] = mapped_column(String(8))
     base_unit_id: Mapped[int] = mapped_column(ForeignKey("cat_units.id"))
     active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
 
 
-class BrickMark(Audited, Base):
+class BrickMark(TenantMixin, Audited, Base):
     """The brand of a bhatta's bricks."""
 
     __tablename__ = "cat_brick_marks"
+    __table_args__ = (UniqueConstraint("org_id", "name", name="uq_cat_brick_marks_org_name"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(200), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
     supplier_party_id: Mapped[int | None] = mapped_column(ForeignKey("pty_parties.id"))
     active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
 
 
-class BrickQuality(Audited, Base):
+class BrickQuality(TenantMixin, Audited, Base):
     __tablename__ = "cat_brick_qualities"
+    __table_args__ = (UniqueConstraint("org_id", "code", name="uq_cat_brick_qualities_org_code"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    code: Mapped[str] = mapped_column(String(16), unique=True)
+    code: Mapped[str] = mapped_column(String(16))
     sort_order: Mapped[int] = mapped_column(Integer, server_default="0")
 
 
-class Brand(Audited, Base):
+class Brand(TenantMixin, Audited, Base):
     """A brand of AAC blocks or of BJM."""
 
     __tablename__ = "cat_brands"
+    __table_args__ = (UniqueConstraint("org_id", "name", name="uq_cat_brands_org_name"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    name: Mapped[str] = mapped_column(String(200), unique=True)
+    name: Mapped[str] = mapped_column(String(200))
     active: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
 
 
-class Variant(Audited, Base):
+class Variant(TenantMixin, Audited, Base):
     """One saleable item. The columns that apply depend on the kind of the product."""
 
     __tablename__ = "cat_variants"
@@ -110,7 +116,7 @@ class Variant(Audited, Base):
     conversions: Mapped[list["UnitConversion"]] = relationship(order_by="UnitConversion.id")
 
 
-class UnitConversion(Audited, Base):
+class UnitConversion(TenantMixin, Audited, Base):
     """1 from_unit = factor to_unit, for one variant."""
 
     __tablename__ = "cat_unit_conversions"

@@ -26,6 +26,13 @@ Module files: `models.py`, `schemas.py`, `service.py`, `posting.py`, `router.py`
 6. **Auth:** every endpoint depends on `get_current_user` (from `app.modules.platform`), except health and the Clerk webhook.
 7. **New model:** import its module in `alembic/env.py`, then run `make migration`.
 8. **Tests:** put module tests in `app/modules/<name>/tests/`. No test calls Clerk or another external service.
+9. **Multi-tenancy** (`app/core/tenancy.py`): each business is an organisation.
+   - A new business table uses `TenantMixin` (column `org_id`). Only `GLOBAL_TABLES` have no `org_id`.
+   - A unique business key includes `org_id`: `UniqueConstraint("org_id", "number")`.
+   - The migration of a new tenant table runs `rls_sql(table)` (Row-Level Security). `tests/test_tenancy.py` fails without it.
+   - `get_current_user` puts the organisation on the session. Queries then filter by it, and new rows get it. Do not filter by `org_id` by hand, and do not take `org_id` from the request body.
+   - A script or job without a request must call `set_org(session, org_id)` first. Without it, tenant tables show no rows.
+   - The app works as the database role `neev_app`. Migrations work as the table owner.
 
 ## Table prefixes
 

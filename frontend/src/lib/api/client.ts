@@ -4,6 +4,7 @@ import { useAuth } from "@clerk/nextjs";
 import createClient, { type Middleware } from "openapi-fetch";
 import { useMemo } from "react";
 
+import { getActiveOrg } from "../active-org";
 import type { paths } from "./generated/schema";
 
 const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -13,8 +14,26 @@ const baseUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
  * The backend accepts it only when APP_ENV=local, DEV_AUTH_USER is the same email, and the request
  * comes from this computer. A production build always sees "".
  */
-export const DEV_AUTH_USER =
+const DEV_AUTH_LIST =
   process.env.NODE_ENV === "development" ? (process.env.NEXT_PUBLIC_DEV_AUTH_USER ?? "") : "";
+
+/** The people that a developer can act as (a comma-separated list). The first is the default. */
+export const DEV_AUTH_USERS = DEV_AUTH_LIST.split(",")
+  .map((e) => e.trim())
+  .filter(Boolean);
+export const DEV_AUTH_USER = DEV_AUTH_USERS[0] ?? "";
+const DEV_USER_KEY = "neev.devUser";
+
+/** The person that the developer acts as now (local development only). */
+export function devUser(): string {
+  if (!DEV_AUTH_USER || typeof window === "undefined") return DEV_AUTH_USER;
+  const chosen = window.localStorage.getItem(DEV_USER_KEY);
+  return chosen && DEV_AUTH_USERS.includes(chosen) ? chosen : DEV_AUTH_USER;
+}
+
+export function setDevUser(email: string): void {
+  window.localStorage.setItem(DEV_USER_KEY, email);
+}
 
 /** An API error. `code` is the business rule code ("claim_party_required"); `field` is the input that failed. */
 export class ApiError extends Error {
@@ -52,8 +71,10 @@ function makeClient(getToken: () => Promise<string | null>) {
   const client = createClient<paths>({ baseUrl });
   const auth: Middleware = {
     async onRequest({ request }) {
+      const org = getActiveOrg();
+      if (org) request.headers.set("X-Org-Id", org);
       if (DEV_AUTH_USER) {
-        request.headers.set("X-Dev-User", DEV_AUTH_USER);
+        request.headers.set("X-Dev-User", devUser());
         return request;
       }
       const token = await getToken();

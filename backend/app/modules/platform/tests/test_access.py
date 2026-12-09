@@ -10,9 +10,9 @@ from app import cli
 from app.core.db import get_session
 from app.modules.platform import access
 from app.modules.platform.auth import CurrentUser, get_token_verifier
-from app.modules.platform.models import User
+from app.modules.platform.models import Membership, User
 from app.modules.platform.permissions import DocumentType, register_document_types
-from tests.fixtures import add_user
+from tests.fixtures import DEFAULT_ORG, add_user
 
 API = "/api/v1/platform"
 
@@ -211,12 +211,17 @@ def test_director_only_codes_cannot_be_given(api, db_session: Session, act_as) -
         assert body["code"] == "director_only"
 
 
-def test_new_user_row_is_disabled(db_session: Session) -> None:
+def test_new_member_is_disabled_and_new_user_can_sign_in(db_session: Session) -> None:
     user = User(clerk_user_id="user_new", email="new@example.test")
     db_session.add(user)
     db_session.flush()
+    member = Membership(org_id=DEFAULT_ORG, user_id=user.id)
+    db_session.add(member)
+    db_session.flush()
     db_session.refresh(user)
-    assert user.status == "disabled"
+    db_session.refresh(member)
+    assert user.status == "active"
+    assert member.status == "disabled"
 
 
 def test_cli_make_director(db_session: Session, monkeypatch: pytest.MonkeyPatch) -> None:

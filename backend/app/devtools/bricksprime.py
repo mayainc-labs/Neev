@@ -245,7 +245,7 @@ def seed(session: Session, director_email: str, reference_date: date | None = No
     settings = get_settings()
     if settings.app_env != "local" or not settings.provisional_posting_enabled:
         return "BricksPrime sample data needs APP_ENV=local and PROVISIONAL_POSTING_ENABLED=true."
-    if session.get(Company, 1) is not None:
+    if session.scalar(select(Company)) is not None:
         return "The company exists already. BricksPrime sample data needs an empty business database."
     users = list(session.scalars(select(User).where(func.lower(User.email) == director_email.lower())))
     if len(users) != 1 or users[0].status != "active" or "*" not in user_permissions(session, users[0].id):

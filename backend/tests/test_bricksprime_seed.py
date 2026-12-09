@@ -17,7 +17,7 @@ def test_bricksprime_history_is_consistent_and_preserves_director(db_session: Se
     result = bricksprime.seed(db_session, director.email, reference_date)
 
     assert "BricksPrime sample data is ready" in result
-    company = db_session.get(Company, 1)
+    company = db_session.scalar(select(Company))
     assert company is not None and company.trade_name == "BricksPrime Sample"
     user = db_session.scalar(select(User).where(User.email == director.email))
     assert user is not None and user.clerk_user_id == director.clerk_user_id and user.full_name == "Director"

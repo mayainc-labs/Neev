@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     app_env: str = "local"
     app_timezone: str = "Asia/Kolkata"
     database_url: str = "postgresql+psycopg://neev:change-me-local-only@localhost:5432/neev"
+    # The app works as this database role, so Row-Level Security applies. Empty: no change of role.
+    database_app_role: str = "neev_app"
     database_host: str = ""
     database_port: int = 5432
     database_user: str = ""
@@ -27,9 +29,24 @@ class Settings(BaseSettings):
     clerk_authorized_parties: str = "http://localhost:3000"
     clerk_webhook_signing_secret: str = ""
 
-    # Local development only: sign in as this ERP user (email) without Clerk. See auth.py.
+    # Local development only: sign in as one of these emails (comma-separated) without Clerk. See auth.py.
     # The app refuses to start when it is set and app_env is not "local".
     dev_auth_user: str = ""
+    # The super admins of the platform (comma-separated emails). They invite directors (Platform screen).
+    platform_admin_emails: str = ""
+    # Optional. With it, Neev asks Clerk to send the invitation email to a new address.
+    clerk_secret_key: str = ""
+    # The public address of the web app, for the links in invitations.
+    app_url: str = "http://localhost:3000"
+
+    @property
+    def dev_auth_emails(self) -> set[str]:
+        return {e.strip().lower() for e in self.dev_auth_user.split(",") if e.strip()}
+
+    @property
+    def platform_admins(self) -> set[str]:
+        return {e.strip().lower() for e in self.platform_admin_emails.split(",") if e.strip()}
+
     provisional_posting_enabled: bool = False
 
     @property

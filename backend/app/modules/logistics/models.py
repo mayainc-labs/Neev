@@ -11,6 +11,7 @@ from sqlalchemy import CheckConstraint, Date, ForeignKey, Index, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.db import Base
+from app.core.tenancy import TenantMixin
 from app.modules.logistics.constants import ALLOCATION_METHODS, CHARGE_KINDS, RATE_BASES, TRIP_KINDS, TRIP_STATUSES
 from app.modules.platform import Audited
 
@@ -19,9 +20,10 @@ def _in(column: str, values: tuple[str, ...]) -> str:
     return f"{column} IN ({', '.join(repr(v) for v in values)})"
 
 
-class Trip(Audited, Base):
+class Trip(TenantMixin, Audited, Base):
     __tablename__ = "log_trips"
     __table_args__ = (
+        UniqueConstraint("org_id", "number", name="uq_log_trips_org_number"),
         CheckConstraint(_in("kind", TRIP_KINDS), name="kind"),
         CheckConstraint(_in("status", TRIP_STATUSES), name="status"),
         CheckConstraint("eway_bill_valid_until IS NULL OR eway_bill_valid_until >= dispatch_date", name="eway_dates"),
@@ -41,7 +43,7 @@ class Trip(Audited, Base):
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    number: Mapped[str] = mapped_column(String(32), unique=True)
+    number: Mapped[str] = mapped_column(String(32))
     kind: Mapped[str] = mapped_column(String(16))
     # A supplier's own truck can have no transporter.
     transporter_party_id: Mapped[int | None] = mapped_column(ForeignKey("pty_parties.id"), index=True)
@@ -68,7 +70,7 @@ class Trip(Audited, Base):
     charges: Mapped[list["TripCharge"]] = relationship(order_by="TripCharge.id", cascade="all, delete-orphan")
 
 
-class TripLine(Audited, Base):
+class TripLine(TenantMixin, Audited, Base):
     # Documents point to trip lines (a goods receipt line, a transfer line). A trip line never points out.
     __tablename__ = "log_trip_lines"
     __table_args__ = (
@@ -83,7 +85,7 @@ class TripLine(Audited, Base):
     dispatched_quantity: Mapped[Decimal] = mapped_column(Numeric(18, 4))
 
 
-class TripCharge(Audited, Base):
+class TripCharge(TenantMixin, Audited, Base):
     __tablename__ = "log_trip_charges"
     __table_args__ = (
         CheckConstraint(_in("charge_kind", CHARGE_KINDS), name="charge_kind"),

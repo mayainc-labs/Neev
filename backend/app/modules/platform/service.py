@@ -33,24 +33,24 @@ def _now() -> datetime:
 
 
 def get_company(session: Session) -> Company | None:
-    return session.get(Company, 1)
+    return session.scalar(select(Company))
 
 
 def save_company(session: Session, user: CurrentUser, data: dict[str, str]) -> Company:
-    """Create the company row, or change it. There is only one company."""
+    """Create the company profile of the current organisation, or change it."""
     if "default_costing_pool" in data and data["default_costing_pool"] not in COSTING_POOLS:
         raise BusinessRuleError("costing_pool", "The costing pool is 'per_location' or 'company_wide'")
     company = get_company(session)
     before = audit.snapshot(company) if company else None
     if company is None:
-        company = Company(id=1, created_by=user.id, **data)
+        company = Company(created_by=user.id, **data)
         session.add(company)
     else:
         for key, value in data.items():
             setattr(company, key, value)
     session.flush()
     action = "company.update" if before else "company.create"
-    audit.record(session, user, action, "company", 1, before=before, after=audit.snapshot(company))
+    audit.record(session, user, action, "company", company.id, before=before, after=audit.snapshot(company))
     return company
 
 
@@ -219,7 +219,7 @@ def _get_period(session: Session, period_id: int) -> Period:
 def get_setting(session: Session, key: str) -> str:
     if key not in SETTING_DEFAULTS:
         raise BusinessRuleError("unknown_setting", f"Unknown setting {key}")
-    row = session.get(Setting, key)
+    row = session.scalar(select(Setting).where(Setting.key == key))
     return row.value if row else SETTING_DEFAULTS[key]
 
 
@@ -237,7 +237,7 @@ def set_setting(session: Session, user: CurrentUser, key: str, value: str) -> st
     if key == "backdate_days_limit" and (not value.isdigit() or not 0 <= int(value) <= 365):
         raise BusinessRuleError("setting_value", "The back-dated days limit is a whole number from 0 to 365")
     before = get_setting(session, key)
-    row = session.get(Setting, key)
+    row = session.scalar(select(Setting).where(Setting.key == key))
     if row is None:
         session.add(Setting(key=key, value=value, changed_by=user.id))
     else:

@@ -24,9 +24,10 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base
+from app.core.tenancy import TenantMixin
 
 
-class JournalEntry(Base):
+class JournalEntry(TenantMixin, Base):
     """The header of one posting batch: journal lines and stock movements of one source document."""
 
     __tablename__ = "led_journal_entries"
@@ -48,7 +49,7 @@ class JournalEntry(Base):
     memo: Mapped[str] = mapped_column(Text, server_default="")
 
 
-class JournalLine(Base):
+class JournalLine(TenantMixin, Base):
     __tablename__ = "led_journal_lines"
     __table_args__ = (
         CheckConstraint("debit >= 0 AND credit >= 0", name="not_negative"),
@@ -64,7 +65,7 @@ class JournalLine(Base):
     memo: Mapped[str] = mapped_column(Text, server_default="")
 
 
-class Lot(Base):
+class Lot(TenantMixin, Base):
     """One purchase consignment of one variant (traceability). Its stock is the sum of its movements."""
 
     __tablename__ = "led_lots"
@@ -84,7 +85,7 @@ class Lot(Base):
     landed_unit_cost: Mapped[Decimal] = mapped_column(Numeric(18, 4))  # value / quantity, for information
 
 
-class StockMovement(Base):
+class StockMovement(TenantMixin, Base):
     __tablename__ = "led_stock_movements"
     __table_args__ = (
         CheckConstraint("quantity <> 0", name="quantity"),

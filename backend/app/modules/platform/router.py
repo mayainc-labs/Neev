@@ -1,6 +1,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.db import get_session
@@ -10,10 +11,13 @@ from app.modules.platform.access import role_codes
 from app.modules.platform.access_router import router as access_router
 from app.modules.platform.approvals_router import router as approvals_router
 from app.modules.platform.audit_router import router as audit_router
-from app.modules.platform.auth import CurrentUser, get_current_user
+from app.modules.platform.auth import CurrentUser, SignedInUser, active_org_ids, get_current_user, get_signed_in_user
 from app.modules.platform.company_router import router as company_router
+from app.modules.platform.invitations_router import admin_router
+from app.modules.platform.invitations_router import router as invitations_router
+from app.modules.platform.models import Organization
 from app.modules.platform.permissions import PermissionChecker, get_permission_checker, user_permissions
-from app.modules.platform.schemas import MeOut, OnboardingOut, OnboardingStepOut
+from app.modules.platform.schemas import MeOut, OnboardingOut, OnboardingStepOut, OrganizationOut
 from app.modules.platform.webhooks import router as webhook_router
 
 router = APIRouter(prefix="/platform", tags=["platform"])
@@ -21,8 +25,9 @@ router.include_router(webhook_router)
 router.include_router(company_router)
 router.include_router(access_router)
 router.include_router(audit_router)
+router.include_router(invitations_router)
 
-__all__ = ["approvals_router", "router"]
+__all__ = ["admin_router", "approvals_router", "router"]
 
 
 @router.get("/me", response_model=MeOut)
@@ -49,6 +54,16 @@ def get_onboarding(
     steps = onboarding.checklist(session, lambda code: checker(user, code))
     hidden = onboarding.CHECKLIST_HIDDEN in onboarding.seen_guides(session, user.id)
     return OnboardingOut(steps=[OnboardingStepOut(key=s.key, order=s.order, done=s.done) for s in steps], hidden=hidden)
+
+
+@router.get("/me/organizations", response_model=list[OrganizationOut])
+def my_organizations(
+    user: Annotated[SignedInUser, Depends(get_signed_in_user)], session: Annotated[Session, Depends(get_session)]
+) -> list[OrganizationOut]:
+    """The organisations where the signed-in user is an active member. Not in one organisation."""
+    ids = active_org_ids(session, user.id)
+    orgs = session.scalars(select(Organization).where(Organization.id.in_(ids)).order_by(Organization.name))
+    return [OrganizationOut(id=o.id, name=o.name, trades=list(o.trades), plan=o.plan) for o in orgs]
 
 
 @router.get("/me/guides", response_model=list[str])

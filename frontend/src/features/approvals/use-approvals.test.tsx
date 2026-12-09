@@ -17,6 +17,8 @@ vi.mock("@/features/shell/use-me", () => ({
   useMe: () => ({ loaded: true, can: () => true, query: { isError: false } }),
 }));
 vi.mock("@/features/shell/app-rail", () => ({ AppRail: () => null }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: vi.fn() }) }));
+vi.mock("@/features/shell/org-switcher", () => ({ useMyOrganizations: () => ({ data: [{ id: 1 }] }) }));
 
 function Probe() {
   const { query } = useApprovalQueue();

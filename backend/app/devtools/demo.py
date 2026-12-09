@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from app.core.config import business_today, get_settings
 from app.core.errors import BusinessRuleError
 from app.core.money import money
+from app.core.tenancy import current_org
 from app.modules.accounting.service import create_account
 from app.modules.catalog.service import (
     create_brand,
@@ -40,6 +41,7 @@ from app.modules.platform import (
 )
 from app.modules.platform.approvals import approve
 from app.modules.platform.models import Company, Role, User, UserRole
+from app.modules.platform.organizations import ensure_membership
 from app.modules.platform.service import add_gst_registration, create_financial_year, save_company
 from app.modules.purchasing.bill_schemas import BillIn, BillLineIn
 from app.modules.purchasing.bills import create_bill, submit_bill
@@ -117,7 +119,11 @@ def _user(session: Session, email: str, name: str, role: str) -> CurrentUser:
     if session.get(UserRole, (user.id, role_row.id)) is None:
         session.add(UserRole(user_id=user.id, role_id=role_row.id))
     session.flush()
-    return CurrentUser(user.id, user.clerk_user_id, user.email, user.full_name)
+    org_id = current_org(session)
+    assert org_id is not None, "set the organisation first"
+    ensure_membership(session, org_id, user.id).status = "active"
+    session.flush()
+    return CurrentUser(user.id, user.clerk_user_id, user.email, user.full_name, org_id)
 
 
 @dataclass
@@ -268,7 +274,7 @@ def _seed_purchasing(session: Session, c: _Cast) -> int:
 def seed(session: Session, director_email: str) -> str:
     if not get_settings().allows_provisional_posting:
         return "seed-demo needs APP_ENV=local or demo, and PROVISIONAL_POSTING_ENABLED=true."
-    if session.get(Company, 1) is not None:
+    if session.scalar(select(Company)) is not None:
         return "The company exists already. seed-demo runs only on an empty database (make db-reset)."
     register()
     director = _user(session, director_email, "Director (demo)", "director")
