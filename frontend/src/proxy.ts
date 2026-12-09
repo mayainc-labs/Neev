@@ -3,8 +3,8 @@ import { NextResponse } from "next/server";
 
 import { DESIGN_PREVIEW } from "@/lib/design-preview";
 
-// Every page needs a signed-in user, except the sign-in page.
-const isPublicRoute = createRouteMatcher(["/sign-in(.*)"]);
+// Every page needs a signed-in user, except sign-in and sign-up (an invitation link).
+const isPublicRoute = createRouteMatcher(["/sign-in(.*)", "/sign-up(.*)"]);
 
 const protect = clerkMiddleware(async (auth, request) => {
   if (!isPublicRoute(request)) {

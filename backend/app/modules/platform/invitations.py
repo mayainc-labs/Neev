@@ -77,7 +77,7 @@ def send_email(email: str) -> None:
     s = get_settings()
     if not s.clerk_secret_key:
         return
-    body = json.dumps({"email_address": email, "redirect_url": f"{s.app_url}/welcome", "notify": True}).encode()
+    body = json.dumps({"email_address": email, "redirect_url": f"{s.app_url}/sign-up", "notify": True}).encode()
     request = urllib.request.Request(
         "https://api.clerk.com/v1/invitations",
         data=body,

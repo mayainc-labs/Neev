@@ -10,6 +10,7 @@ const state: { data: Org[] | undefined } = { data: undefined };
 
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: state.data }) }));
 vi.mock("@/lib/api/client", () => ({ useApi: () => ({}), apiError: (e: unknown) => e }));
+vi.mock("@/features/welcome/dev-user-picker", () => ({ DevUserPicker: () => null }));
 
 const org = (id: number, name: string): Org => ({ id, name, trades: [], plan: "business" });
 const assign = vi.fn();

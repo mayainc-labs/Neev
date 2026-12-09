@@ -11,8 +11,8 @@ Create Date: 2026-12-09 17:35:41.045701
 from collections.abc import Sequence
 
 import sqlalchemy as sa
-from alembic import op
 
+from alembic import op
 
 revision: str = "451a14e27c44"
 down_revision: str | None = "efa0c4204b3c"

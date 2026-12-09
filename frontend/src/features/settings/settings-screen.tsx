@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Field, SelectInput, TextInput } from "@/components/ui/field";
 import { useMe } from "@/features/shell/use-me";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { InviteTeam } from "@/features/welcome/invite-team";
 
 import {
   useAudit,
@@ -264,9 +265,18 @@ function UsersSection() {
           {error}
         </Notice>
       )}
+      <section
+        aria-labelledby="invite-people"
+        className="flex flex-col gap-3 rounded-sm border border-rule bg-leaf p-4"
+      >
+        <h2 id="invite-people" className="text-base font-[800]">
+          Invite people
+        </h2>
+        <InviteTeam compact />
+      </section>
       <p className="text-sm text-ink-2">
-        People sign in with Clerk. Roles and approval limits live here, in the ERP. Only a director can give
-        the director role.
+        The members of this business. A person sees only what the roles allow. Only a director can give the
+        director role.
       </p>
       <DataTable
         caption="users"

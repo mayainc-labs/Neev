@@ -1,7 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
 import { useEffect } from "react";
+
+import { DevUserPicker } from "@/features/welcome/dev-user-picker";
 
 import { getActiveOrg, setActiveOrg } from "@/lib/active-org";
 import { apiError, useApi } from "@/lib/api/client";
@@ -49,8 +52,24 @@ export function OrgSwitcher() {
 
   if (!orgs || orgs.length === 0) return null;
   const current = orgs.find((o) => String(o.id) === getActiveOrg()) ?? orgs[0];
+  const footer = (
+    <div className="mt-1.5 flex flex-col gap-1.5">
+      <Link
+        href="/welcome"
+        className="text-[12px] text-rail-label underline-offset-2 hover:text-white hover:underline"
+      >
+        Businesses and invitations
+      </Link>
+      <DevUserPicker className="text-rail-label" />
+    </div>
+  );
   if (orgs.length === 1) {
-    return <p className="truncate px-5 pb-3 text-[13px] font-[650] text-rail-text">{current.name}</p>;
+    return (
+      <div className="px-5 pb-3">
+        <p className="truncate text-[13px] font-[650] text-rail-text">{current.name}</p>
+        {footer}
+      </div>
+    );
   }
   return (
     <div className="px-5 pb-3">
@@ -69,6 +88,7 @@ export function OrgSwitcher() {
           </option>
         ))}
       </select>
+      {footer}
     </div>
   );
 }
