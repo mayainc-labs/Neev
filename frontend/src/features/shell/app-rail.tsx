@@ -141,8 +141,12 @@ export function AppRail({
     <>
       <aside className="sticky top-0 hidden h-dvh w-[232px] shrink-0 flex-col bg-rail py-5 text-white lg:flex">
         <div className="px-5 pb-6">{brand}</div>
-        {loading ? <RailSkeleton /> : accessError ? (
-          <p role="alert" className="px-5 text-sm text-rail-text">Your access did not load. Refresh the page.</p>
+        {loading ? (
+          <RailSkeleton />
+        ) : accessError ? (
+          <p role="alert" className="px-5 text-sm text-rail-text">
+            Your access did not load. Refresh the page.
+          </p>
         ) : (
           <Suspense fallback={<RailSkeleton />}>
             <NavList badges={badges} visible={visible} />
@@ -180,8 +184,12 @@ export function AppRail({
         inert={!open}
         className="curtain fixed inset-x-0 top-12 bottom-0 z-50 flex flex-col overflow-auto bg-rail pb-6 text-white lg:hidden"
       >
-        {loading ? <RailSkeleton /> : accessError ? (
-          <p role="alert" className="px-5 text-sm text-rail-text">Your access did not load. Refresh the page.</p>
+        {loading ? (
+          <RailSkeleton />
+        ) : accessError ? (
+          <p role="alert" className="px-5 text-sm text-rail-text">
+            Your access did not load. Refresh the page.
+          </p>
         ) : (
           <Suspense fallback={<RailSkeleton />}>
             <NavList badges={badges} visible={visible} onNavigate={() => setOpen(false)} />
@@ -190,7 +198,9 @@ export function AppRail({
         {showUser && (
           <section aria-label="Account" className="curtain-item mt-auto px-5 pt-4">
             <div className="relative border-y border-white/15">
-              <Suspense fallback={<span className="block h-12 w-full bg-rail-hover" aria-label="Loading account" />}>
+              <Suspense
+                fallback={<span className="block h-12 w-full bg-rail-hover" aria-label="Loading account" />}
+              >
                 <UserButton
                   showName
                   appearance={{

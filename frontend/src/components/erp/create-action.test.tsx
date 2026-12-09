@@ -10,14 +10,32 @@ afterEach(cleanup);
 
 describe("createActionSlots", () => {
   it("puts the action in the centre when the list has no records", () => {
-    expect(createActionSlots({ canCreate: true, noRecords: true, action })).toEqual({ header: null, empty: action });
+    expect(createActionSlots({ canCreate: true, noRecords: true, action })).toEqual({
+      header: null,
+      empty: action,
+    });
   });
   it("puts the action in the header when records exist or a filter is active", () => {
-    expect(createActionSlots({ canCreate: true, noRecords: false, action })).toEqual({ header: action, empty: null });
+    expect(createActionSlots({ canCreate: true, noRecords: false, action })).toEqual({
+      header: action,
+      empty: null,
+    });
+  });
+  it("gives the hint only when the list has no records, also without the create permission", () => {
+    const hint = "A party is a company or a person.";
+    expect(createActionSlots({ canCreate: true, noRecords: true, action, hint }).hint).toBe(hint);
+    expect(createActionSlots({ canCreate: false, noRecords: true, action, hint }).hint).toBe(hint);
+    expect(createActionSlots({ canCreate: true, noRecords: false, action, hint }).hint).toBeUndefined();
   });
   it("gives no action to a user who cannot create", () => {
-    expect(createActionSlots({ canCreate: false, noRecords: true, action })).toEqual({ header: null, empty: null });
-    expect(createActionSlots({ canCreate: false, noRecords: false, action })).toEqual({ header: null, empty: null });
+    expect(createActionSlots({ canCreate: false, noRecords: true, action })).toEqual({
+      header: null,
+      empty: null,
+    });
+    expect(createActionSlots({ canCreate: false, noRecords: false, action })).toEqual({
+      header: null,
+      empty: null,
+    });
   });
 });
 

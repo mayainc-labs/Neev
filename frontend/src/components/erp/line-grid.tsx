@@ -61,9 +61,16 @@ export function LineGrid<T>({
   const tracks = columns.map((c) => c.width ?? "minmax(0, 1fr)").join(" ");
   const template = onRemove ? `${tracks} 44px` : tracks;
   return (
-    <section aria-label={label} className="flex flex-col gap-2" style={{ "--line-cols": template } as CSSProperties}>
+    <section
+      aria-label={label}
+      className="flex flex-col gap-2"
+      style={{ "--line-cols": template } as CSSProperties}
+    >
       <h3 className="label-mono text-muted">{label}</h3>
-      <div className="hidden border-b border-ink md:grid md:grid-cols-[var(--line-cols)] md:gap-x-2" aria-hidden>
+      <div
+        className="hidden border-b border-ink md:grid md:grid-cols-[var(--line-cols)] md:gap-x-2"
+        aria-hidden
+      >
         {columns.map((c) => (
           <span key={c.key} className="label-mono h-8 text-muted">
             {c.label}

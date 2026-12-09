@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 
 from app.core.db import get_session
+from app.modules.parties import onboarding_steps as _onboarding_steps  # noqa: F401  register the checklist steps
 from app.modules.parties import permissions as perm
 from app.modules.parties import service
 from app.modules.parties.schemas import (

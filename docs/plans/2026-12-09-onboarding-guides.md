@@ -1,6 +1,6 @@
 # Plan: onboarding — setup checklist, teaching empty states, and Driver.js tours
 
-Status: draft, waiting for approval.
+Status: approved by the user on 2026-12-09. Open questions use the defaults: the 10 steps as written, English only, tours start automatically on desktop.
 
 ## Goal
 
@@ -132,3 +132,9 @@ Estimate: about 4–5 days.
 1. Do you approve the 10 checklist steps and their order? Must users of other roles (for example yard staff) get their own short checklist?
 2. Do you want Hindi now? Then the build adds a language setting for each user and translates the onboarding text first. Otherwise Hindi is a later phase.
 3. Must a tour start automatically on the first visit, or only from the "?" button?
+
+## Notes from the build
+
+- Each module registers its steps in `onboarding_steps.py`, imported by its router.
+- The settings steps link to `/settings`. The step text names the section, because the settings screen does not take the section from the URL.
+- The Playwright test is not written. The tour behaviour is covered by a unit test and was checked in the browser: it starts one time, does not start again after a reload, and opens again from "?".

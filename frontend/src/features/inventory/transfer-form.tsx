@@ -15,6 +15,9 @@ import { errorLine } from "@/lib/line-errors";
 import { useIdempotencyKey } from "@/lib/use-idempotency-key";
 import { useLocationList } from "@/features/lookups/use-lookups";
 import { useTrip, useTrips } from "@/features/logistics/use-trips";
+import { TRANSFER_TOUR } from "@/features/onboarding/tours";
+import { TourButton } from "@/features/onboarding/tour-button";
+import { useTour } from "@/features/onboarding/use-tour";
 
 import { useTransitStock } from "./use-stock";
 
@@ -55,7 +58,11 @@ export function TransferForm({
   const [reason, setReason] = useState(transfer?.reason ?? "");
   const [lines, setLines] = useState<Line[]>(
     transfer
-      ? transfer.lines.map((l) => ({ variant_id: l.variant_id, quantity: trimZeros(l.quantity), lot_id: l.lot_id }))
+      ? transfer.lines.map((l) => ({
+          variant_id: l.variant_id,
+          quantity: trimZeros(l.quantity),
+          lot_id: l.lot_id,
+        }))
       : [newLine()],
   );
   const [tripId, setTripId] = useState<string>(transfer?.trip_id ? String(transfer.trip_id) : NONE);
@@ -113,7 +120,11 @@ export function TransferForm({
       to_location_id: to!,
       reason,
       trip_id: fromTrip ? Number(tripId) : null,
-      lines: lines.map((l) => ({ variant_id: l.variant_id!, quantity: l.quantity, lot_id: fromTrip ? l.lot_id : null })),
+      lines: lines.map((l) => ({
+        variant_id: l.variant_id!,
+        quantity: l.quantity,
+        lot_id: fromTrip ? l.lot_id : null,
+      })),
     };
     const done = { onSuccess: (saved: Transfer) => onSaved(saved.id), onError: fail };
     if (transfer) update.mutate({ id: transfer.id, body }, done);
@@ -132,7 +143,10 @@ export function TransferForm({
     const t = trip.data;
     if (!t) return;
     const lots = transit.data ?? [];
-    const place = lots.find((r) => r.variant_id === t.lines[0]?.variant_id)?.location_id ?? transitPlaces.data?.[0]?.id ?? null;
+    const place =
+      lots.find((r) => r.variant_id === t.lines[0]?.variant_id)?.location_id ??
+      transitPlaces.data?.[0]?.id ??
+      null;
     setFrom(place);
     setTo(t.return_location_id ?? null);
     setLines(
@@ -191,7 +205,10 @@ export function TransferForm({
           onChange={(v) => setLine(i, { lot_id: v === NONE ? null : Number(v) })}
           choices={[
             { value: NONE, label: "Choose the lot" },
-            ...lotsOf(l.variant_id).map((r) => ({ value: String(r.lot_id), label: `Lot ${r.lot_id} · ${trimZeros(r.quantity)} left` })),
+            ...lotsOf(l.variant_id).map((r) => ({
+              value: String(r.lot_id),
+              label: `Lot ${r.lot_id} · ${trimZeros(r.quantity)} left`,
+            })),
             ...(l.lot_id !== null && !lotsOf(l.variant_id).some((r) => r.lot_id === l.lot_id)
               ? [{ value: String(l.lot_id), label: `Lot ${l.lot_id}` }]
               : []),
@@ -201,6 +218,8 @@ export function TransferForm({
     });
   }
 
+  const tour = useTour("tour.transfer", TRANSFER_TOUR, !transfer);
+
   return (
     <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
       {error ? <Notice tone="error">{error.message}</Notice> : null}
@@ -209,42 +228,63 @@ export function TransferForm({
           <b className="font-[700]">Returned:</b> {transfer.return_reason}
         </p>
       ) : null}
+      {!transfer ? (
+        <div className="-mb-3 flex justify-end">
+          <TourButton onClick={() => void tour.start()} />
+        </div>
+      ) : null}
       <Field label="Transfer date">
         {(p) => (
           <TextInput {...p} type="date" value={date} onChange={(e) => setDate(e.target.value)} required />
         )}
       </Field>
-      <div className="flex flex-col gap-2">
-        <ChoiceSelect<string> label="From trip (a load that came back)" value={tripId} onChange={setTripId} choices={tripChoices} error={fieldErrors.trip} />
+      <div data-tour="transfer-trip" className="flex flex-col gap-2">
+        <ChoiceSelect<string>
+          label="From trip (a load that came back)"
+          value={tripId}
+          onChange={setTripId}
+          choices={tripChoices}
+          error={fieldErrors.trip}
+        />
         {fromTrip ? (
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[13px] text-muted">Fill the places and items from the return trip, then check the counts.</p>
+            <p className="text-[13px] text-muted">
+              Fill the places and items from the return trip, then check the counts.
+            </p>
             <Button variant="quiet" onClick={fillFromTrip} disabled={!trip.data || transit.isPending}>
               Fill from trip
             </Button>
           </div>
         ) : null}
       </div>
-      <div className="grid grid-cols-2 gap-3">
-        <LocationPicker mode={fromTrip ? "in_transit" : "yard"} label="From" value={from} onChange={setFrom} error={fieldErrors.from} />
+      <div data-tour="transfer-places" className="grid grid-cols-2 gap-3">
+        <LocationPicker
+          mode={fromTrip ? "in_transit" : "yard"}
+          label="From"
+          value={from}
+          onChange={setFrom}
+          error={fieldErrors.from}
+        />
         <LocationPicker mode="yard" anyYard label="To" value={to} onChange={setTo} error={fieldErrors.to} />
       </div>
-      <LineGrid
-        label="Lines"
-        idPrefix="transfer-line"
-        rows={lines}
-        rowKey={(_, i) => i}
-        columns={columns}
-        onAdd={() => setLines((rows) => [...rows, newLine()])}
-        onRemove={lines.length > 1 ? (i) => setLines((rows) => rows.filter((_, k) => k !== i)) : undefined}
-        rowError={(i) => lineMessages[i]}
-      />
+      <div data-tour="transfer-lines">
+        <LineGrid
+          label="Lines"
+          idPrefix="transfer-line"
+          rows={lines}
+          rowKey={(_, i) => i}
+          columns={columns}
+          onAdd={() => setLines((rows) => [...rows, newLine()])}
+          onRemove={lines.length > 1 ? (i) => setLines((rows) => rows.filter((_, k) => k !== i)) : undefined}
+          rowError={(i) => lineMessages[i]}
+        />
+      </div>
       <Field label="Reason (optional)">
         {(p) => (
           <TextInput {...p} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
         )}
       </Field>
-      <div className="flex gap-2">
+      <div data-tour="transfer-save" className="flex gap-2">
         <Button type="submit" variant="primary" pending={pending} pendingLabel="Saving…">
           {transfer ? "Save changes" : "Save draft"}
         </Button>

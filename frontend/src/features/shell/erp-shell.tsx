@@ -20,5 +20,13 @@ export function ErpShell({ showUser }: { showUser: boolean }) {
     select: (rows) => rows.length,
   });
   const visible = (item: NavItem) => !item.permission || (loaded && can(item.permission));
-  return <AppRail badges={{ "/approvals": pending.data ?? 0 }} showUser={showUser} visible={visible} loading={!loaded && !query.isError} accessError={query.isError} />;
+  return (
+    <AppRail
+      badges={{ "/approvals": pending.data ?? 0 }}
+      showUser={showUser}
+      visible={visible}
+      loading={!loaded && !query.isError}
+      accessError={query.isError}
+    />
+  );
 }

@@ -3,7 +3,11 @@
 import { LinkTabs } from "@/components/erp/page";
 import { useMe } from "@/features/shell/use-me";
 
-export type ModuleTab = { href: string; label: string; /** The permission that shows the tab. */ permission: string };
+export type ModuleTab = {
+  href: string;
+  label: string;
+  /** The permission that shows the tab. */ permission: string;
+};
 
 /**
  * The section tabs of a module (for example Orders, Receipts, Bills, Claims). A tab shows only when

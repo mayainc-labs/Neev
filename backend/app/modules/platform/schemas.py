@@ -13,6 +13,17 @@ class MeOut(BaseModel):
     permissions: list[str] = Field(default=[], description='Permission codes. ["*"] means every permission')
 
 
+class OnboardingStepOut(BaseModel):
+    key: str
+    order: int
+    done: bool
+
+
+class OnboardingOut(BaseModel):
+    steps: list[OnboardingStepOut]
+    hidden: bool = Field(description="The user hid the checklist")
+
+
 # --- Work package 1: company, years, periods, settings --------------------------------------
 
 CostingPool = Literal["per_location", "company_wide"]

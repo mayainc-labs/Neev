@@ -14,6 +14,7 @@ export function DataTable<T>({
   onRetry,
   empty,
   emptyAction,
+  emptyHint,
   onRowClick,
   activeKey,
   caption,
@@ -26,6 +27,8 @@ export function DataTable<T>({
   empty: string;
   /** A primary action below the empty message. Give it only when the list has no records at all. */
   emptyAction?: ReactNode;
+  /** One sentence under the empty message that teaches a new user what the record is. */
+  emptyHint?: string;
   onRowClick?: (row: T) => void;
   activeKey?: string | number | null;
   caption: string;
@@ -61,6 +64,7 @@ export function DataTable<T>({
       <div className="flex flex-col items-center gap-2 py-16 text-center">
         <Inbox className="size-6 text-muted" aria-hidden />
         <p className="font-[650]">{empty}</p>
+        {emptyHint ? <p className="max-w-md text-sm text-muted">{emptyHint}</p> : null}
         {emptyAction ? <div className="mt-2">{emptyAction}</div> : null}
       </div>
     );
@@ -71,7 +75,11 @@ export function DataTable<T>({
       <thead>
         <tr className="border-b border-ink">
           {columns.map((c) => (
-            <th key={c.label} scope="col" className={`label-mono h-9 px-2.5 text-left font-[500] text-muted ${c.className ?? ""}`}>
+            <th
+              key={c.label}
+              scope="col"
+              className={`label-mono h-9 px-2.5 text-left font-[500] text-muted ${c.className ?? ""}`}
+            >
               {c.label}
             </th>
           ))}

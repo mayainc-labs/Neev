@@ -334,6 +334,68 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/platform/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Onboarding
+         * @description The "Getting started" checklist: only the steps that the user has the permission to do.
+         */
+        get: operations["get_onboarding_api_v1_platform_onboarding_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/me/guides": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get My Guides
+         * @description The guides (tours, the hidden checklist) that the user has seen.
+         */
+        get: operations["get_my_guides_api_v1_platform_me_guides_get"];
+        put?: never;
+        post?: never;
+        /**
+         * Forget All Guides
+         * @description Show every tour and the checklist again.
+         */
+        delete: operations["forget_all_guides_api_v1_platform_me_guides_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/platform/me/guides/{guide_key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Mark Guide Seen */
+        post: operations["mark_guide_seen_api_v1_platform_me_guides__guide_key__post"];
+        /** Forget Guide */
+        delete: operations["forget_guide_api_v1_platform_me_guides__guide_key__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/approvals": {
         parameters: {
             query?: never;
@@ -2752,6 +2814,25 @@ export interface components {
              */
             permissions: string[];
         };
+        /** OnboardingOut */
+        OnboardingOut: {
+            /** Steps */
+            steps: components["schemas"]["OnboardingStepOut"][];
+            /**
+             * Hidden
+             * @description The user hid the checklist
+             */
+            hidden: boolean;
+        };
+        /** OnboardingStepOut */
+        OnboardingStepOut: {
+            /** Key */
+            key: string;
+            /** Order */
+            order: number;
+            /** Done */
+            done: boolean;
+        };
         /**
          * OpenOrderLineOut
          * @description One line of an approved or confirmed order, with the order facts. For the receipt screen.
@@ -4947,6 +5028,122 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["MeOut"];
+                };
+            };
+        };
+    };
+    get_onboarding_api_v1_platform_onboarding_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingOut"];
+                };
+            };
+        };
+    };
+    get_my_guides_api_v1_platform_me_guides_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": string[];
+                };
+            };
+        };
+    };
+    forget_all_guides_api_v1_platform_me_guides_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    mark_guide_seen_api_v1_platform_me_guides__guide_key__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                guide_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forget_guide_api_v1_platform_me_guides__guide_key__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                guide_key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

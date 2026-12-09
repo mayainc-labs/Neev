@@ -84,7 +84,15 @@ export function StateTabs<T extends string>({
 }
 
 /** A side panel for a form or a detail, beside the list from 1280px, over the list below. */
-export function SidePanel({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+export function SidePanel({
+  title,
+  onClose,
+  children,
+}: {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
   return (
     <aside
       aria-label={title}

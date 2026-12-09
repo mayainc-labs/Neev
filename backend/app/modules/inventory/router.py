@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_session
 from app.modules.inventory import documents, service
+from app.modules.inventory import onboarding_steps as _onboarding_steps  # noqa: F401  register the checklist steps
 from app.modules.inventory import permissions as perm
 from app.modules.inventory.schemas import (
     AdjustmentIn,

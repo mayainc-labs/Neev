@@ -55,6 +55,7 @@ export function ReceiptsScreen() {
   const create = createActionSlots({
     canCreate: canEdit,
     noRecords: list.isSuccess && all.length === 0 && !q,
+    hint: "A goods receipt records what the truck brought: the counts, the breakage, and the supplier's challan.",
     action: (
       <Button variant="primary" onClick={panel.openNew} className="max-md:h-11">
         <Plus className="size-4" aria-hidden /> New receipt
@@ -84,6 +85,7 @@ export function ReceiptsScreen() {
           <SearchBox value={q} onChange={setQ} label="Search receipts" placeholder="Number or supplier" />
           <DataTable
             emptyAction={create.empty}
+            emptyHint={create.hint}
             caption="goods receipts"
             columns={columns}
             rows={rows}

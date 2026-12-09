@@ -93,6 +93,10 @@ export function CatalogScreen() {
   const create = createActionSlots({
     canCreate: editor && tab !== "names",
     noRecords: q.isSuccess && (q.data ?? []).length === 0,
+    hint:
+      tab === "items"
+        ? "An item is one product of one size, brand, or mark that you buy and sell."
+        : "A product groups the items of one kind, for example red bricks or AAC blocks.",
     action: (
       <Button variant="primary" onClick={() => setPanel(tab === "items" ? "variant" : "product")}>
         <Plus className="size-4" aria-hidden /> {tab === "items" ? "New item" : "New product"}
@@ -144,10 +148,15 @@ export function CatalogScreen() {
                   columns={variantColumns}
                   rows={variants}
                   emptyAction={create.empty}
+                  emptyHint={create.hint}
                   rowKey={(v) => v.id}
                   state={state}
                   onRetry={() => q.refetch()}
-                  empty={create.empty || !q.data?.length ? "No items yet. Make a product first, then its items." : "No item of this kind."}
+                  empty={
+                    create.empty || !q.data?.length
+                      ? "No items yet. Make a product first, then its items."
+                      : "No item of this kind."
+                  }
                 />
               ) : (
                 <DataTable
@@ -155,6 +164,7 @@ export function CatalogScreen() {
                   columns={productColumns}
                   rows={products}
                   emptyAction={create.empty}
+                  emptyHint={create.hint}
                   rowKey={(p) => p.id}
                   state={state}
                   onRetry={() => q.refetch()}

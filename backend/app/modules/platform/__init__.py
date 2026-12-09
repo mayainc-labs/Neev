@@ -19,6 +19,7 @@ from app.modules.platform.auth import CurrentUser, get_current_user
 from app.modules.platform.idempotency import IdempotencyHeader, run_once
 from app.modules.platform.models import Audited, GstRegistration
 from app.modules.platform.numbering import next_number
+from app.modules.platform.onboarding import OnboardingStep, register_onboarding_step
 from app.modules.platform.permissions import DocumentType, register_document_types, require_permission
 from app.modules.platform.permissions import register as register_permissions
 from app.modules.platform.service import check_posting_date, needs_director_for_backdate
@@ -32,6 +33,7 @@ __all__ = [
     "DocumentType",
     "GstRegistration",
     "IdempotencyHeader",
+    "OnboardingStep",
     "Submission",
     "approval_limit",
     "check_posting_date",
@@ -42,6 +44,7 @@ __all__ = [
     "record_audit",
     "register_approval_handler",
     "register_document_types",
+    "register_onboarding_step",
     "register_permissions",
     "require_permission",
     "run_once",

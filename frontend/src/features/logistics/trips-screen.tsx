@@ -39,13 +39,22 @@ export function TripsScreen() {
   // The list endpoint has one status filter and no search text: load up to 500 and filter here.
   const all = list.data ?? [];
   const count = (t: Tab) => (t === "all" ? all.length : all.filter((r) => r.status === t).length);
-  const rows = all.filter((t) => (tab === "all" || t.status === tab) && matchesSearch(q, t.number, t.vehicle_number, t.driver_name));
+  const rows = all.filter(
+    (t) => (tab === "all" || t.status === tab) && matchesSearch(q, t.number, t.vehicle_number, t.driver_name),
+  );
   const canEdit = can("logistics.trips.edit");
 
   const columns: Column<TripSummary>[] = [
     { label: "Trip", cell: (t) => <span className="font-mono text-[13px]">{t.number}</span> },
-    { label: "Kind", cell: (t) => <WordMark>{KIND_LABEL[t.kind]}</WordMark>, className: "hidden sm:table-cell" },
-    { label: "Vehicle", cell: (t) => <span className="font-mono text-[13px]">{t.vehicle_number || "—"}</span> },
+    {
+      label: "Kind",
+      cell: (t) => <WordMark>{KIND_LABEL[t.kind]}</WordMark>,
+      className: "hidden sm:table-cell",
+    },
+    {
+      label: "Vehicle",
+      cell: (t) => <span className="font-mono text-[13px]">{t.vehicle_number || "—"}</span>,
+    },
     { label: "Driver", cell: (t) => t.driver_name || "—", className: "hidden md:table-cell" },
     { label: "Dispatched", cell: (t) => formatDate(t.dispatch_date), className: "hidden sm:table-cell" },
     { label: "Status", cell: (t) => <DocStatusMark status={t.status} /> },
@@ -54,6 +63,7 @@ export function TripsScreen() {
   const create = createActionSlots({
     canCreate: canEdit,
     noRecords: list.isSuccess && all.length === 0 && !q,
+    hint: "A trip is one truck run. Make it before the goods receipt, so that its freight goes into the cost.",
     action: (
       <Button variant="primary" onClick={panel.openNew}>
         <Plus className="size-4" aria-hidden /> New trip
@@ -73,11 +83,22 @@ export function TripsScreen() {
         </PageHeader>
         <div className="px-5 py-4 md:px-7">
           <div className="mb-3 border-b border-rule-soft">
-            <StateTabs label="Trip status" tabs={TABS.map((t) => ({ ...t, count: count(t.id) }))} active={tab} onChange={setTab} />
+            <StateTabs
+              label="Trip status"
+              tabs={TABS.map((t) => ({ ...t, count: count(t.id) }))}
+              active={tab}
+              onChange={setTab}
+            />
           </div>
-          <SearchBox value={q} onChange={setQ} label="Search trips" placeholder="Number, vehicle, or driver" />
+          <SearchBox
+            value={q}
+            onChange={setQ}
+            label="Search trips"
+            placeholder="Number, vehicle, or driver"
+          />
           <DataTable
             emptyAction={create.empty}
+            emptyHint={create.hint}
             caption="trips"
             columns={columns}
             rows={rows}

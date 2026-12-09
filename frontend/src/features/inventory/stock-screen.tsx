@@ -37,7 +37,10 @@ export function StockScreen() {
     { label: "Location", cell: (row) => place(row.location_id) },
     { label: "Lot", cell: (row) => <span className="font-mono text-xs">#{row.lot_id}</span> },
     { label: "On hand", cell: (row) => <span className="tabular-nums">{formatQty(row.quantity)}</span> },
-    { label: "Unit cost", cell: (row) => <span className="tabular-nums">{formatQty(row.landed_unit_cost)}</span> },
+    {
+      label: "Unit cost",
+      cell: (row) => <span className="tabular-nums">{formatQty(row.landed_unit_cost)}</span>,
+    },
   ];
 
   return (

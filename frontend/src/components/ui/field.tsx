@@ -15,7 +15,12 @@ export function Field({
   label: string;
   error?: string;
   hint?: string;
-  children: (props: { id: string; "aria-invalid"?: boolean; "aria-describedby"?: string; className: string }) => ReactNode;
+  children: (props: {
+    id: string;
+    "aria-invalid"?: boolean;
+    "aria-describedby"?: string;
+    className: string;
+  }) => ReactNode;
   className?: string;
 }) {
   const id = useId();
@@ -65,7 +70,10 @@ export function FilterSelect({
   return (
     <label className="flex items-center gap-2 text-[13px] text-ink-2">
       <span className="sr-only">{label}</span>
-      <select {...props} className={`h-8 rounded-sm border border-rule bg-leaf px-2 text-[13px] ${className}`} />
+      <select
+        {...props}
+        className={`h-8 rounded-sm border border-rule bg-leaf px-2 text-[13px] ${className}`}
+      />
     </label>
   );
 }

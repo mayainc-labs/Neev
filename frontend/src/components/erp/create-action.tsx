@@ -10,12 +10,18 @@ export function createActionSlots({
   canCreate,
   noRecords,
   action,
+  hint,
 }: {
   canCreate: boolean;
   /** True only when the list loaded, it is empty, and no search or filter is active. */
   noRecords: boolean;
   action: ReactNode;
-}): { header: ReactNode; empty: ReactNode } {
-  if (!canCreate) return { header: null, empty: null };
-  return noRecords ? { header: null, empty: action } : { header: action, empty: null };
+  /** One sentence that tells a new user what the record is. Shown only when there are no records. */
+  hint?: string;
+}): { header: ReactNode; empty: ReactNode; hint: string | undefined } {
+  const shownHint = noRecords ? hint : undefined;
+  if (!canCreate) return { header: null, empty: null, hint: shownHint };
+  return noRecords
+    ? { header: null, empty: action, hint: shownHint }
+    : { header: action, empty: null, hint: shownHint };
 }

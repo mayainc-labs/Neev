@@ -52,6 +52,7 @@ export function BillsScreen() {
   const create = createActionSlots({
     canCreate: canEdit,
     noRecords: list.isSuccess && all.length === 0 && !q,
+    hint: "A bill records the supplier's invoice and matches it with the goods receipts.",
     action: (
       <Button variant="primary" onClick={panel.openNew}>
         <Plus className="size-4" aria-hidden /> New bill
@@ -86,6 +87,7 @@ export function BillsScreen() {
           />
           <DataTable
             emptyAction={create.empty}
+            emptyHint={create.hint}
             caption="supplier bills"
             columns={columns}
             rows={rows}

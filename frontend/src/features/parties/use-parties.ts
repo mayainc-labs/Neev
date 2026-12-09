@@ -39,7 +39,9 @@ export function useParty(id: number | null) {
     queryKey: ["party", id],
     enabled: id !== null,
     queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/parties/{party_id}", { params: { path: { party_id: id! } } });
+      const { data, error } = await api.GET("/api/v1/parties/{party_id}", {
+        params: { path: { party_id: id! } },
+      });
       if (error) throw apiError(error);
       return data;
     },
@@ -49,9 +51,10 @@ export function useParty(id: number | null) {
 export function usePartyMutations() {
   const api = useApi();
   const client = useQueryClient();
-  const refresh = () => client.invalidateQueries({ queryKey: ["parties"] }).then(() =>
-    client.invalidateQueries({ queryKey: ["party"] }),
-  );
+  const refresh = () =>
+    client
+      .invalidateQueries({ queryKey: ["parties"] })
+      .then(() => client.invalidateQueries({ queryKey: ["party"] }));
   const create = useMutation({
     mutationFn: async (body: PartyIn) => {
       const { data, error } = await api.POST("/api/v1/parties", {
@@ -64,7 +67,15 @@ export function usePartyMutations() {
     onSuccess: refresh,
   });
   const addGstin = useMutation({
-    mutationFn: async ({ partyId, gstin, billing_address }: { partyId: number; gstin: string; billing_address: string }) => {
+    mutationFn: async ({
+      partyId,
+      gstin,
+      billing_address,
+    }: {
+      partyId: number;
+      gstin: string;
+      billing_address: string;
+    }) => {
       const { error } = await api.POST("/api/v1/parties/{party_id}/gstins", {
         params: { path: { party_id: partyId } },
         body: { gstin, billing_address },
