@@ -11,6 +11,7 @@ import jwt
 from fastapi import Depends, Header, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -128,10 +129,15 @@ def get_signed_in_user(
             raise _unauthorised()
         user = session.scalar(select(User).where(func.lower(User.email) == email))
         if user is None:
-            # Local development has no Clerk webhook: the first request makes the person.
-            user = User(clerk_user_id=f"dev_{email}", email=email, full_name=email.split("@")[0].title())
-            session.add(user)
+            # Local development has no Clerk webhook: the first request makes the person. The first page
+            # sends several requests at the same time, so a second insert does nothing.
+            session.execute(
+                pg_insert(User)
+                .values(clerk_user_id=f"dev_{email}", email=email, full_name=email.split("@")[0].title())
+                .on_conflict_do_nothing()
+            )
             session.commit()
+            user = session.scalar(select(User).where(func.lower(User.email) == email))
     else:
         try:
             claims = verifier.verify(credentials.credentials)

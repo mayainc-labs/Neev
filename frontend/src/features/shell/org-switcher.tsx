@@ -60,7 +60,7 @@ export function OrgSwitcher() {
       >
         Businesses and invitations
       </Link>
-      <DevUserPicker className="text-rail-label" />
+      <DevUserPicker className="flex-col !items-stretch text-rail-label" />
     </div>
   );
   if (orgs.length === 1) {

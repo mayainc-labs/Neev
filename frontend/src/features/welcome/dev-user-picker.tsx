@@ -7,8 +7,8 @@ import { setActiveOrg } from "@/lib/active-org";
 export function DevUserPicker({ className = "" }: { className?: string }) {
   if (DEV_AUTH_USERS.length < 2) return null;
   return (
-    <label className={`flex items-center gap-2 text-[12px] ${className}`}>
-      <span className="label-mono">Act as</span>
+    <label className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] ${className}`}>
+      <span className="label-mono shrink-0">Act as</span>
       <select
         value={devUser()}
         onChange={(e) => {
@@ -18,7 +18,7 @@ export function DevUserPicker({ className = "" }: { className?: string }) {
           // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.assign("/welcome");
         }}
-        className="h-8 rounded-sm border border-current/30 bg-transparent px-1.5"
+        className="h-8 max-w-full min-w-0 rounded-sm border border-current/30 bg-transparent px-1.5"
       >
         {DEV_AUTH_USERS.map((email) => (
           <option key={email} value={email} className="text-ink">

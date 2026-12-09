@@ -15,6 +15,7 @@ from app.core.tenancy import set_org
 from app.main import app
 from app.modules.platform.auth import get_current_user, get_token_verifier
 from app.modules.platform.models import (
+    AuditLog,
     Company,
     GstRegistration,
     Invitation,
@@ -241,3 +242,16 @@ def test_registration_checks(flow: tuple[TestClient, Person], db_session: Sessio
     assert db_session.scalar(select(Membership.status).where(Membership.org_id == ok.json()["id"])) == "active"
     # The invitation is used: a second registration needs a new one.
     assert client.post(url, json={**BUSINESS, "gstin": ""}, headers=person(PANKAJ)).status_code in (403, 422)
+
+
+def test_a_platform_event_has_no_organisation(flow: tuple[TestClient, Person], db_session: Session) -> None:
+    """The super admin's request has no organisation. Its audit record has org_id NULL, and no tenant reads it."""
+    client, person = flow
+    headers = person(ADMIN)
+    set_org(db_session, None)  # as in a real platform request
+    assert client.post(f"{API}/admin/invitations", json={"email": PANKAJ}, headers=headers).status_code == 201
+    event = select(AuditLog).where(AuditLog.action == "invitation.director")
+    row = db_session.scalar(event)
+    assert row is not None and row.org_id is None
+    set_org(db_session, 1)
+    assert db_session.scalar(event) is None

@@ -102,3 +102,32 @@ Not ready yet (each is a later task):
 - support access with audit, and suspend or close an organisation from the Platform screen;
 - phone (OTP) sign-in for staff without email;
 - a load test with many organisations.
+- a foreign key does not check the organisation (RLS does not apply to foreign keys). Composite keys
+  `(org_id, id)` close this gap;
+- `plat_users.phone` is global, not per organisation;
+- a fresh database has an empty "Organisation 1" from the phase 1 migration. On the dev server it holds the
+  existing data, so it stays. A new production database must not make it.
+
+## Before the deploy to dev
+
+Add these SSM parameters (the backend reads every `/neev/dev/*` parameter):
+
+| Parameter | Value |
+|---|---|
+| `/neev/dev/PLATFORM_ADMIN_EMAILS` | the super admin emails |
+| `/neev/dev/APP_URL` | `https://52-62-5-124.sslip.io` |
+
+The frontend image sets the Clerk sign-in and sign-up paths at build time (Dockerfile).
+
+In the Clerk dashboard, set sign-up to "Restricted", so that only an invitation lets a person sign up.
+
+## Result of the check (2026-12-09)
+
+Checked in the browser with four people: the super admin invited a director; the director registered
+"BricksPrime Khushi" (a wrong GSTIN check character was refused under the field; the state and the PAN came
+from the GSTIN) and invited an accountant and a driver; both accepted. The accountant saw the accountant's
+work; the driver saw only Parties, Catalog, and Logistics; the director saw all three people in Settings → Users.
+
+Two problems were found and fixed: a platform event (no organisation) could not be written because
+`INSERT ... RETURNING` also applies the read policy; and the local sign-in made the same person twice when the
+first page sent requests at the same time.
