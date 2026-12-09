@@ -7,6 +7,7 @@ import { Notice } from "@/components/erp/notice";
 import { Button } from "@/components/ui/button";
 import { Field, SelectInput, TextInput } from "@/components/ui/field";
 
+import { EmailState } from "./email-state";
 import { useRoles, useTeamInvitations } from "./use-welcome";
 
 /** What each standard role can do, in one line (the invitation form shows it). */
@@ -24,7 +25,7 @@ const ORDER = ["director", "accountant", "manager", "yard_staff", "driver", "lab
 /** Invite people by email with a role, and see the invitations that wait. */
 export function InviteTeam({ compact = false }: { compact?: boolean }) {
   const roles = useRoles();
-  const { list, invite, revoke } = useTeamInvitations();
+  const { list, invite, resend, revoke } = useTeamInvitations();
   const [email, setEmail] = useState("");
   const [role, setRole] = useState("manager");
   const [error, setError] = useState("");
@@ -94,6 +95,12 @@ export function InviteTeam({ compact = false }: { compact?: boolean }) {
                 <span className="text-muted">
                   {i.roles.map((c) => roles.data?.find((r) => r.code === c)?.name ?? c).join(", ")}
                 </span>
+                <EmailState
+                  status={i.email_status ?? "not_sent"}
+                  error={i.email_error ?? ""}
+                  pending={resend.isPending && resend.variables === i.id}
+                  onSend={() => resend.mutate(i.id, { onError: (err) => setError(err.message) })}
+                />
                 <Button size="sm" variant="quiet" onClick={() => void copyLink(i.link)}>
                   <Copy className="size-3.5" aria-hidden /> {copied ? "Copied" : "Copy link"}
                 </Button>
@@ -110,8 +117,8 @@ export function InviteTeam({ compact = false }: { compact?: boolean }) {
           </ul>
           {!compact ? (
             <p className="text-[13px] text-muted">
-              The person signs in with this email and accepts. Send the link by WhatsApp or email if the
-              invitation email does not arrive.
+              The person signs in with this email and accepts. If the email does not arrive, copy the link and
+              send it by WhatsApp.
             </p>
           ) : null}
         </section>

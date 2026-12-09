@@ -69,6 +69,16 @@ export function useTeamInvitations(enabled = true) {
     },
     onSuccess: refresh,
   });
+  const resend = useMutation({
+    mutationFn: async (id: number) => {
+      const { data, error } = await api.POST("/api/v1/platform/invitations/{invitation_id}/send", {
+        params: { path: { invitation_id: id } },
+      });
+      if (error) throw apiError(error);
+      return data;
+    },
+    onSuccess: refresh,
+  });
   const revoke = useMutation({
     mutationFn: async (id: number) => {
       const { error } = await api.DELETE("/api/v1/platform/invitations/{invitation_id}", {
@@ -78,7 +88,7 @@ export function useTeamInvitations(enabled = true) {
     },
     onSuccess: refresh,
   });
-  return { list, invite, revoke };
+  return { list, invite, resend, revoke };
 }
 
 /** The roles of the current organisation (for the invitation form). */

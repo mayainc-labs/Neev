@@ -1,6 +1,6 @@
 # Plan: invitation email from Neev's own domain (Amazon SES)
 
-Status: draft, for approval
+Status: approved 2026-12-10. Part 1 done.
 Date: 2026-12-10
 Follows: `2026-12-09-platform-onboarding.md` ("Not ready yet": email from Neev's own domain)
 
@@ -41,8 +41,9 @@ Today the backend asks Clerk to send its invitation email (`invitations.send_ema
 
 ### When the email goes
 
-- The email goes **after the commit**, in a FastAPI background task. If the database transaction fails, no email goes.
-- New columns on `plat_invitations`: `email_status` (`not_sent` | `sent` | `failed`), `email_sent_at`,
+- The email goes **after the commit**, in the same request. If the database transaction fails, no email goes.
+  (Changed during part 1: not a background task. The director sees the result at once, and a test can check it.)
+- New columns on `plat_invitations`: `email_status` (`not_sent` | `sent` | `failed`), `email_at` (the last try),
   `email_error` (short text). A new migration adds them.
 - The Team and Platform screens show the status. "Send again" is a new action (`POST /invitations/{id}/send`),
   limited to 1 time each minute for each invitation.

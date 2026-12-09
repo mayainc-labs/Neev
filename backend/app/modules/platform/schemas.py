@@ -45,6 +45,9 @@ class InvitationOut(BaseModel):
     expires_at: datetime
     created_at: datetime
     link: str = Field(description="The address to send to the person (by WhatsApp or email)")
+    email_status: Literal["not_sent", "sent", "failed"] = "not_sent"
+    email_at: datetime | None = None
+    email_error: str = ""
 
 
 class WelcomeInvitationOut(BaseModel):

@@ -103,6 +103,7 @@ class Invitation(Base):
     __table_args__ = (
         CheckConstraint("status IN ('pending', 'accepted', 'revoked')", name="status"),
         CheckConstraint("email = lower(email)", name="email_lower"),
+        CheckConstraint("email_status IN ('not_sent', 'sent', 'failed')", name="email_status"),
         Index(
             "uq_plat_invitations_pending",
             func.coalesce(text("org_id"), text("0")),
@@ -122,6 +123,10 @@ class Invitation(Base):
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     accepted_by: Mapped[int | None] = mapped_column(ForeignKey("plat_users.id"))
     accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # The invitation email (plan 2026-12-10): the result of the last try, and when it was.
+    email_status: Mapped[str] = mapped_column(String(16), server_default="not_sent")
+    email_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    email_error: Mapped[str] = mapped_column(String(300), server_default="")
 
 
 class Audited:

@@ -1640,6 +1640,70 @@
         }
       }
     },
+    "/api/v1/platform/invitations/{invitation_id}/send": {
+      "post": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Send Invitation",
+        "description": "Send the invitation email again (at most once a minute).",
+        "operationId": "send_invitation_api_v1_platform_invitations__invitation_id__send_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invitation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Invitation Id"
+            }
+          },
+          {
+            "name": "x-org-id",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Org-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/platform/invitations/{invitation_id}": {
       "delete": {
         "tags": [
@@ -2739,6 +2803,53 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/api/v1/admin/invitations/{invitation_id}/send": {
+      "post": {
+        "tags": [
+          "platform admin"
+        ],
+        "summary": "Admin Send",
+        "operationId": "admin_send_api_v1_admin_invitations__invitation_id__send_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "invitation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Invitation Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvitationOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/admin/invitations/{invitation_id}": {
@@ -12276,6 +12387,33 @@
             "type": "string",
             "title": "Link",
             "description": "The address to send to the person (by WhatsApp or email)"
+          },
+          "email_status": {
+            "type": "string",
+            "enum": [
+              "not_sent",
+              "sent",
+              "failed"
+            ],
+            "title": "Email Status",
+            "default": "not_sent"
+          },
+          "email_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email At"
+          },
+          "email_error": {
+            "type": "string",
+            "title": "Email Error",
+            "default": ""
           }
         },
         "type": "object",

@@ -16,10 +16,11 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import business_today, get_settings
+from app.core.email import EmailError, get_mailer
 from app.core.errors import BusinessRuleError, NotFoundError, PermissionDeniedError
 from app.core.gstin import gstin_problem
 from app.core.tenancy import current_org, set_org
-from app.modules.platform import audit, provisioning
+from app.modules.platform import audit, email_templates, provisioning
 from app.modules.platform.access import get_role, is_director
 from app.modules.platform.auth import CurrentUser, SignedInUser, active_org_ids, is_platform_admin
 from app.modules.platform.models import Invitation, Membership, Organization, Role, User, UserRole
@@ -29,6 +30,7 @@ from app.modules.platform.service import add_gst_registration, save_company
 log = logging.getLogger(__name__)
 
 VALID_DAYS = 14
+RESEND_SECONDS = 60
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 PAN = re.compile(r"^[A-Z]{5}[0-9]{4}[A-Z]$")
 STATE = re.compile(r"^[0-9]{2}$")
@@ -66,18 +68,21 @@ def _put(session: Session, actor: SignedInUser, org_id: int | None, email: str, 
     inv.role_codes = roles
     inv.invited_by = actor.id
     inv.expires_at = _now() + timedelta(days=VALID_DAYS)
+    inv.email_status = "not_sent"
+    inv.email_error = ""
     session.flush()
-    send_email(email)
     return inv
 
 
-def send_email(email: str) -> None:
-    """Ask Clerk to send its sign-up invitation, when Clerk is configured. A failure is only logged:
-    the inviter can send the link in another way, and a person with an account sees the invitation."""
+def clerk_sign_up_link(email: str) -> str:
+    """Make a Clerk invitation without Clerk's email, and return its sign-up link.
+
+    Sign-up is "Restricted" in Clerk, so a new person needs this link. `ignore_existing` renews a pending one.
+    """
     s = get_settings()
-    if not s.clerk_secret_key:
-        return
-    body = json.dumps({"email_address": email, "redirect_url": f"{s.app_url}/sign-up", "notify": True}).encode()
+    body = json.dumps(
+        {"email_address": email, "redirect_url": f"{s.app_url}/sign-up", "notify": False, "ignore_existing": True}
+    ).encode()
     request = urllib.request.Request(
         "https://api.clerk.com/v1/invitations",
         data=body,
@@ -85,9 +90,65 @@ def send_email(email: str) -> None:
         method="POST",
     )
     try:
-        urllib.request.urlopen(request, timeout=10).close()  # noqa: S310
+        with urllib.request.urlopen(request, timeout=10) as response:  # noqa: S310 (a fixed https address)
+            url = json.load(response).get("url")
     except Exception as exc:
-        log.info("Clerk did not send the invitation to %s: %s", email, exc)
+        raise EmailError(f"Clerk did not make the sign-up link: {exc}"[:300]) from exc
+    if not url:
+        raise EmailError("Clerk did not return a sign-up link")
+    return str(url)
+
+
+def _has_account(session: Session, email: str) -> bool:
+    return session.scalar(select(User.id).where(func.lower(User.email) == email)) is not None
+
+
+def _link_for(session: Session, email: str) -> str:
+    """A person with an account opens the welcome screen. A new person needs Clerk's sign-up link."""
+    if _has_account(session, email) or not get_settings().clerk_secret_key:
+        return invite_link()
+    return clerk_sign_up_link(email)
+
+
+def deliver(session: Session, inv: Invitation) -> None:
+    """Send the invitation email, and record the result on the invitation. Call it after the commit of the
+    invitation, so that no email goes for an invitation that is not saved. A failure never raises: the
+    inviter sees the status and can send the link in another way."""
+    inv.email_at = _now()
+    try:
+        link = _link_for(session, inv.email)
+        if inv.org_id is None:
+            email = email_templates.director_invitation(inv.email, link, inv.expires_at)
+        else:
+            inviter = session.get(User, inv.invited_by)
+            org = session.get(Organization, inv.org_id)
+            names = dict(session.execute(select(Role.code, Role.name).where(Role.code.in_(inv.role_codes))).all())
+            email = email_templates.team_invitation(
+                inv.email,
+                (inviter.full_name or inviter.email) if inviter else "",
+                org.name if org else "",
+                [names.get(code, code) for code in inv.role_codes],
+                link,
+                inv.expires_at,
+            )
+        get_mailer().send(email)
+    except Exception as exc:
+        log.warning("The invitation email to %s was not sent: %s", inv.email, exc)
+        inv.email_status = "failed"
+        inv.email_error = str(exc)[:300]
+    else:
+        inv.email_status = "sent"
+        inv.email_error = ""
+    session.flush()
+
+
+def resend(session: Session, inv: Invitation) -> None:
+    """ "Send again". At most once a minute for each invitation."""
+    if not is_open(inv):
+        raise BusinessRuleError("not_pending", "The invitation is not open. Invite the person again.")
+    if inv.email_at is not None and _now() - inv.email_at < timedelta(seconds=RESEND_SECONDS):
+        raise BusinessRuleError("too_soon", "The email was sent less than a minute ago. Wait, and then try again.")
+    deliver(session, inv)
 
 
 def invite_link() -> str:
