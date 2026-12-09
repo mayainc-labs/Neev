@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neev: how to use it (pilot)</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,100..151,300..900&display=swap" rel="stylesheet">
+<style>
+@page{size:A4;margin:11mm 12mm}
+:root{--ink:#111;--ink2:#3a3833;--muted:#625e56;--rule:#dad7cf;--soft:#efede8;--accent:#2b3ae0;--tint:#eceefd;--warn:#8a5a00;--warnbg:#fbf3e2}
+*{box-sizing:border-box}
+body{margin:0;background:#faf9f6;color:var(--ink);font:13.2px/1.45 "Roboto Flex",ui-sans-serif,system-ui,sans-serif}
+.page{max-width:210mm;margin:0 auto;padding:10mm 12mm;background:#fff}
+@media print{body{background:#fff;zoom:.9}.page{padding:0;max-width:none}}
+header{display:flex;gap:14px;align-items:center;border-bottom:2px solid var(--ink);padding-bottom:8px;margin-bottom:10px}
+header svg{width:34px;height:31px;flex:none}
+h1{font-size:23px;line-height:1.15;margin:0;font-weight:800}
+.sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+h2{font-size:15px;margin:0 0 6px;font-weight:800}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.box{border:1px solid var(--rule);border-radius:4px;padding:8px 10px}
+.box.blue{background:var(--tint);border-color:#c9cdf7}
+.box.warn{background:var(--warnbg);border-color:#ecd8a8}
+ul,ol{margin:0;padding-left:18px}
+li{margin:2px 0}
+.role{margin-bottom:8px}
+.role h3{font-size:13.5px;margin:0 0 3px;font-weight:800}
+.role h3 span{font-weight:500;color:var(--muted);font-size:12px}
+.path{font-weight:700;color:var(--accent)}
+b{font-weight:750}
+.words{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12.5px}
+.words dt{font-weight:800}
+.words dd{margin:0}
+.full{grid-column:1/-1}
+footer{margin-top:8px;padding-top:6px;border-top:1px solid var(--rule);font-size:11.5px;color:var(--muted);display:flex;justify-content:space-between;gap:12px}
+</style>
+</head>
+<body>
+<div class="page">
+<header>
+  <svg viewBox="0 0 47 43" aria-hidden="true"><path d="M21.3474 0.349945L46.7544 25.7266V39.3499H34.8978V30.624L16.4444 12.1924H12.611V39.3499H0.754395V0.349945H21.3474ZM34.8978 13.8842V0.349945H46.7544V13.8842H34.8978Z" fill="#111"/></svg>
+  <div>
+    <h1>Neev: your purchase, truck and stock register</h1>
+    <div class="sub">How to use it · Pilot · Works on a phone and on a computer</div>
+  </div>
+</header>
+
+<div class="cols">
+  <div class="box blue">
+    <h2>What Neev does for you</h2>
+    <ul>
+      <li>Keeps all your <b>suppliers, transporters and customers</b> in one list.</li>
+      <li>Writes down every <b>order</b> you give to a supplier, with the rate.</li>
+      <li>Writes down every <b>truck</b>: what came, what was short, what was broken.</li>
+      <li>Shows the <b>true cost of one brick or block</b>, with freight and unloading added.</li>
+      <li>Keeps track of <b>money to get back</b> from a supplier or transporter for a loss.</li>
+      <li>Shows the <b>stock in each yard</b>.</li>
+      <li><b>The owner approves everything.</b> Nothing counts until the owner says yes.</li>
+    </ul>
+  </div>
+  <div class="box">
+    <h2>Start</h2>
+    <ol>
+      <li>You get an invitation on your email or phone. Open the link.</li>
+      <li>Sign in. Next time, open the same link and sign in again.</li>
+      <li>The menu is on the left. On a phone, tap <b>☰</b> at the top.</li>
+      <li>You see only the parts that your work needs.</li>
+    </ol>
+    <h2 style="margin-top:8px">3 things to remember</h2>
+    <ol>
+      <li><b>Save</b> keeps your work. <b>Submit</b> sends it to the owner. Always submit.</li>
+      <li>A wrong entry is not deleted. The owner <b>returns</b> it with a reason. You correct it and submit again.</li>
+      <li>Write numbers as you count them. Neev does the sums.</li>
+    </ol>
+  </div>
+
+  <div class="full">
+    <h2>Your daily work</h2>
+    <div class="cols">
+      <div>
+        <div class="role">
+          <h3>Yard staff <span>· on the phone</span></h3>
+          <p style="margin:0 0 3px"><b>When a truck comes in:</b></p>
+          <ol>
+            <li>Open <span class="path">Purchasing → Receipts → New receipt</span>.</li>
+            <li>Tap the truck number.</li>
+            <li>Type the supplier's bill number.</li>
+            <li>Tap <b>All received</b>. If some is short, change the <b>Accepted</b> number. Type broken pieces in <b>Damaged</b>.</li>
+            <li>For each item, pick the <b>Order line</b> (the order it belongs to).</li>
+            <li>Tap <b>Save</b>. Neev shows the cost. If there is a big loss, choose who pays: <b>Supplier</b> or <b>Transporter</b>.</li>
+            <li>Tap <b>Save and submit</b>.</li>
+          </ol>
+        </div>
+        <div class="role">
+          <h3>Office or manager</h3>
+          <ul>
+            <li><b>New order:</b> <span class="path">Purchasing → Orders → New order</span>. Choose the supplier, the yard, the items, the quantity and the rate. Say if freight and unloading are in the rate. Save, then submit.</li>
+            <li><b>New truck:</b> <span class="path">Logistics → Trips → New trip</span>. Type the truck number, the driver, the items and the freight. Save.</li>
+            <li><b>Move stock between yards:</b> <span class="path">Inventory → Transfers</span>.</li>
+          </ul>
+        </div>
+      </div>
+      <div>
+        <div class="role">
+          <h3>Accounts</h3>
+          <ul>
+            <li><b>Supplier bill:</b> <span class="path">Purchasing → Bills → New bill</span>. Choose the supplier. Tap <b>Add lines</b> and tick the trucks on the bill. Type the tax and the bill total from the paper bill. Save. If Neev shows a difference, check it. Then submit.</li>
+            <li><b>Losses to recover:</b> <span class="path">Purchasing → Claims</span> shows what each supplier or transporter must pay back. To close a small one, tap <b>Ask to write off</b>.</li>
+            <li><b>Broken or lost stock in the yard:</b> <span class="path">Inventory → Adjustments</span>.</li>
+          </ul>
+        </div>
+        <div class="role">
+          <h3>Owner (director)</h3>
+          <ol>
+            <li>Open <span class="path">Approvals</span>. The number next to it shows how many wait.</li>
+            <li>Check the items with a <b>red mark</b> first. The mark says what is wrong.</li>
+            <li>Tap an item to see it. Then choose <b>Approve</b>, <b>Return</b> (with a reason) or <b>Reject</b>.</li>
+            <li>To approve an item with a red mark, write why. Neev keeps the reason.</li>
+          </ol>
+          <p style="margin:4px 0 0">To see stock: <span class="path">Inventory → Stock</span>.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <h2>Words in Neev</h2>
+    <dl class="words">
+      <dt>Trip</dt><dd>One truck run, with its load and freight.</dd>
+      <dt>Receipt (GRN)</dt><dd>The record of what a truck brought to the yard.</dd>
+      <dt>Landed cost</dt><dd>Price of the goods + freight + unloading.</dd>
+      <dt>Normal loss</dt><dd>Small breakage that you accept. It stays in the cost.</dd>
+      <dt>Claim</dt><dd>Money to get back for a loss above the normal loss.</dd>
+      <dt>Party</dt><dd>Any supplier, transporter, customer or contractor.</dd>
+    </dl>
+  </div>
+  <div class="box warn">
+    <h2>During the pilot</h2>
+    <ul>
+      <li><b>Sales, payments and GST registers are not in Neev yet.</b> Keep your present books for these.</li>
+      <li>Stock and cost figures are <b>trial figures</b> until our chartered accountant checks the rules.</li>
+      <li>Tell us anything that is hard to use. We change Neev from what you tell us.</li>
+    </ul>
+  </div>
+</div>
+
+<footer><span>Help: [name and phone number to be added]</span><span>Neev · Pilot guide · December 2026</span></footer>
+</div>
+</body>
+</html>

@@ -81,21 +81,26 @@ export function toPendingDocument(row: ApprovalOut): PendingDocument {
   };
 }
 
+/** The rail and the page share one cache entry and one row shape. */
+export function pendingApprovalsQuery(api: ReturnType<typeof useApi>) {
+  return {
+    queryKey: QUEUE_KEY,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/approvals", {
+        params: { query: { status: "pending" as const } },
+      });
+      if (error) throw apiError(error);
+      return data.map(toPendingDocument);
+    },
+  };
+}
+
 /** The pending queue from the API, and the decisions as API calls. */
 export function useApprovalQueue() {
   const api = useApi();
   const client = useQueryClient();
 
-  const query = useQuery({
-    queryKey: QUEUE_KEY,
-    queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/approvals", {
-        params: { query: { status: "pending" } },
-      });
-      if (error) throw apiError(error);
-      return data.map(toPendingDocument);
-    },
-  });
+  const query = useQuery(pendingApprovalsQuery(api));
 
   const refresh = () => client.invalidateQueries({ queryKey: ["approvals"] });
 

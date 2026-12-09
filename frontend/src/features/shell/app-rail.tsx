@@ -1,13 +1,14 @@
 "use client";
 
 import { UserButton } from "@clerk/nextjs";
-import { Menu, X } from "lucide-react";
+import { ChevronRight, Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense, useEffect, useState, type CSSProperties } from "react";
 
 import { FyLabel } from "@/components/erp/fy-label";
+import { RailSkeleton } from "@/components/erp/skeleton";
 
 import { NAV_ITEMS, type NavItem } from "./nav-items";
 
@@ -92,11 +93,15 @@ export function AppRail({
   badges,
   showUser,
   visible = () => true,
+  loading = false,
+  accessError = false,
 }: {
   badges: Record<string, number>;
   showUser: boolean;
   /** Which items the user can see (by permission). */
   visible?: (item: NavItem) => boolean;
+  loading?: boolean;
+  accessError?: boolean;
 }) {
   const [open, setOpen] = useState(false);
 
@@ -136,12 +141,16 @@ export function AppRail({
     <>
       <aside className="sticky top-0 hidden h-dvh w-[232px] shrink-0 flex-col bg-rail py-5 text-white lg:flex">
         <div className="px-5 pb-6">{brand}</div>
-        <Suspense fallback={null}>
-          <NavList badges={badges} visible={visible} />
-        </Suspense>
+        {loading ? <RailSkeleton /> : accessError ? (
+          <p role="alert" className="px-5 text-sm text-rail-text">Your access did not load. Refresh the page.</p>
+        ) : (
+          <Suspense fallback={<RailSkeleton />}>
+            <NavList badges={badges} visible={visible} />
+          </Suspense>
+        )}
         <div className="mt-auto flex items-center gap-3 px-5 pt-4 text-sm text-rail-text">
           {showUser && (
-            <Suspense fallback={null}>
+            <Suspense fallback={<span className="block size-8 bg-rail-hover" aria-label="Loading account" />}>
               <UserButton />
             </Suspense>
           )}
@@ -169,11 +178,39 @@ export function AppRail({
         id="phone-menu"
         data-open={open}
         inert={!open}
-        className="curtain fixed inset-x-0 top-12 bottom-0 z-50 overflow-auto bg-rail pb-6 text-white lg:hidden"
+        className="curtain fixed inset-x-0 top-12 bottom-0 z-50 flex flex-col overflow-auto bg-rail pb-6 text-white lg:hidden"
       >
-        <Suspense fallback={null}>
-          <NavList badges={badges} visible={visible} onNavigate={() => setOpen(false)} />
-        </Suspense>
+        {loading ? <RailSkeleton /> : accessError ? (
+          <p role="alert" className="px-5 text-sm text-rail-text">Your access did not load. Refresh the page.</p>
+        ) : (
+          <Suspense fallback={<RailSkeleton />}>
+            <NavList badges={badges} visible={visible} onNavigate={() => setOpen(false)} />
+          </Suspense>
+        )}
+        {showUser && (
+          <section aria-label="Account" className="curtain-item mt-auto px-5 pt-4">
+            <div className="relative border-y border-white/15">
+              <Suspense fallback={<span className="block h-12 w-full bg-rail-hover" aria-label="Loading account" />}>
+                <UserButton
+                  showName
+                  appearance={{
+                    elements: {
+                      rootBox: "!block !w-full",
+                      userButtonBox: "!w-full",
+                      userButtonTrigger:
+                        "!flex !min-h-12 !w-full !justify-start !gap-3 !rounded-none !px-2 !pr-10 hover:!bg-rail-hover",
+                      userButtonOuterIdentifier: "!min-w-0 !truncate !text-sm !text-white",
+                    },
+                  }}
+                />
+              </Suspense>
+              <ChevronRight
+                className="pointer-events-none absolute right-2 top-1/2 size-4 -translate-y-1/2 text-rail-text"
+                aria-hidden
+              />
+            </div>
+          </section>
+        )}
       </div>
     </>
   );

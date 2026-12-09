@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { DetailSkeleton } from "@/components/erp/skeleton";
 import { DocStatusMark } from "@/components/erp/doc-status-mark";
 import { DocumentActions } from "@/components/erp/document-actions";
 import { Notice } from "@/components/erp/notice";
@@ -33,7 +34,7 @@ export function AdjustmentPanel({
   return (
     <SidePanel title={adjustment?.number ?? "Adjustment"} onClose={onClose}>
       {query.isPending ? (
-        <p className="text-sm text-muted">Loading…</p>
+        <DetailSkeleton label="Loading adjustment" />
       ) : query.isError || !adjustment ? (
         <Notice tone="error">The adjustment did not load.</Notice>
       ) : (

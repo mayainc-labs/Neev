@@ -2,6 +2,7 @@
 
 import { Amount } from "@/components/erp/amount";
 import { Notice } from "@/components/erp/notice";
+import { ListSkeleton } from "@/components/erp/skeleton";
 import { useVariantNames } from "@/features/lookups/use-lookups";
 import { formatQty } from "@/lib/format";
 
@@ -34,7 +35,7 @@ export function LandedCostPanel({ receiptId, stale = false }: { receiptId: numbe
     <section aria-label="Landed cost" className="flex flex-col gap-3">
       <h3 className="label-mono text-muted">Landed cost</h3>
       {query.isPending ? (
-        <p className="text-sm text-muted">Working out the cost…</p>
+        <ListSkeleton label="Loading landed cost" rows={3} />
       ) : query.isError || !query.data ? (
         <Notice tone="error">{query.error?.message || "The landed cost did not load."}</Notice>
       ) : (

@@ -1,4 +1,5 @@
 {
+  "buildPath": "comp",
   "detector": {
     "ignoreRules": [],
     "ignoreFiles": [],
@@ -14,6 +15,18 @@
         "value": "mono\",monospace",
         "createdAt": "2026-12-08T04:54:24.982Z",
         "reason": "agent: Roboto Mono is the app mono font in layout.tsx and DESIGN.md; the detector splits the quoted name"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "flex\",\"noto sans devanagari\",\"kohinoor devanagari\",ui-sans-serif,system-ui,sans-serif",
+        "createdAt": "2026-12-09T08:15:25.927Z",
+        "reason": "Claude: Roboto Flex has no Devanagari glyphs; the Hindi guide needs a Devanagari fallback after it"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "noto sans devanagari",
+        "createdAt": "2026-12-09T08:15:25.938Z",
+        "reason": "Claude: Roboto Flex has no Devanagari glyphs; the Hindi guide needs a Devanagari fallback after it"
       }
     ]
   }

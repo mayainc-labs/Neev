@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
+import { DetailSkeleton, FormSkeleton, ListSkeleton } from "@/components/erp/skeleton";
 import { Amount } from "@/components/erp/amount";
 import { DocStatusMark } from "@/components/erp/doc-status-mark";
 import { Notice } from "@/components/erp/notice";
@@ -39,7 +40,7 @@ export function ReceiptPanel({
   return (
     <SidePanel title={receipt?.number ?? "Goods receipt"} onClose={onClose}>
       {query.isPending ? (
-        <p className="text-sm text-muted">Loading…</p>
+        <DetailSkeleton label="Loading goods receipt" />
       ) : query.isError || !receipt ? (
         <Notice tone="error">The receipt did not load.</Notice>
       ) : (
@@ -61,7 +62,7 @@ function ReceiptDetail({
   const editable = receipt.status === "draft" || receipt.status === "returned";
   const trip = useTrip(editable && canEdit ? receipt.trip_id : null);
   if (editable && canEdit) {
-    if (trip.isPending) return <p className="text-sm text-muted">Loading…</p>;
+    if (trip.isPending) return <FormSkeleton label="Loading receipt form" />;
     if (trip.isError || !trip.data)
       return <Notice tone="error">The trip of this receipt did not load.</Notice>;
     return <ReceiptForm trip={trip.data} receipt={receipt} onSaved={() => undefined} onCancelled={onClose} />;
@@ -177,7 +178,7 @@ function NewReceipt({ onSaved }: { onSaved: (id: number) => void }) {
       />
     );
   }
-  if (trip.isPending) return <p className="text-sm text-muted">Loading…</p>;
+  if (trip.isPending) return <FormSkeleton label="Loading receipt form" />;
   if (trip.isError || !trip.data) {
     return (
       <div className="flex flex-col gap-3">
@@ -211,7 +212,7 @@ function TripChooser({ onPick }: { onPick: (id: number) => void }) {
     <section className="flex flex-col gap-3">
       <h3 className="label-mono text-muted">Which trip came in?</h3>
       {trips.isPending ? (
-        <p className="text-sm text-muted">Loading…</p>
+        <ListSkeleton label="Loading trips" />
       ) : trips.isError ? (
         <Notice tone="error">The trips did not load.</Notice>
       ) : trips.data.length === 0 ? (

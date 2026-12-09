@@ -3,6 +3,7 @@
 import { Plus, Search } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
+import { DetailSkeleton } from "@/components/erp/skeleton";
 import { Amount } from "@/components/erp/amount";
 import { DataTable, type Column } from "@/components/erp/data-table";
 import { Notice } from "@/components/erp/notice";
@@ -223,7 +224,7 @@ function PartyPanel({ id, canEdit, onClose }: { id: number; canEdit: boolean; on
   return (
     <SidePanel title={p?.legal_name ?? "Party"} onClose={onClose}>
       {party.isPending ? (
-        <p className="text-sm text-muted">Loading…</p>
+        <DetailSkeleton label="Loading party" />
       ) : party.isError || !p ? (
         <Notice tone="error">The party did not load.</Notice>
       ) : (

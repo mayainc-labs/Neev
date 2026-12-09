@@ -260,4 +260,5 @@ def seed(session: Session, director_email: str, reference_date: date | None = No
     )
     result = showcase.seed(session, director_email, profile=profile, extend=_extend)
     summary = ", ".join(f"{table}={count}" for table, count in _counts(session).items())
-    return f"BricksPrime sample data is ready. {summary}. {result}"
+    linked = result.replace("Showcase data is ready.", "Linked records are ready.")
+    return f"BricksPrime sample data is ready. {summary}. {linked}"

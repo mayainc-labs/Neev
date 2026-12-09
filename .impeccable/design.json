@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-07T20:14:41+00:00",
+  "generatedAt": "2026-12-09T07:46:08+00:00",
   "title": "Design System: Neev ERP",
   "extensions": {
     "colorMeta": {
@@ -320,8 +320,8 @@
         "purpose": "Column headings, rail groups, captions, wght readout, Sample data label. Uppercase."
       },
       "brand": {
-        "displayName": "Brand word",
-        "purpose": "The word Neev in the rail. Text, not a logo."
+        "displayName": "Brand logo",
+        "purpose": "The approved SVG mark and wordmark in the desktop rail; the mark alone on phones."
       }
     },
     "weightScale": {

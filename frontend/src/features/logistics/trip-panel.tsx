@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
+import { DetailSkeleton } from "@/components/erp/skeleton";
 import { Amount } from "@/components/erp/amount";
 import { DocStatusMark } from "@/components/erp/doc-status-mark";
 import { DocumentActions } from "@/components/erp/document-actions";
@@ -26,7 +27,7 @@ export function TripPanel({ id, canEdit, onClose }: { id: number; canEdit: boole
   return (
     <SidePanel title={trip?.number ?? "Trip"} onClose={onClose}>
       {query.isPending ? (
-        <p className="text-sm text-muted">Loading…</p>
+        <DetailSkeleton label="Loading trip" />
       ) : query.isError || !trip ? (
         <Notice tone="error">The trip did not load.</Notice>
       ) : (
