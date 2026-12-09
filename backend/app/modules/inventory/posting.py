@@ -2,11 +2,13 @@
 
 from decimal import Decimal
 
+from sqlalchemy.orm import Session
+
 from app.core.config import get_settings
 from app.core.errors import BusinessRuleError
 from app.core.money import money
 from app.modules.inventory.models import Adjustment, Location, Transfer
-from app.posting import JournalLineIn, PostingBatch, StockMovementIn, register_source_types
+from app.posting import JournalLineIn, PostingBatch, StockMovementIn, register_source_types, transit_lot_balances
 
 TRANSFER = "stock_transfer"
 ADJUSTMENT = "stock_adjustment"
@@ -19,14 +21,42 @@ def _local_demo_only() -> None:
         raise BusinessRuleError("ca_review", "The CA must approve the stock posting rules before production use")
 
 
-def transfer_batch(transfer: Transfer, source: Location, target: Location) -> PostingBatch:
-    """Move one yard's stock to another yard at the source pool cost."""
+def lot_costs(session: Session, source: Location) -> dict[int, Decimal]:
+    """The landed unit cost of each open lot at an in-transit location."""
+    if source.kind != "in_transit":
+        return {}
+    return {row.lot_id: row.landed_unit_cost for row in transit_lot_balances(session, {source.id})}
+
+
+def transfer_batch(
+    transfer: Transfer, source: Location, target: Location, unit_costs: dict[int, Decimal] | None = None
+) -> PostingBatch:
+    """Move one yard's stock to another yard at the source pool cost.
+
+    A load that comes back (a return trip) leaves its in-transit lot at the lot cost and goes into the yard pool.
+    """
     _local_demo_only()
-    if source.kind != "yard" or target.kind != "yard":
-        raise BusinessRuleError("transfer_rule", "The local demo supports yard to yard transfers only")
+    from_transit = source.kind == "in_transit"
+    if (source.kind != "yard" and not from_transit) or target.kind != "yard":
+        raise BusinessRuleError("transfer_rule", "The local demo supports yard to yard and in transit to yard only")
+    if from_transit:
+        movements: list[StockMovementIn] = []
+        for line in transfer.lines:
+            if line.lot_id is None:
+                raise BusinessRuleError("transfer_lot", "Stock that leaves in transit needs its lot")
+            cost = (unit_costs or {}).get(line.lot_id)
+            if cost is None:
+                raise BusinessRuleError("transfer_lot", f"Lot {line.lot_id} has no open stock in transit")
+            source_index = len(movements)
+            value = -money(line.quantity * cost)
+            movements.append(StockMovementIn(line.variant_id, source.id, -line.quantity, value, lot_id=line.lot_id))
+            movements.append(
+                StockMovementIn(line.variant_id, target.id, line.quantity, None, value_from_index=source_index)
+            )
+        return PostingBatch(TRANSFER, transfer.id, stock_movements=movements)
     if source.gst_registration_id != target.gst_registration_id:
         raise BusinessRuleError("gst_transfer", "The CA must define the rule for separate GST registrations")
-    movements: list[StockMovementIn] = []
+    movements = []
     for line in transfer.lines:
         if line.lot_id is not None:
             raise BusinessRuleError("transfer_lot", "A yard transfer does not name a lot")

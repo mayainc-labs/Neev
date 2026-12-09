@@ -21,6 +21,7 @@ export const KIND_LABEL: Record<TripKind, string> = {
   direct: "Direct delivery",
   transfer: "Transfer",
   outbound: "Outbound",
+  return: "Return to yard",
 };
 export const CHARGE_LABEL: Record<ChargeKind, string> = {
   freight: "Freight",

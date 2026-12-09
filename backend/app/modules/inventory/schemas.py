@@ -72,6 +72,7 @@ class TransferIn(BaseModel):
     from_location_id: int
     to_location_id: int
     reason: str = ""
+    trip_id: int | None = Field(default=None, description="A return trip: the transfer takes its load from in transit")
     lines: list[TransferLineIn]
 
 
@@ -93,6 +94,7 @@ class TransferOut(BaseModel):
     status: DocumentStatus
     reason: str
     return_reason: str
+    trip_id: int | None
     lines: list[TransferLineOut]
 
 

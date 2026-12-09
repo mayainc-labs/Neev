@@ -11,12 +11,12 @@ import { Notice } from "@/components/erp/notice";
 import { SidePanel } from "@/components/erp/page";
 import { ReasonForm } from "@/components/erp/reason-form";
 import { Button } from "@/components/ui/button";
-import { useVariantNames } from "@/features/lookups/use-lookups";
+import { useLocationList, useVariantNames } from "@/features/lookups/use-lookups";
 import { useParties } from "@/features/parties/use-parties";
 import { formatDate, formatQty } from "@/lib/format";
 
 import { TripForm } from "./trip-form";
-import { ALLOCATION_LABEL, BASIS_LABEL, CHARGE_LABEL, KIND_LABEL, useTrip, useTripMutations, useTripReceipt, type Trip } from "./use-trips";
+import { ALLOCATION_LABEL, BASIS_LABEL, CHARGE_LABEL, KIND_LABEL, useTrip, useTripMutations, useTripReceipt, useTrips, type Trip } from "./use-trips";
 
 type Mode = "view" | "edit" | "cancel";
 
@@ -43,7 +43,11 @@ function TripDetail({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
   const { cancel } = useTripMutations();
   const variants = useVariantNames();
   const parties = useParties("all", "");
-  const receipt = useTripReceipt(trip.id, trip.status === "locked");
+  const isReturn = trip.kind === "return";
+  const receipt = useTripReceipt(trip.id, trip.status === "locked" && !isReturn);
+  const trips = useTrips();
+  const yards = useLocationList("yard");
+  const tripNumber = (id: number) => (trips.data ?? []).find((t) => t.id === id)?.number ?? `Trip ${id}`;
   const partyName = (id: number | null) => (parties.data ?? []).find((p) => p.id === id)?.legal_name ?? (id ? `Party ${id}` : "—");
 
   if (mode === "edit") {
@@ -57,7 +61,15 @@ function TripDetail({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
           {error}
         </Notice>
       ) : null}
-      {trip.status === "locked" ? (
+      {trip.status === "locked" && isReturn ? (
+        <p className="rounded-sm border border-rule bg-paper px-3 py-2 text-sm">
+          Locked by{" "}
+          <Link href={`/inventory/transfers?id=${trip.locked_by_id}`} className="font-mono font-[650] underline">
+            the stock transfer
+          </Link>{" "}
+          that brings the load into the yard.
+        </p>
+      ) : trip.status === "locked" ? (
         <p className="rounded-sm border border-rule bg-paper px-3 py-2 text-sm">
           {receipt.data ? (
             <>
@@ -83,7 +95,22 @@ function TripDetail({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
           <DocStatusMark status={trip.status} />
         </Fact>
         <Fact label="Kind">{KIND_LABEL[trip.kind]}</Fact>
-        <Fact label="Dispatch date">{formatDate(trip.dispatch_date)}</Fact>
+        <Fact label={isReturn ? "Return date" : "Dispatch date"}>{formatDate(trip.dispatch_date)}</Fact>
+        {isReturn && trip.return_of_trip_id ? (
+          <>
+            <Fact label="Trip that took the load">
+              <Link href={`/logistics/trips?id=${trip.return_of_trip_id}`} className="font-mono font-[650] underline">
+                {tripNumber(trip.return_of_trip_id)}
+              </Link>
+            </Fact>
+            <Fact label="Return to yard">
+              {(yards.data ?? []).find((l) => l.id === trip.return_location_id)?.name ?? `Location ${trip.return_location_id}`}
+            </Fact>
+            <Fact label="Why it came back" wide>
+              {trip.return_reason}
+            </Fact>
+          </>
+        ) : null}
         <Fact label="Transporter">{partyName(trip.transporter_party_id)}</Fact>
         <Fact label="Vehicle">{trip.vehicle_number || "—"}</Fact>
         <Fact label="Driver">{trip.driver_name || "—"}</Fact>
@@ -94,6 +121,19 @@ function TripDetail({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
         <Fact label="Total charges">
           <Amount value={trip.total_charges} />
         </Fact>
+        {trip.return_trips.length > 0 ? (
+          <Fact label="Came back on" wide>
+            {trip.return_trips.map((r, i) => (
+              <span key={r.id}>
+                {i > 0 ? ", " : null}
+                <Link href={`/logistics/trips?id=${r.id}`} className="font-mono font-[650] underline">
+                  {r.number}
+                </Link>
+                {r.status === "cancelled" ? " (cancelled)" : null}
+              </span>
+            ))}
+          </Fact>
+        ) : null}
         {trip.notes ? (
           <Fact label="Notes" wide>
             {trip.notes}
