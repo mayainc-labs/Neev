@@ -2,6 +2,7 @@
 
 import { Fragment, useState, type FormEvent } from "react";
 
+import { FactsSkeleton, ListSkeleton } from "@/components/erp/skeleton";
 import { DataTable, type Column } from "@/components/erp/data-table";
 import { Notice } from "@/components/erp/notice";
 import { PageHeader, StateTabs } from "@/components/erp/page";
@@ -29,7 +30,7 @@ type Tab = "company" | "periods" | "users" | "locations" | "audit";
 
 /** Company setup and controls: the company, books periods, users and roles, locations, and the audit trail. */
 export function SettingsScreen() {
-  const { can, loaded } = useMe();
+  const { can, loaded, query } = useMe();
   const tabs: { id: Tab; label: string; show: boolean }[] = [
     { id: "company", label: "Company", show: true },
     { id: "periods", label: "Periods", show: true },
@@ -45,7 +46,11 @@ export function SettingsScreen() {
         <StateTabs label="Settings section" tabs={shown} active={tab} onChange={setTab} />
       </PageHeader>
       <div className="px-5 py-5 md:px-7">
-        {!loaded ? null : tab === "company" ? (
+        {query.isError ? (
+          <Notice tone="error">Your access did not load. Refresh the page to try again.</Notice>
+        ) : !loaded ? (
+          <FactsSkeleton label="Loading settings" />
+        ) : tab === "company" ? (
           <CompanySection />
         ) : tab === "periods" ? (
           <PeriodsSection canClose={can("platform.period.close")} canReopen={can("platform.period.reopen")} />
@@ -72,7 +77,7 @@ function Item({ label, children }: { label: string; children: React.ReactNode })
 
 function CompanySection() {
   const { company, gstins } = useCompany();
-  if (company.isPending) return <p className="text-sm text-muted">Loading…</p>;
+  if (company.isPending) return <FactsSkeleton label="Loading company" />;
   if (company.isError)
     return <Notice tone="error">The company is not set up yet. Run the setup command first.</Notice>;
   const c = company.data;
@@ -110,7 +115,7 @@ function PeriodsSection({ canClose, canReopen }: { canClose: boolean; canReopen:
   const [error, setError] = useState("");
   const [reopening, setReopening] = useState<number | null>(null);
   const onError = (err: Error) => setError(err.message);
-  if (years.isPending) return <p className="text-sm text-muted">Loading…</p>;
+  if (years.isPending) return <ListSkeleton label="Loading periods" rows={6} />;
   if (years.isError) return <Notice tone="error">The financial years did not load.</Notice>;
   const month = (p: Period) =>
     new Date(`${p.start_date}T00:00:00`).toLocaleString("en-IN", { month: "long", year: "numeric" });

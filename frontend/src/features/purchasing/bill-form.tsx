@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 
+import { ListSkeleton } from "@/components/erp/skeleton";
 import { LineGrid, scrollToLine, type LineColumn } from "@/components/erp/line-grid";
 import { MoneyInput, QtyInput } from "@/components/erp/money-input";
 import { Notice } from "@/components/erp/notice";
@@ -485,7 +486,7 @@ function BillablePicker({
   return (
     <div className="flex flex-col gap-3 border border-rule-soft bg-paper p-3">
       <h4 className="label-mono text-muted">Not yet billed</h4>
-      {pending ? <p className="text-sm text-muted">Loading…</p> : null}
+      {pending ? <ListSkeleton label="Loading billable items" /> : null}
       {failed ? <Notice tone="error">The billable list did not load.</Notice> : null}
       {data && goods.length === 0 && charges.length === 0 ? (
         <p className="text-sm text-muted">Nothing is left to bill for this supplier.</p>

@@ -8,6 +8,7 @@ import { MoneyInput, QtyInput } from "@/components/erp/money-input";
 import { Notice } from "@/components/erp/notice";
 import { ChoiceSelect, LocationPicker } from "@/components/erp/pickers";
 import { ReasonForm } from "@/components/erp/reason-form";
+import { FieldSkeleton } from "@/components/erp/skeleton";
 import { Button } from "@/components/ui/button";
 import { Field, SelectInput, TextArea, TextInput } from "@/components/ui/field";
 import { useVariantNames } from "@/features/lookups/use-lookups";
@@ -397,33 +398,32 @@ export function ReceiptForm({
                   </span>
                   <span className="shrink-0 text-[13px] text-muted">Sent {formatQty(l.dispatched)}</span>
                 </div>
-                <Field
-                  label="Order line"
-                  hint={
-                    cands.length === 0 && !orderLines.isPending ? "No open order has this item." : undefined
-                  }
-                >
-                  {(p) => (
-                    <SelectInput
-                      {...p}
-                      className={`${p.className} max-md:h-11`}
-                      value={chosen ?? ""}
-                      onChange={(e) =>
-                        changeLine(i, { orderLineId: e.target.value === "" ? null : Number(e.target.value) })
-                      }
-                    >
-                      <option value="">{orderLines.isPending ? "Loading…" : "Select…"}</option>
-                      {chosen !== null && !cands.some((c) => c.id === chosen) ? (
-                        <option value={chosen}>Order line {chosen}</option>
-                      ) : null}
-                      {cands.map((o) => (
-                        <option key={o.id} value={o.id}>
-                          {orderLabel(o)}
-                        </option>
-                      ))}
-                    </SelectInput>
-                  )}
-                </Field>
+                {orderLines.isPending ? (
+                  <FieldSkeleton label="Order line" />
+                ) : (
+                  <Field label="Order line" hint={cands.length === 0 ? "No open order has this item." : undefined}>
+                    {(p) => (
+                      <SelectInput
+                        {...p}
+                        className={`${p.className} max-md:h-11`}
+                        value={chosen ?? ""}
+                        onChange={(e) =>
+                          changeLine(i, { orderLineId: e.target.value === "" ? null : Number(e.target.value) })
+                        }
+                      >
+                        <option value="">Select…</option>
+                        {chosen !== null && !cands.some((c) => c.id === chosen) ? (
+                          <option value={chosen}>Order line {chosen}</option>
+                        ) : null}
+                        {cands.map((o) => (
+                          <option key={o.id} value={o.id}>
+                            {orderLabel(o)}
+                          </option>
+                        ))}
+                      </SelectInput>
+                    )}
+                  </Field>
+                )}
                 <div className="grid grid-cols-3 gap-2">
                   <Field label="Declared">
                     {(p) => (

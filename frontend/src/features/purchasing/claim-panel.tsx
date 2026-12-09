@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
+import { DetailSkeleton } from "@/components/erp/skeleton";
 import { Amount } from "@/components/erp/amount";
 import { DocStatusMark } from "@/components/erp/doc-status-mark";
 import { DocumentActions } from "@/components/erp/document-actions";
@@ -18,7 +19,7 @@ import { useClaim, useWriteOff, type Claim } from "./use-claims";
 /** The detail of one claim: facts, the write-off history, and "Ask to write off". */
 export function ClaimDetail({ id, canEdit }: { id: number; canEdit: boolean }) {
   const query = useClaim(id);
-  if (query.isPending) return <p className="text-sm text-muted">Loading…</p>;
+  if (query.isPending) return <DetailSkeleton label="Loading claim" />;
   if (query.isError || !query.data) return <Notice tone="error">The claim did not load.</Notice>;
   return <ClaimBody key={query.data.id} claim={query.data} canEdit={canEdit} />;
 }

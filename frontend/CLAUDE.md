@@ -29,6 +29,7 @@ e2e/                         Playwright tests for scenarios A–E (later)
 6. **Roles and permissions** come from the ERP API, not from Clerk metadata.
 7. **Design:** use the impeccable skill for design work. Follow `DESIGN.md` in the repository root. Do not invent a new style for each page.
 8. **Design preview:** `DESIGN_PREVIEW=1 npm run dev` opens ERP pages without a sign-in. It works only in `next dev`. Never set it in a deployed environment.
+9. **Load states:** Every new component that waits for data must show a skeleton that matches its layout. Keep load, empty, and error states distinct. Use the shared skeleton parts in `src/components/erp/skeleton.tsx`.
 
 ## Commands
 

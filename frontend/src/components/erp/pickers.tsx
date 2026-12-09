@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 
+import { FieldSkeleton } from "@/components/erp/skeleton";
 import { Field, SelectInput } from "@/components/ui/field";
 import {
   useActiveVariants,
@@ -49,6 +50,7 @@ function OptionSelect({
   disabled,
   loading,
 }: PickerProps & { options: Option[] }) {
+  if (loading) return <FieldSkeleton label={bare ? (ariaLabel ?? label) : label} bare={bare} />;
   const render = (p: {
     id?: string;
     className: string;
@@ -60,10 +62,10 @@ function OptionSelect({
       aria-label={bare ? (ariaLabel ?? label) : undefined}
       value={value ?? ""}
       required={required}
-      disabled={disabled || loading}
+      disabled={disabled}
       onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
     >
-      <option value="">{loading ? "Loading…" : placeholder}</option>
+      <option value="">{placeholder}</option>
       {options.map((o) => (
         <option key={o.id} value={o.id}>
           {o.label}

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 
+import { DetailSkeleton } from "@/components/erp/skeleton";
 import { Amount } from "@/components/erp/amount";
 import { DocStatusMark } from "@/components/erp/doc-status-mark";
 import { DocumentActions } from "@/components/erp/document-actions";
@@ -33,7 +34,7 @@ export function BillPanel({ id, canEdit, onClose }: { id: number; canEdit: boole
   return (
     <SidePanel title={bill?.number ?? "Supplier bill"} onClose={onClose}>
       {query.isPending ? (
-        <p className="text-sm text-muted">Loading…</p>
+        <DetailSkeleton label="Loading bill" />
       ) : query.isError || !bill ? (
         <Notice tone="error">The bill did not load.</Notice>
       ) : (

@@ -84,8 +84,9 @@ def main(argv: list[str]) -> int:
             return 2
         reference_date = date.fromisoformat(argv[3]) if len(argv) == 4 else None
         with SessionLocal() as session:
-            print(bricksprime.seed(session, argv[1], reference_date))
-        return 0
+            result = bricksprime.seed(session, argv[1], reference_date)
+            print(result)
+        return 0 if result.startswith("BricksPrime sample data is ready.") else 1
     print(__doc__)
     return 2
 

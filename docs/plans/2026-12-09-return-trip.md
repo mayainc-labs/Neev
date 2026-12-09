@@ -74,7 +74,3 @@ So today a refused load is stock in "In transit". The return brings it to a yard
 
 - Sales orders, deliveries, invoices, credit notes (Phase 3).
 - Any posting of the return charges (question 1).
-
-## Note from the build
-
-The provisional (local and demo only) transfer posting moved yard to yard stock only. To let the return transfer post in the demo, it now also moves a lot from "In transit" to a yard: the lot gives its stock at its landed unit cost, and the yard pool takes the same value. There is no journal entry. This rule stays behind the same CA gate as the other provisional rules.

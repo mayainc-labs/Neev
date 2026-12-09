@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 
+import { DetailSkeleton } from "@/components/erp/skeleton";
 import { DocStatusMark } from "@/components/erp/doc-status-mark";
 import { DocumentActions } from "@/components/erp/document-actions";
 import { Notice } from "@/components/erp/notice";
@@ -33,7 +34,7 @@ export function TransferPanel({
   return (
     <SidePanel title={transfer?.number ?? "Transfer"} onClose={onClose}>
       {query.isPending ? (
-        <p className="text-sm text-muted">Loading…</p>
+        <DetailSkeleton label="Loading transfer" />
       ) : query.isError || !transfer ? (
         <Notice tone="error">The transfer did not load.</Notice>
       ) : (
