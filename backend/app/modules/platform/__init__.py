@@ -22,6 +22,7 @@ from app.modules.platform.numbering import next_number
 from app.modules.platform.onboarding import OnboardingStep, register_onboarding_step
 from app.modules.platform.permissions import DocumentType, register_document_types, require_permission
 from app.modules.platform.permissions import register as register_permissions
+from app.modules.platform.provisioning import register_org_seed
 from app.modules.platform.service import check_posting_date, needs_director_for_backdate
 
 __all__ = [
@@ -45,6 +46,7 @@ __all__ = [
     "register_approval_handler",
     "register_document_types",
     "register_onboarding_step",
+    "register_org_seed",
     "register_permissions",
     "require_permission",
     "run_once",

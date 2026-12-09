@@ -25,7 +25,9 @@ APP_ROLE = "neev_app"
 CURRENT_ORG_SQL = "NULLIF(current_setting('app.org_id', true), '')::integer"
 
 # Tables without org_id. Everything else must be a tenant table (tests/test_tenancy.py checks it).
-GLOBAL_TABLES = frozenset({"plat_users", "plat_organizations", "plat_memberships", "alembic_version"})
+GLOBAL_TABLES = frozenset(
+    {"plat_users", "plat_organizations", "plat_memberships", "plat_invitations", "alembic_version"}
+)
 
 
 class TenantMixin:
