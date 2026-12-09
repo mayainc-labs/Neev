@@ -34,7 +34,9 @@ export function OrdersScreen() {
   // The list endpoint takes one status and no search text: load up to 500 and filter here.
   const all = list.data ?? [];
   const counts = groupCounts(all);
-  const rows = all.filter((o) => inGroup(o.status, group) && matchesSearch(q, o.number, o.supplier_name, o.notes));
+  const rows = all.filter(
+    (o) => inGroup(o.status, group) && matchesSearch(q, o.number, o.supplier_name, o.notes),
+  );
   const canEdit = can("purchasing.orders.edit");
 
   const columns: Column<OrderSummary>[] = [
@@ -49,6 +51,7 @@ export function OrdersScreen() {
   const create = createActionSlots({
     canCreate: canEdit,
     noRecords: list.isSuccess && all.length === 0 && !q,
+    hint: "An order fixes the item, the quantity, and the rate with a supplier before the truck comes.",
     action: (
       <Button variant="primary" onClick={panel.openNew}>
         <Plus className="size-4" aria-hidden /> New order
@@ -78,13 +81,16 @@ export function OrdersScreen() {
           <SearchBox value={q} onChange={setQ} label="Search orders" placeholder="Number or supplier" />
           <DataTable
             emptyAction={create.empty}
+            emptyHint={create.hint}
             caption="purchase orders"
             columns={columns}
             rows={rows}
             rowKey={(o) => o.id}
             state={list.isPending ? "loading" : list.isError ? "error" : "ready"}
             onRetry={() => list.refetch()}
-            empty={q ? "No order matches this search." : group === "open" ? "No open orders." : "No orders here."}
+            empty={
+              q ? "No order matches this search." : group === "open" ? "No open orders." : "No orders here."
+            }
             onRowClick={(o) => panel.openDoc(o.id)}
             activeKey={panel.id}
           />

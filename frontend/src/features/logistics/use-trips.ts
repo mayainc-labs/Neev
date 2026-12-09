@@ -29,7 +29,11 @@ export const CHARGE_LABEL: Record<ChargeKind, string> = {
   unloading_labour: "Unloading labour",
   other: "Other",
 };
-export const BASIS_LABEL: Record<RateBasis, string> = { per_trip: "Per trip", per_unit: "Per unit", per_kg: "Per kg" };
+export const BASIS_LABEL: Record<RateBasis, string> = {
+  per_trip: "Per trip",
+  per_unit: "Per unit",
+  per_kg: "Per kg",
+};
 export const ALLOCATION_LABEL: Record<AllocationMethod, string> = {
   weight: "By weight",
   quantity: "By quantity",
@@ -56,7 +60,9 @@ export function useTrip(id: number | null) {
     queryKey: ["trips", "one", id],
     enabled: id !== null,
     queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/logistics/trips/{trip_id}", { params: { path: { trip_id: id! } } });
+      const { data, error } = await api.GET("/api/v1/logistics/trips/{trip_id}", {
+        params: { path: { trip_id: id! } },
+      });
       if (error) throw apiError(error);
       return data;
     },
@@ -70,7 +76,9 @@ export function useTripReceipt(tripId: number, enabled: boolean) {
     queryKey: ["trips", "receipt", tripId],
     enabled,
     queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/purchasing/receipts", { params: { query: { trip_id: tripId } } });
+      const { data, error } = await api.GET("/api/v1/purchasing/receipts", {
+        params: { query: { trip_id: tripId } },
+      });
       if (error) throw apiError(error);
       return data.find((r) => r.status !== "cancelled" && r.status !== "rejected") ?? null;
     },
@@ -88,7 +96,10 @@ export function useTripMutations() {
     ]);
   const create = useMutation({
     mutationFn: async ({ body, key }: { body: TripIn; key: string }) => {
-      const { data, error } = await api.POST("/api/v1/logistics/trips", { body, headers: { "Idempotency-Key": key } });
+      const { data, error } = await api.POST("/api/v1/logistics/trips", {
+        body,
+        headers: { "Idempotency-Key": key },
+      });
       if (error) throw apiError(error);
       return data;
     },
@@ -96,7 +107,10 @@ export function useTripMutations() {
   });
   const update = useMutation({
     mutationFn: async ({ id, body }: { id: number; body: TripIn }) => {
-      const { data, error } = await api.PUT("/api/v1/logistics/trips/{trip_id}", { params: { path: { trip_id: id } }, body });
+      const { data, error } = await api.PUT("/api/v1/logistics/trips/{trip_id}", {
+        params: { path: { trip_id: id } },
+        body,
+      });
       if (error) throw apiError(error);
       return data;
     },

@@ -47,7 +47,10 @@ function OrderDetail({ order, canEdit }: { order: Order; canEdit: boolean }) {
     return <OrderForm order={order} onSaved={() => setMode("view")} onCancel={() => setMode("view")} />;
   }
 
-  const done = { onSuccess: () => (setError(""), setMode("view")), onError: (e: Error) => setError(e.message) };
+  const done = {
+    onSuccess: () => (setError(""), setMode("view")),
+    onError: (e: Error) => setError(e.message),
+  };
   const editable = order.status === "draft" || order.status === "returned";
   const destination = order.location_name
     ? order.location_name
@@ -109,16 +112,19 @@ function OrderDetail({ order, canEdit }: { order: Order; canEdit: boolean }) {
           {order.lines.map((l) => (
             <li key={l.id} className="border-b border-rule-soft py-2.5 text-sm">
               <div className="flex items-baseline justify-between gap-3">
-                <span className="font-[650]">{variants.names.get(l.variant_id) ?? `Item ${l.variant_id}`}</span>
+                <span className="font-[650]">
+                  {variants.names.get(l.variant_id) ?? `Item ${l.variant_id}`}
+                </span>
                 <Amount value={l.amount} />
               </div>
               <p className="mt-0.5 text-[13px] text-ink-2">
-                Ordered {formatQty(l.quantity)} · Received {formatQty(l.received_quantity)} · Rate {formatQty(l.rate)}
+                Ordered {formatQty(l.quantity)} · Received {formatQty(l.received_quantity)} · Rate{" "}
+                {formatQty(l.rate)}
               </p>
               {l.freight_inclusion && l.unloading_inclusion && l.other_inclusion ? (
                 <p className="text-[13px] text-muted">
-                  Freight: {INCLUSION_LABEL[l.freight_inclusion]} · Unloading: {INCLUSION_LABEL[l.unloading_inclusion]} · Other:{" "}
-                  {INCLUSION_LABEL[l.other_inclusion]}
+                  Freight: {INCLUSION_LABEL[l.freight_inclusion]} · Unloading:{" "}
+                  {INCLUSION_LABEL[l.unloading_inclusion]} · Other: {INCLUSION_LABEL[l.other_inclusion]}
                 </p>
               ) : null}
             </li>
@@ -157,7 +163,12 @@ function OrderDetail({ order, canEdit }: { order: Order; canEdit: boolean }) {
         <DocumentActions>
           {editable ? (
             <>
-              <Button variant="primary" pending={submit.isPending} pendingLabel="Sending…" onClick={() => submit.mutate(order.id, done)}>
+              <Button
+                variant="primary"
+                pending={submit.isPending}
+                pendingLabel="Sending…"
+                onClick={() => submit.mutate(order.id, done)}
+              >
                 Submit for approval
               </Button>
               <Button onClick={() => setMode("edit")}>Edit</Button>
@@ -209,11 +220,29 @@ function ConfirmForm({
   return (
     <form onSubmit={submit} className="flex flex-col gap-3 border border-rule-soft bg-paper p-3">
       <Field label="Supplier reference" hint="The number or text the supplier sent to confirm the order.">
-        {(p) => <TextInput {...p} value={reference} onChange={(e) => setReference(e.target.value)} maxLength={100} required />}
+        {(p) => (
+          <TextInput
+            {...p}
+            value={reference}
+            onChange={(e) => setReference(e.target.value)}
+            maxLength={100}
+            required
+          />
+        )}
       </Field>
-      <Field label="Confirmed on">{(p) => <TextInput {...p} type="date" value={day} onChange={(e) => setDay(e.target.value)} required />}</Field>
+      <Field label="Confirmed on">
+        {(p) => (
+          <TextInput {...p} type="date" value={day} onChange={(e) => setDay(e.target.value)} required />
+        )}
+      </Field>
       <div className="flex gap-2">
-        <Button type="submit" variant="primary" pending={pending} pendingLabel="Saving…" disabled={!reference.trim()}>
+        <Button
+          type="submit"
+          variant="primary"
+          pending={pending}
+          pendingLabel="Saving…"
+          disabled={!reference.trim()}
+        >
           Save confirmation
         </Button>
         <Button variant="quiet" onClick={onCancel}>

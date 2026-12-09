@@ -16,7 +16,17 @@ import { useParties } from "@/features/parties/use-parties";
 import { formatDate, formatQty } from "@/lib/format";
 
 import { TripForm } from "./trip-form";
-import { ALLOCATION_LABEL, BASIS_LABEL, CHARGE_LABEL, KIND_LABEL, useTrip, useTripMutations, useTripReceipt, useTrips, type Trip } from "./use-trips";
+import {
+  ALLOCATION_LABEL,
+  BASIS_LABEL,
+  CHARGE_LABEL,
+  KIND_LABEL,
+  useTrip,
+  useTripMutations,
+  useTripReceipt,
+  useTrips,
+  type Trip,
+} from "./use-trips";
 
 type Mode = "view" | "edit" | "cancel";
 
@@ -48,7 +58,8 @@ function TripDetail({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
   const trips = useTrips();
   const yards = useLocationList("yard");
   const tripNumber = (id: number) => (trips.data ?? []).find((t) => t.id === id)?.number ?? `Trip ${id}`;
-  const partyName = (id: number | null) => (parties.data ?? []).find((p) => p.id === id)?.legal_name ?? (id ? `Party ${id}` : "—");
+  const partyName = (id: number | null) =>
+    (parties.data ?? []).find((p) => p.id === id)?.legal_name ?? (id ? `Party ${id}` : "—");
 
   if (mode === "edit") {
     return <TripForm trip={trip} onSaved={() => setMode("view")} onCancel={() => setMode("view")} />;
@@ -64,7 +75,10 @@ function TripDetail({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
       {trip.status === "locked" && isReturn ? (
         <p className="rounded-sm border border-rule bg-paper px-3 py-2 text-sm">
           Locked by{" "}
-          <Link href={`/inventory/transfers?id=${trip.locked_by_id}`} className="font-mono font-[650] underline">
+          <Link
+            href={`/inventory/transfers?id=${trip.locked_by_id}`}
+            className="font-mono font-[650] underline"
+          >
             the stock transfer
           </Link>{" "}
           that brings the load into the yard.
@@ -74,7 +88,10 @@ function TripDetail({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
           {receipt.data ? (
             <>
               Locked by{" "}
-              <Link href={`/purchasing/receipts?id=${receipt.data.id}`} className="font-mono font-[650] underline">
+              <Link
+                href={`/purchasing/receipts?id=${receipt.data.id}`}
+                className="font-mono font-[650] underline"
+              >
                 {receipt.data.number}
               </Link>
               . Change or cancel the receipt first.
@@ -99,12 +116,16 @@ function TripDetail({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
         {isReturn && trip.return_of_trip_id ? (
           <>
             <Fact label="Trip that took the load">
-              <Link href={`/logistics/trips?id=${trip.return_of_trip_id}`} className="font-mono font-[650] underline">
+              <Link
+                href={`/logistics/trips?id=${trip.return_of_trip_id}`}
+                className="font-mono font-[650] underline"
+              >
                 {tripNumber(trip.return_of_trip_id)}
               </Link>
             </Fact>
             <Fact label="Return to yard">
-              {(yards.data ?? []).find((l) => l.id === trip.return_location_id)?.name ?? `Location ${trip.return_location_id}`}
+              {(yards.data ?? []).find((l) => l.id === trip.return_location_id)?.name ??
+                `Location ${trip.return_location_id}`}
             </Fact>
             <Fact label="Why it came back" wide>
               {trip.return_reason}
@@ -115,7 +136,9 @@ function TripDetail({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
         <Fact label="Vehicle">{trip.vehicle_number || "—"}</Fact>
         <Fact label="Driver">{trip.driver_name || "—"}</Fact>
         <Fact label="E-way bill">{trip.eway_bill_number || "—"}</Fact>
-        <Fact label="E-way valid until">{trip.eway_bill_valid_until ? formatDate(trip.eway_bill_valid_until) : "—"}</Fact>
+        <Fact label="E-way valid until">
+          {trip.eway_bill_valid_until ? formatDate(trip.eway_bill_valid_until) : "—"}
+        </Fact>
         <Fact label="Total quantity">{formatQty(trip.total_quantity)}</Fact>
         <Fact label="Total weight">{formatQty(trip.total_weight_kg)} kg</Fact>
         <Fact label="Total charges">
@@ -145,7 +168,10 @@ function TripDetail({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
         <h3 className="label-mono text-muted">Lines</h3>
         <ul>
           {trip.lines.map((l) => (
-            <li key={l.id} className="flex items-baseline justify-between gap-3 border-b border-rule-soft py-2.5 text-sm">
+            <li
+              key={l.id}
+              className="flex items-baseline justify-between gap-3 border-b border-rule-soft py-2.5 text-sm"
+            >
               <span className="font-[650]">{variants.names.get(l.variant_id) ?? `Item ${l.variant_id}`}</span>
               <span className="tabular-nums">{formatQty(l.dispatched_quantity)}</span>
             </li>
@@ -168,7 +194,8 @@ function TripDetail({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
                   <Amount value={c.amount} />
                 </div>
                 <p className="mt-0.5 text-[13px] text-ink-2">
-                  {BASIS_LABEL[c.basis]} at {formatQty(c.rate)} · shared {ALLOCATION_LABEL[c.allocation_method ?? "weight"].toLowerCase()}
+                  {BASIS_LABEL[c.basis]} at {formatQty(c.rate)} · shared{" "}
+                  {ALLOCATION_LABEL[c.allocation_method ?? "weight"].toLowerCase()}
                   {c.allocation_reason ? ` (${c.allocation_reason})` : ""}
                 </p>
               </li>
@@ -184,7 +211,13 @@ function TripDetail({ trip, canEdit }: { trip: Trip; canEdit: boolean }) {
           danger
           pending={cancel.isPending}
           onSubmit={(reason) =>
-            cancel.mutate({ id: trip.id, reason }, { onSuccess: () => (setError(""), setMode("view")), onError: (e) => (setError(e.message), setMode("view")) })
+            cancel.mutate(
+              { id: trip.id, reason },
+              {
+                onSuccess: () => (setError(""), setMode("view")),
+                onError: (e) => (setError(e.message), setMode("view")),
+              },
+            )
           }
           onCancel={() => setMode("view")}
         />

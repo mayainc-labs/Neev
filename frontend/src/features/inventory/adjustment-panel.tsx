@@ -111,7 +111,9 @@ function AdjustmentDetail({ adjustment, canEdit }: { adjustment: Adjustment; can
               <span className="tabular-nums">
                 {l.quantity.startsWith("-") ? "−" : "+"}
                 {formatQty(l.quantity.replace("-", ""))}
-                {l.unit_cost !== null ? <span className="ml-2 text-muted">at {formatQty(l.unit_cost)} each</span> : null}
+                {l.unit_cost !== null ? (
+                  <span className="ml-2 text-muted">at {formatQty(l.unit_cost)} each</span>
+                ) : null}
               </span>
             </li>
           ))}

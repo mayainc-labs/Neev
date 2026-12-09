@@ -10,6 +10,11 @@ export function ApprovalsScreen() {
   const { query, actions } = useApprovalQueue();
   const state = query.isPending ? "loading" : query.isError ? "error" : "ready";
   return (
-    <ApprovalQueue initial={query.data ?? EMPTY} state={state} onRetry={() => query.refetch()} actions={actions} />
+    <ApprovalQueue
+      initial={query.data ?? EMPTY}
+      state={state}
+      onRetry={() => query.refetch()}
+      actions={actions}
+    />
   );
 }

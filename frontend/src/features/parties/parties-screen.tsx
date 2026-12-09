@@ -84,6 +84,7 @@ export function PartiesScreen() {
   const create = createActionSlots({
     canCreate: can("parties.edit"),
     noRecords: list.isSuccess && rows.length === 0 && tab === "all" && !q.trim(),
+    hint: "One record for each company or person that you buy from, sell to, or pay for transport or labour.",
     action: (
       <Button variant="primary" onClick={() => setPanel({ mode: "new" })}>
         <Plus className="size-4" aria-hidden /> New party
@@ -114,13 +115,20 @@ export function PartiesScreen() {
           </label>
           <DataTable
             emptyAction={create.empty}
+            emptyHint={create.hint}
             caption="parties"
             columns={columns}
             rows={rows}
             rowKey={(p) => p.id}
             state={list.isPending ? "loading" : list.isError ? "error" : "ready"}
             onRetry={() => list.refetch()}
-            empty={q ? "No party matches this search." : tab !== "all" ? "No party of this kind." : "No parties yet."}
+            empty={
+              q
+                ? "No party matches this search."
+                : tab !== "all"
+                  ? "No party of this kind."
+                  : "No parties yet."
+            }
             onRowClick={(p) => setPanel({ mode: "view", id: p.id })}
             activeKey={panel?.mode === "view" ? panel.id : null}
           />

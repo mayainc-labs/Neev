@@ -32,20 +32,22 @@ function provider(client: QueryClient) {
 beforeEach(() => {
   mocks.get.mockReset();
   mocks.get.mockResolvedValue({
-    data: [{
-      id: 7,
-      number: "AP-7",
-      document_id: 12,
-      document_type: "purchase_order",
-      document_type_label: "Purchase order",
-      party_name: "Sample supplier",
-      amount: "1000.00",
-      submitted_by_name: "Director",
-      waiting_hours: 2,
-      status: "pending",
-      flag: "",
-      summary: {},
-    }],
+    data: [
+      {
+        id: 7,
+        number: "AP-7",
+        document_id: 12,
+        document_type: "purchase_order",
+        document_type_label: "Purchase order",
+        party_name: "Sample supplier",
+        amount: "1000.00",
+        submitted_by_name: "Director",
+        waiting_hours: 2,
+        status: "pending",
+        flag: "",
+        summary: {},
+      },
+    ],
   });
 });
 
@@ -56,6 +58,11 @@ test("the approvals page reads mapped rows after the rail refreshes the queue", 
   await waitFor(() => expect(mocks.get).toHaveBeenCalledTimes(1));
   await client.invalidateQueries({ queryKey: ["approvals", "pending"] });
   expect(mocks.get).toHaveBeenCalledTimes(2);
-  view.rerender(<><ErpShell showUser={false} /><Probe /></>);
+  view.rerender(
+    <>
+      <ErpShell showUser={false} />
+      <Probe />
+    </>,
+  );
   await waitFor(() => expect(screen.getByTestId("approval-status").textContent).toBe("pending_approval"));
 });

@@ -296,3 +296,13 @@ class ApprovalRequest(Base):
     decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     reason: Mapped[str] = mapped_column(Text, server_default="")
     override_reason: Mapped[str] = mapped_column(Text, server_default="")
+
+
+class UserGuide(Base):
+    """One guide (a tour, or the hidden checklist) that one user has seen."""
+
+    __tablename__ = "plat_user_guides"
+
+    user_id: Mapped[int] = mapped_column(ForeignKey("plat_users.id", ondelete="CASCADE"), primary_key=True)
+    guide_key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

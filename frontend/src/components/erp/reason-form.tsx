@@ -48,10 +48,18 @@ export function ReasonForm({
       {error ? <Notice tone="error">{error}</Notice> : null}
       {extra}
       <Field label={label} hint={short ? `At least ${MIN_REASON} characters (${length} so far).` : undefined}>
-        {(p) => <TextArea {...p} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />}
+        {(p) => (
+          <TextArea {...p} value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
+        )}
       </Field>
       <div className="flex gap-2">
-        <Button type="submit" variant={danger ? "danger" : "primary"} disabled={short || !canSubmit} pending={pending} pendingLabel="Saving…">
+        <Button
+          type="submit"
+          variant={danger ? "danger" : "primary"}
+          disabled={short || !canSubmit}
+          pending={pending}
+          pendingLabel="Saving…"
+        >
           {submitLabel}
         </Button>
         <Button variant="quiet" onClick={onCancel}>

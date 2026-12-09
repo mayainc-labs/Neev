@@ -51,6 +51,7 @@ export function AdjustmentsScreen() {
   const create = createActionSlots({
     canCreate: canEdit,
     noRecords: list.isSuccess && all.length === 0 && !q,
+    hint: "An adjustment corrects the stock for breakage, shortage, or a physical count.",
     action: (
       <Button variant="primary" onClick={panel.openNew}>
         <Plus className="size-4" aria-hidden /> New adjustment
@@ -61,11 +62,7 @@ export function AdjustmentsScreen() {
   return (
     <div className="flex min-h-dvh flex-col xl:flex-row">
       <div className="min-w-0 flex-1">
-        <PageHeader
-          title="Adjustments"
-          context={INVENTORY_CONTEXT}
-          actions={create.header}
-        >
+        <PageHeader title="Adjustments" context={INVENTORY_CONTEXT} actions={create.header}>
           <InventoryTabs active="/inventory/adjustments" />
         </PageHeader>
         <div className="px-5 py-4 md:px-7">
@@ -85,6 +82,7 @@ export function AdjustmentsScreen() {
           />
           <DataTable
             emptyAction={create.empty}
+            emptyHint={create.hint}
             caption="adjustments"
             columns={columns}
             rows={rows}

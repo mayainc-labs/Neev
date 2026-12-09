@@ -25,7 +25,9 @@ export function useOrders() {
   return useQuery({
     queryKey: ["orders", "list"],
     queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/purchasing/orders", { params: { query: { limit: 500 } } });
+      const { data, error } = await api.GET("/api/v1/purchasing/orders", {
+        params: { query: { limit: 500 } },
+      });
       if (error) throw apiError(error);
       return data;
     },
@@ -60,7 +62,10 @@ export function useOrderMutations() {
 
   const create = useMutation({
     mutationFn: async ({ body, key }: { body: OrderIn; key: string }) => {
-      const { data, error } = await api.POST("/api/v1/purchasing/orders", { body, headers: { "Idempotency-Key": key } });
+      const { data, error } = await api.POST("/api/v1/purchasing/orders", {
+        body,
+        headers: { "Idempotency-Key": key },
+      });
       if (error) throw apiError(error);
       return data;
     },
@@ -83,7 +88,15 @@ export function useOrderMutations() {
     onSuccess: refresh,
   });
   const confirm = useMutation({
-    mutationFn: async ({ id, reference, confirmed_on }: { id: number; reference: string; confirmed_on: string }) => {
+    mutationFn: async ({
+      id,
+      reference,
+      confirmed_on,
+    }: {
+      id: number;
+      reference: string;
+      confirmed_on: string;
+    }) => {
       const { data, error } = await api.POST("/api/v1/purchasing/orders/{order_id}/confirm", {
         ...path(id),
         body: { reference, confirmed_on },
@@ -95,7 +108,10 @@ export function useOrderMutations() {
   });
   const close = useMutation({
     mutationFn: async ({ id, reason }: { id: number; reason: string }) => {
-      const { data, error } = await api.POST("/api/v1/purchasing/orders/{order_id}/close", { ...path(id), body: { reason } });
+      const { data, error } = await api.POST("/api/v1/purchasing/orders/{order_id}/close", {
+        ...path(id),
+        body: { reason },
+      });
       if (error) throw apiError(error);
       return data;
     },
@@ -103,7 +119,10 @@ export function useOrderMutations() {
   });
   const cancel = useMutation({
     mutationFn: async ({ id, reason }: { id: number; reason: string }) => {
-      const { data, error } = await api.POST("/api/v1/purchasing/orders/{order_id}/cancel", { ...path(id), body: { reason } });
+      const { data, error } = await api.POST("/api/v1/purchasing/orders/{order_id}/cancel", {
+        ...path(id),
+        body: { reason },
+      });
       if (error) throw apiError(error);
       return data;
     },

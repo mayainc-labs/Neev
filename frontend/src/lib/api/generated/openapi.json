@@ -1110,6 +1110,160 @@
         ]
       }
     },
+    "/api/v1/platform/onboarding": {
+      "get": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Get Onboarding",
+        "description": "The \"Getting started\" checklist: only the steps that the user has the permission to do.",
+        "operationId": "get_onboarding_api_v1_platform_onboarding_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OnboardingOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/me/guides": {
+      "get": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Get My Guides",
+        "description": "The guides (tours, the hidden checklist) that the user has seen.",
+        "operationId": "get_my_guides_api_v1_platform_me_guides_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array",
+                  "title": "Response Get My Guides Api V1 Platform Me Guides Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Forget All Guides",
+        "description": "Show every tour and the checklist again.",
+        "operationId": "forget_all_guides_api_v1_platform_me_guides_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/api/v1/platform/me/guides/{guide_key}": {
+      "post": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Mark Guide Seen",
+        "operationId": "mark_guide_seen_api_v1_platform_me_guides__guide_key__post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "guide_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Guide Key"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "platform"
+        ],
+        "summary": "Forget Guide",
+        "operationId": "forget_guide_api_v1_platform_me_guides__guide_key__delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "guide_key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Guide Key"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/approvals": {
       "get": {
         "tags": [
@@ -9899,6 +10053,51 @@
           "full_name"
         ],
         "title": "MeOut"
+      },
+      "OnboardingOut": {
+        "properties": {
+          "steps": {
+            "items": {
+              "$ref": "#/components/schemas/OnboardingStepOut"
+            },
+            "type": "array",
+            "title": "Steps"
+          },
+          "hidden": {
+            "type": "boolean",
+            "title": "Hidden",
+            "description": "The user hid the checklist"
+          }
+        },
+        "type": "object",
+        "required": [
+          "steps",
+          "hidden"
+        ],
+        "title": "OnboardingOut"
+      },
+      "OnboardingStepOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "order": {
+            "type": "integer",
+            "title": "Order"
+          },
+          "done": {
+            "type": "boolean",
+            "title": "Done"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "order",
+          "done"
+        ],
+        "title": "OnboardingStepOut"
       },
       "OpenOrderLineOut": {
         "properties": {

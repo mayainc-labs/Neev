@@ -9,7 +9,15 @@ const tones: Record<NoticeTone, string> = {
 };
 
 /** A result message (DESIGN.md: Notices). */
-export function Notice({ tone, children, onClose }: { tone: NoticeTone; children: React.ReactNode; onClose?: () => void }) {
+export function Notice({
+  tone,
+  children,
+  onClose,
+}: {
+  tone: NoticeTone;
+  children: React.ReactNode;
+  onClose?: () => void;
+}) {
   return (
     <div
       role={tone === "error" ? "alert" : "status"}

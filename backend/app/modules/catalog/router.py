@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
 from app.core.db import get_session
+from app.modules.catalog import onboarding_steps as _onboarding_steps  # noqa: F401  register the checklist steps
 from app.modules.catalog import permissions as perm
 from app.modules.catalog import service
 from app.modules.catalog.schemas import (

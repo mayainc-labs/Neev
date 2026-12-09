@@ -51,6 +51,7 @@ export function TransfersScreen() {
   const create = createActionSlots({
     canCreate: canEdit,
     noRecords: list.isSuccess && all.length === 0 && !q,
+    hint: "A transfer moves stock between yards, or brings a load that came back into a yard.",
     action: (
       <Button variant="primary" onClick={panel.openNew}>
         <Plus className="size-4" aria-hidden /> New transfer
@@ -61,11 +62,7 @@ export function TransfersScreen() {
   return (
     <div className="flex min-h-dvh flex-col xl:flex-row">
       <div className="min-w-0 flex-1">
-        <PageHeader
-          title="Transfers"
-          context={INVENTORY_CONTEXT}
-          actions={create.header}
-        >
+        <PageHeader title="Transfers" context={INVENTORY_CONTEXT} actions={create.header}>
           <InventoryTabs active="/inventory/transfers" />
         </PageHeader>
         <div className="px-5 py-4 md:px-7">
@@ -80,6 +77,7 @@ export function TransfersScreen() {
           <SearchBox value={q} onChange={setQ} label="Search transfers" placeholder="Number or yard" />
           <DataTable
             emptyAction={create.empty}
+            emptyHint={create.hint}
             caption="transfers"
             columns={columns}
             rows={rows}

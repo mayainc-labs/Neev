@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_session
 from app.modules.platform import CurrentUser, IdempotencyHeader, require_permission, run_once
+from app.modules.purchasing import onboarding_steps as _onboarding_steps  # noqa: F401  register the checklist steps
 from app.modules.purchasing import permissions as perm
 from app.modules.purchasing import receipts, service
 from app.modules.purchasing.constants import DestinationKind, OrderStatus

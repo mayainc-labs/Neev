@@ -17,6 +17,9 @@ import { trimZeros } from "@/lib/decimal";
 import { formatDate, formatMoney, formatQty, todayIso } from "@/lib/format";
 import { errorLine } from "@/lib/line-errors";
 import { useIdempotencyKey } from "@/lib/use-idempotency-key";
+import { RECEIPT_TOUR } from "@/features/onboarding/tours";
+import { TourButton } from "@/features/onboarding/tour-button";
+import { useTour } from "@/features/onboarding/use-tour";
 
 import { isPositive, LandedCostPanel } from "./landed-cost-view";
 import {
@@ -277,6 +280,8 @@ export function ReceiptForm({
   const orderLabel = (o: OpenOrderLine) =>
     `${o.order_number} · ${o.supplier_name} · received ${formatQty(o.received_quantity)} of ${formatQty(o.quantity)} · ${formatMoney(o.rate)}`;
 
+  const tour = useTour("tour.receipt", RECEIPT_TOUR);
+
   return (
     <form
       className="flex flex-col gap-6"
@@ -296,9 +301,10 @@ export function ReceiptForm({
         </Notice>
       ) : null}
 
-      <section className="flex flex-col gap-1 text-sm">
+      <section data-tour="receipt-trip" className="flex flex-col gap-1 text-sm">
         <div className="flex items-baseline justify-between gap-3">
           <span className="font-mono text-[13px] font-[650]">{trip.number}</span>
+          <TourButton onClick={() => void tour.start()} />
           <span className="text-muted">{formatDate(trip.dispatch_date)}</span>
         </div>
         <p className="text-ink-2">
@@ -316,7 +322,7 @@ export function ReceiptForm({
         ) : null}
       </section>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div data-tour="receipt-document" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Receipt date">
           {(p) => (
             <TextInput
@@ -368,7 +374,7 @@ export function ReceiptForm({
         </Field>
       </div>
 
-      <section aria-label="Items received" className="flex flex-col gap-3">
+      <section data-tour="receipt-items" aria-label="Items received" className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
           <h3 className="label-mono text-muted">Items received</h3>
           <Button
@@ -401,14 +407,19 @@ export function ReceiptForm({
                 {orderLines.isPending ? (
                   <FieldSkeleton label="Order line" />
                 ) : (
-                  <Field label="Order line" hint={cands.length === 0 ? "No open order has this item." : undefined}>
+                  <Field
+                    label="Order line"
+                    hint={cands.length === 0 ? "No open order has this item." : undefined}
+                  >
                     {(p) => (
                       <SelectInput
                         {...p}
                         className={`${p.className} max-md:h-11`}
                         value={chosen ?? ""}
                         onChange={(e) =>
-                          changeLine(i, { orderLineId: e.target.value === "" ? null : Number(e.target.value) })
+                          changeLine(i, {
+                            orderLineId: e.target.value === "" ? null : Number(e.target.value),
+                          })
                         }
                       >
                         <option value="">Select…</option>
@@ -424,7 +435,7 @@ export function ReceiptForm({
                     )}
                   </Field>
                 )}
-                <div className="grid grid-cols-3 gap-2">
+                <div data-tour="receipt-counts" className="grid grid-cols-3 gap-2">
                   <Field label="Declared">
                     {(p) => (
                       <QtyInput
@@ -558,44 +569,46 @@ export function ReceiptForm({
       ) : null}
 
       {!ready ? <p className="text-[13px] text-muted">Fill {missing.join(", ")}.</p> : null}
-      <DocumentActions>
-        {receipt ? (
-          <>
+      <div data-tour="receipt-actions">
+        <DocumentActions>
+          {receipt ? (
+            <>
+              <Button
+                variant="primary"
+                disabled={!ready}
+                pending={busy}
+                pendingLabel="Saving…"
+                onClick={() => void save(true)}
+                className="max-md:h-11"
+              >
+                Save and submit
+              </Button>
+              <Button disabled={!ready || busy} onClick={() => void save(false)} className="max-md:h-11">
+                Save
+              </Button>
+              <Button
+                variant="danger"
+                disabled={busy}
+                onClick={() => setCancelling(true)}
+                className="max-md:h-11"
+              >
+                Cancel receipt
+              </Button>
+            </>
+          ) : (
             <Button
               variant="primary"
               disabled={!ready}
               pending={busy}
               pendingLabel="Saving…"
-              onClick={() => void save(true)}
+              onClick={() => void save(false)}
               className="max-md:h-11"
             >
-              Save and submit
-            </Button>
-            <Button disabled={!ready || busy} onClick={() => void save(false)} className="max-md:h-11">
               Save
             </Button>
-            <Button
-              variant="danger"
-              disabled={busy}
-              onClick={() => setCancelling(true)}
-              className="max-md:h-11"
-            >
-              Cancel receipt
-            </Button>
-          </>
-        ) : (
-          <Button
-            variant="primary"
-            disabled={!ready}
-            pending={busy}
-            pendingLabel="Saving…"
-            onClick={() => void save(false)}
-            className="max-md:h-11"
-          >
-            Save
-          </Button>
-        )}
-      </DocumentActions>
+          )}
+        </DocumentActions>
+      </div>
     </form>
   );
 }

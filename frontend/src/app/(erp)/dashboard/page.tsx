@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { GettingStarted } from "@/features/onboarding/getting-started";
+
 export default function DashboardPage() {
   return (
     <div className="px-5 py-6 md:px-7">
@@ -11,6 +13,7 @@ export default function DashboardPage() {
         </Link>{" "}
         to see documents that wait for you.
       </p>
+      <GettingStarted />
     </div>
   );
 }

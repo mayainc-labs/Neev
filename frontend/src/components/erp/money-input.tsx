@@ -37,7 +37,15 @@ function tidy(text: string, padTo: number): string {
   return f ? `${w}.${f}` : w;
 }
 
-function DecimalInput({ value, onChange, onBlur, className = "", places, padTo, ...rest }: Props & { places: number; padTo: number }) {
+function DecimalInput({
+  value,
+  onChange,
+  onBlur,
+  className = "",
+  places,
+  padTo,
+  ...rest
+}: Props & { places: number; padTo: number }) {
   return (
     <input
       {...rest}

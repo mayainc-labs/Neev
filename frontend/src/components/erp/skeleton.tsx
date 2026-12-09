@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
 
-function LoadState({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
+function LoadState({
+  label,
+  children,
+  className = "",
+}: {
+  label: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
     <div role="status" aria-label={label} aria-busy="true" className={className}>
       <span className="sr-only">{label}</span>

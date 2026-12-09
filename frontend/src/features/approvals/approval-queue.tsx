@@ -21,6 +21,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { compareMoney, formatMoney, sumMoney } from "@/lib/format";
 import { weightForAmount } from "@/lib/weight";
+import { APPROVALS_TOUR } from "@/features/onboarding/tours";
+import { TourButton } from "@/features/onboarding/tour-button";
+import { useTour } from "@/features/onboarding/use-tour";
 
 import { DocumentDetail } from "./document-detail";
 import {
@@ -213,10 +216,12 @@ export function ApprovalQueue({
     });
   }
 
+  const tour = useTour("tour.approvals", APPROVALS_TOUR, state === "ready" && waiting.length > 0);
+
   return (
     <div className="grid min-h-[calc(100dvh-3rem)] grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr_auto] lg:h-dvh lg:min-h-0">
       <header className="border-b border-rule bg-paper px-5 pt-5 md:px-7 md:pt-6">
-        <h1 className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h1 data-tour="approvals-queue" className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <span className="sr-only">Approval queue: </span>
           <span
             className="text-[40px] leading-none tracking-[-0.02em] [font-stretch:80%] [font-variation-settings:'opsz'_144] md:text-[64px]"
@@ -228,13 +233,17 @@ export function ApprovalQueue({
             waits in {waiting.length} {waiting.length === 1 ? "document" : "documents"}
           </span>
         </h1>
-        <p className="mt-2 text-sm text-muted">
-          <FyLabel /> · Nothing goes through until you approve it.
+        <p className="mt-2 flex items-center gap-2 text-sm text-muted">
+          <span>
+            <FyLabel /> · Nothing goes through until you approve it.
+          </span>
+          <TourButton onClick={() => void tour.start()} />
         </p>
         <div className="mt-4 flex items-end justify-between gap-4">
           <div
             role="tablist"
             aria-label="Document type"
+            data-tour="approvals-tabs"
             className="-mb-px flex min-w-0 gap-1 overflow-x-auto"
           >
             {tabs.map((t) => (
@@ -324,7 +333,7 @@ export function ApprovalQueue({
               <table className="hidden w-full border-collapse md:table">
                 <thead>
                   <tr className="border-b border-ink text-left">
-                    <th className="w-10 px-2.5 py-2">
+                    <th data-tour="approvals-select" className="w-10 px-2.5 py-2">
                       <Checkbox
                         aria-label="Select all pending documents"
                         checked={allChecked}
@@ -345,7 +354,7 @@ export function ApprovalQueue({
                     ))}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody data-tour="approvals-detail">
                   {rows.map((d) => {
                     const isOpen = d.id === openKey;
                     return (

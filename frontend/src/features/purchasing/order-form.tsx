@@ -5,7 +5,13 @@ import { useState, type FormEvent } from "react";
 import { Notice } from "@/components/erp/notice";
 import { LineGrid, scrollToLine, type LineColumn } from "@/components/erp/line-grid";
 import { QtyInput } from "@/components/erp/money-input";
-import { ChoiceSelect, CustomerSitePicker, LocationPicker, PartyPicker, VariantPicker } from "@/components/erp/pickers";
+import {
+  ChoiceSelect,
+  CustomerSitePicker,
+  LocationPicker,
+  PartyPicker,
+  VariantPicker,
+} from "@/components/erp/pickers";
 import { Button } from "@/components/ui/button";
 import { Field, TextArea, TextInput } from "@/components/ui/field";
 import { useActiveVariants } from "@/features/lookups/use-lookups";
@@ -54,7 +60,15 @@ const FIELD_OF_CODE: Record<string, string> = {
 };
 
 /** The form of a purchase order: new, or an edit of a draft or returned order. */
-export function OrderForm({ order, onSaved, onCancel }: { order?: Order; onSaved: (id: number) => void; onCancel: () => void }) {
+export function OrderForm({
+  order,
+  onSaved,
+  onCancel,
+}: {
+  order?: Order;
+  onSaved: (id: number) => void;
+  onCancel: () => void;
+}) {
   const { create, update } = useOrderMutations();
   const idem = useIdempotencyKey();
   const variants = useActiveVariants();
@@ -84,7 +98,8 @@ export function OrderForm({ order, onSaved, onCancel }: { order?: Order; onSaved
   const [lineMessages, setLineMessages] = useState<Record<number, string>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const setLine = (i: number, patch: Partial<Line>) => setLines((rows) => rows.map((r, k) => (k === i ? { ...r, ...patch } : r)));
+  const setLine = (i: number, patch: Partial<Line>) =>
+    setLines((rows) => rows.map((r, k) => (k === i ? { ...r, ...patch } : r)));
   const pending = create.isPending || update.isPending;
 
   const fail = (err: Error) => {
@@ -134,7 +149,12 @@ export function OrderForm({ order, onSaved, onCancel }: { order?: Order; onSaved
       lines: lines.map((l) => {
         const base = { variant_id: l.variant_id!, quantity: l.quantity, rate: l.rate };
         return kindOf.get(l.variant_id!) === "aac"
-          ? { ...base, freight_inclusion: l.freight, unloading_inclusion: l.unloading, other_inclusion: l.other }
+          ? {
+              ...base,
+              freight_inclusion: l.freight,
+              unloading_inclusion: l.unloading,
+              other_inclusion: l.other,
+            }
           : base;
       }),
     };
@@ -149,7 +169,12 @@ export function OrderForm({ order, onSaved, onCancel }: { order?: Order; onSaved
       label: "Item",
       width: "minmax(0, 2fr)",
       cell: (l, i) => (
-        <VariantPicker bare ariaLabel={`Item, line ${i + 1}`} value={l.variant_id} onChange={(id) => setLine(i, { variant_id: id })} />
+        <VariantPicker
+          bare
+          ariaLabel={`Item, line ${i + 1}`}
+          value={l.variant_id}
+          onChange={(id) => setLine(i, { variant_id: id })}
+        />
       ),
     },
     {
@@ -188,13 +213,29 @@ export function OrderForm({ order, onSaved, onCancel }: { order?: Order; onSaved
           <b className="font-[700]">Returned:</b> {order.return_reason}
         </p>
       ) : null}
-      <PartyPicker kind="supplier" label="Supplier" value={supplier} onChange={setSupplier} error={fieldErrors.supplier} />
+      <PartyPicker
+        kind="supplier"
+        label="Supplier"
+        value={supplier}
+        onChange={setSupplier}
+        error={fieldErrors.supplier}
+      />
       <div className="grid grid-cols-2 gap-3">
         <Field label="Order date">
-          {(p) => <TextInput {...p} type="date" value={orderDate} onChange={(e) => setOrderDate(e.target.value)} required />}
+          {(p) => (
+            <TextInput
+              {...p}
+              type="date"
+              value={orderDate}
+              onChange={(e) => setOrderDate(e.target.value)}
+              required
+            />
+          )}
         </Field>
         <Field label="Expected date" error={fieldErrors.expected}>
-          {(p) => <TextInput {...p} type="date" value={expected} onChange={(e) => setExpected(e.target.value)} />}
+          {(p) => (
+            <TextInput {...p} type="date" value={expected} onChange={(e) => setExpected(e.target.value)} />
+          )}
         </Field>
       </div>
       <ChoiceSelect<Destination>
@@ -207,7 +248,13 @@ export function OrderForm({ order, onSaved, onCancel }: { order?: Order; onSaved
         ]}
       />
       {destination === "yard" ? (
-        <LocationPicker mode="yard" label="Yard" value={location} onChange={setLocation} error={fieldErrors.location} />
+        <LocationPicker
+          mode="yard"
+          label="Yard"
+          value={location}
+          onChange={setLocation}
+          error={fieldErrors.location}
+        />
       ) : (
         <div className="grid grid-cols-2 gap-3">
           <PartyPicker
@@ -216,7 +263,13 @@ export function OrderForm({ order, onSaved, onCancel }: { order?: Order; onSaved
             value={customer}
             onChange={(id) => (setCustomer(id), setSite(null))}
           />
-          <CustomerSitePicker label="Site" partyId={customer} value={site} onChange={setSite} error={fieldErrors.site} />
+          <CustomerSitePicker
+            label="Site"
+            partyId={customer}
+            value={site}
+            onChange={setSite}
+            error={fieldErrors.site}
+          />
         </div>
       )}
 
@@ -234,9 +287,27 @@ export function OrderForm({ order, onSaved, onCancel }: { order?: Order; onSaved
             cell: (l, i) =>
               l.variant_id !== null && kindOf.get(l.variant_id) === "aac" ? (
                 <div className="grid grid-cols-3 gap-1.5">
-                  <ChoiceSelect<Inclusion> bare ariaLabel={`Freight, line ${i + 1}`} value={l.freight} onChange={(v) => setLine(i, { freight: v })} choices={INCLUSION_CHOICES} />
-                  <ChoiceSelect<Inclusion> bare ariaLabel={`Unloading, line ${i + 1}`} value={l.unloading} onChange={(v) => setLine(i, { unloading: v })} choices={INCLUSION_CHOICES} />
-                  <ChoiceSelect<Inclusion> bare ariaLabel={`Other, line ${i + 1}`} value={l.other} onChange={(v) => setLine(i, { other: v })} choices={INCLUSION_CHOICES} />
+                  <ChoiceSelect<Inclusion>
+                    bare
+                    ariaLabel={`Freight, line ${i + 1}`}
+                    value={l.freight}
+                    onChange={(v) => setLine(i, { freight: v })}
+                    choices={INCLUSION_CHOICES}
+                  />
+                  <ChoiceSelect<Inclusion>
+                    bare
+                    ariaLabel={`Unloading, line ${i + 1}`}
+                    value={l.unloading}
+                    onChange={(v) => setLine(i, { unloading: v })}
+                    choices={INCLUSION_CHOICES}
+                  />
+                  <ChoiceSelect<Inclusion>
+                    bare
+                    ariaLabel={`Other, line ${i + 1}`}
+                    value={l.other}
+                    onChange={(v) => setLine(i, { other: v })}
+                    choices={INCLUSION_CHOICES}
+                  />
                 </div>
               ) : null,
           },
@@ -245,9 +316,13 @@ export function OrderForm({ order, onSaved, onCancel }: { order?: Order; onSaved
         onRemove={lines.length > 1 ? (i) => setLines((rows) => rows.filter((_, k) => k !== i)) : undefined}
         rowError={(i) => lineMessages[i]}
       />
-      <p className="text-[13px] text-muted">Line amounts and the order total come from the server when you save.</p>
+      <p className="text-[13px] text-muted">
+        Line amounts and the order total come from the server when you save.
+      </p>
 
-      <Field label="Notes">{(p) => <TextArea {...p} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} />}</Field>
+      <Field label="Notes">
+        {(p) => <TextArea {...p} value={notes} onChange={(e) => setNotes(e.target.value)} maxLength={2000} />}
+      </Field>
       <div className="flex gap-2">
         <Button type="submit" variant="primary" pending={pending} pendingLabel="Saving…">
           {order ? "Save changes" : "Save draft"}

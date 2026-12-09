@@ -18,7 +18,9 @@ export function useActiveVariants() {
   return useQuery({
     queryKey: ["lookups", "variants"],
     queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/catalog/variants", { params: { query: { active: true } } });
+      const { data, error } = await api.GET("/api/v1/catalog/variants", {
+        params: { query: { active: true } },
+      });
       if (error) throw apiError(error);
       return data;
     },
@@ -105,7 +107,9 @@ export function useVehicles() {
   return useQuery({
     queryKey: ["lookups", "vehicles"],
     queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/parties/vehicles", { params: { query: { active: true } } });
+      const { data, error } = await api.GET("/api/v1/parties/vehicles", {
+        params: { query: { active: true } },
+      });
       if (error) throw apiError(error);
       return data;
     },
@@ -118,7 +122,9 @@ export function useDrivers() {
   return useQuery({
     queryKey: ["lookups", "drivers"],
     queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/parties/drivers", { params: { query: { active: true } } });
+      const { data, error } = await api.GET("/api/v1/parties/drivers", {
+        params: { query: { active: true } },
+      });
       if (error) throw apiError(error);
       return data;
     },
