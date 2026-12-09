@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { Notice } from "@/components/erp/notice";
 import { LineGrid, scrollToLine, type LineColumn } from "@/components/erp/line-grid";
 import { QtyInput } from "@/components/erp/money-input";
-import { ChoiceSelect, PartyPicker, VariantPicker } from "@/components/erp/pickers";
+import { ChoiceSelect, LocationPicker, PartyPicker, VariantPicker } from "@/components/erp/pickers";
 import { Button } from "@/components/ui/button";
 import { Field, TextArea, TextInput } from "@/components/ui/field";
 import { useDrivers, useVehicles } from "@/features/lookups/use-lookups";
@@ -19,7 +19,9 @@ import {
   ALLOCATION_LABEL,
   BASIS_LABEL,
   CHARGE_LABEL,
+  useTrip,
   useTripMutations,
+  useTrips,
   type AllocationMethod,
   type ChargeKind,
   type RateBasis,
@@ -50,6 +52,7 @@ const KIND_CHOICES: { value: TripKind; label: string }[] = [
   { value: "purchase", label: "Purchase: goods to our yard" },
   { value: "direct", label: "Direct delivery to a site" },
   { value: "transfer", label: "Transfer between yards" },
+  { value: "return", label: "Return to yard: a load the customer refused" },
 ];
 const toChoices = <T extends string>(labels: Record<T, string>) =>
   (Object.keys(labels) as T[]).map((value) => ({ value, label: labels[value] }));
@@ -63,6 +66,14 @@ const FIELD_OF_CODE: Record<string, string> = {
   vehicle_transporter: "vehicle",
   driver_inactive: "driver",
   eway_dates: "eway",
+  return_of_trip: "returnOf",
+  return_of_trip_kind: "returnOf",
+  return_of_trip_cancelled: "returnOf",
+  return_date: "dispatch",
+  return_location: "returnLocation",
+  return_location_kind: "returnLocation",
+  location_inactive: "returnLocation",
+  return_reason: "returnReason",
 };
 
 const inputClass = "w-full rounded-sm border border-ink-2 bg-leaf px-3 py-2 text-sm max-md:h-11";
@@ -84,6 +95,12 @@ export function TripForm({ trip, onSaved, onCancel }: { trip?: Trip; onSaved: (i
   const [ewayNumber, setEwayNumber] = useState(trip?.eway_bill_number ?? "");
   const [ewayUntil, setEwayUntil] = useState(trip?.eway_bill_valid_until ?? "");
   const [notes, setNotes] = useState(trip?.notes ?? "");
+  const [returnOf, setReturnOf] = useState<string>(trip?.return_of_trip_id ? String(trip.return_of_trip_id) : NONE);
+  const [returnLocation, setReturnLocation] = useState<number | null>(trip?.return_location_id ?? null);
+  const [returnReason, setReturnReason] = useState(trip?.return_reason ?? "");
+  const isReturn = kind === "return";
+  const trips = useTrips();
+  const firstTrip = useTrip(isReturn && returnOf !== NONE ? Number(returnOf) : null);
   const [lines, setLines] = useState<Line[]>(
     trip ? trip.lines.map((l) => ({ line_no: l.line_no, variant_id: l.variant_id, quantity: trimZeros(l.dispatched_quantity) })) : [newLine()],
   );
@@ -162,6 +179,9 @@ export function TripForm({ trip, onSaved, onCancel }: { trip?: Trip; onSaved: (i
       eway_bill_number: ewayNumber.trim(),
       eway_bill_valid_until: ewayUntil || null,
       notes,
+      return_of_trip_id: isReturn && returnOf !== NONE ? Number(returnOf) : null,
+      return_location_id: isReturn ? returnLocation : null,
+      return_reason: isReturn ? returnReason.trim() : "",
       lines: lines.map((l) => ({ line_no: l.line_no, variant_id: l.variant_id!, dispatched_quantity: l.quantity })),
       charges: charges.map((c) => ({
         id: c.id,
@@ -191,6 +211,20 @@ export function TripForm({ trip, onSaved, onCancel }: { trip?: Trip; onSaved: (i
     ...(drivers.data ?? []).map((d) => ({ value: String(d.id), label: d.name })),
     { value: OTHER, label: "Another driver (type the name)" },
   ];
+
+  // A return trip brings back a load of a direct delivery that is not cancelled.
+  const returnChoices = [
+    { value: NONE, label: "Choose the trip" },
+    ...(trips.data ?? [])
+      .filter((t) => (t.kind === "direct" && t.status !== "cancelled") || String(t.id) === returnOf)
+      .map((t) => ({ value: String(t.id), label: `${t.number} · ${t.vehicle_number || "no vehicle"}` })),
+  ];
+  const copyLoad = () => {
+    const first = firstTrip.data;
+    if (!first) return;
+    setLines(first.lines.map((l) => ({ variant_id: l.variant_id, quantity: trimZeros(l.dispatched_quantity) })));
+    setLineMessages({});
+  };
 
   const lineColumns: LineColumn<Line>[] = [
     {
@@ -261,7 +295,36 @@ export function TripForm({ trip, onSaved, onCancel }: { trip?: Trip; onSaved: (i
   return (
     <form onSubmit={submit} className="flex flex-col gap-5" noValidate>
       {error ? <Notice tone="error">{error.message}</Notice> : null}
-      <ChoiceSelect<TripKind> label="Kind" value={kind} onChange={setKind} choices={KIND_CHOICES} />
+      {/* A saved return trip keeps its kind, and a saved trip of another kind cannot become a return. */}
+      <ChoiceSelect<TripKind>
+        label="Kind"
+        value={kind}
+        onChange={setKind}
+        choices={trip ? KIND_CHOICES.filter((c) => (c.value === "return") === (trip.kind === "return")) : KIND_CHOICES}
+      />
+      {isReturn ? (
+        <>
+          <ChoiceSelect<string>
+            label="Trip that took the load"
+            value={returnOf}
+            onChange={setReturnOf}
+            choices={returnChoices}
+            error={fieldErrors.returnOf}
+          />
+          <LocationPicker label="Return to yard" value={returnLocation} onChange={setReturnLocation} error={fieldErrors.returnLocation} />
+          <Field label="Why did the load come back?" error={fieldErrors.returnReason}>
+            {(p) => (
+              <TextInput
+                {...p}
+                placeholder="Customer refused: broken bricks"
+                value={returnReason}
+                onChange={(e) => setReturnReason(e.target.value)}
+                maxLength={500}
+              />
+            )}
+          </Field>
+        </>
+      ) : null}
       <PartyPicker
         kind="transporter"
         label="Transporter"
@@ -284,7 +347,7 @@ export function TripForm({ trip, onSaved, onCancel }: { trip?: Trip; onSaved: (i
           ) : null}
         </div>
       </div>
-      <Field label="Dispatch date">
+      <Field label={isReturn ? "Return date" : "Dispatch date"} error={fieldErrors.dispatch}>
         {(p) => <TextInput {...p} type="date" value={dispatch} onChange={(e) => setDispatch(e.target.value)} required />}
       </Field>
       <div className="grid grid-cols-2 gap-3">
@@ -296,6 +359,14 @@ export function TripForm({ trip, onSaved, onCancel }: { trip?: Trip; onSaved: (i
         </Field>
       </div>
 
+      {isReturn ? (
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-[13px] text-muted">Enter what came back. It can be less than the trip took.</p>
+          <Button variant="quiet" onClick={copyLoad} disabled={!firstTrip.data}>
+            Same load
+          </Button>
+        </div>
+      ) : null}
       <LineGrid
         label="Lines"
         idPrefix="trip-line"

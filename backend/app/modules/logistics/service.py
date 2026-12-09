@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, selectinload
 from app.core.errors import BusinessRuleError, NotFoundError
 from app.core.money import money, qty
 from app.modules.catalog import Variant
+from app.modules.logistics.constants import RETURNABLE_KINDS
 from app.modules.logistics.models import Trip, TripCharge, TripLine
 from app.modules.parties import Driver, Party, Vehicle
 from app.modules.platform import CurrentUser, next_number, record_audit, snapshot
@@ -55,7 +56,7 @@ def _active_party(session: Session, party_id: int, what: str) -> Party:
     return party
 
 
-def _check_header(session: Session, data: dict[str, Any]) -> None:
+def _check_header(session: Session, user: CurrentUser, data: dict[str, Any]) -> None:
     if data["kind"] == "outbound":
         raise BusinessRuleError("trip_kind", "Outbound trips are not available yet. They start in Phase 3")
     transporter_id = data.get("transporter_party_id")
@@ -87,6 +88,102 @@ def _check_header(session: Session, data: dict[str, Any]) -> None:
     valid_until: date | None = data.get("eway_bill_valid_until")
     if valid_until is not None and valid_until < data["dispatch_date"]:
         raise BusinessRuleError("eway_dates", "The e-way bill validity date is before the dispatch date")
+    _check_return_header(session, user, data)
+
+
+# --- Return trips ---------------------------------------------------------------------------
+
+
+class ReturnLocationCheck(Protocol):
+    """A check that the inventory module registers: the location must be an active yard in the user's scope.
+
+    Logistics does not import inventory (inventory imports logistics), so the check comes in this way.
+    """
+
+    def __call__(self, session: Session, user: CurrentUser, location_id: int) -> None: ...
+
+
+_RETURN_LOCATION_CHECKS: list[ReturnLocationCheck] = []
+
+
+def register_return_location_check(check: ReturnLocationCheck) -> None:
+    if check not in _RETURN_LOCATION_CHECKS:
+        _RETURN_LOCATION_CHECKS.append(check)
+
+
+def _check_return_header(session: Session, user: CurrentUser, data: dict[str, Any]) -> None:
+    if data["kind"] != "return":
+        if data.get("return_of_trip_id") is not None or data.get("return_location_id") is not None:
+            raise BusinessRuleError("return_fields", "Only a return trip has a first trip and a return yard")
+        if (data.get("return_reason") or "").strip():
+            raise BusinessRuleError("return_fields", "Only a return trip has a return reason")
+        data["return_of_trip_id"] = None
+        data["return_location_id"] = None
+        data["return_reason"] = ""
+        return
+    first_id = data.get("return_of_trip_id")
+    if first_id is None:
+        raise BusinessRuleError("return_of_trip", "A return trip needs the trip that took the load")
+    first = session.get(Trip, first_id)
+    if first is None:
+        raise NotFoundError("Trip", first_id)
+    if first.kind not in RETURNABLE_KINDS:
+        raise BusinessRuleError(
+            "return_of_trip_kind", f"Trip {first.number} did not take a load to a customer. Choose a direct trip"
+        )
+    if first.status == "cancelled":
+        raise BusinessRuleError("return_of_trip_cancelled", f"Trip {first.number} is cancelled")
+    if data["dispatch_date"] < first.dispatch_date:
+        raise BusinessRuleError("return_date", f"The return date is before the date of trip {first.number}")
+    location_id = data.get("return_location_id")
+    if location_id is None:
+        raise BusinessRuleError("return_location", "Choose the yard that gets the load back")
+    for check in _RETURN_LOCATION_CHECKS:
+        check(session, user, location_id)
+    reason = (data.get("return_reason") or "").strip()
+    if len(reason) < 5:
+        raise BusinessRuleError("return_reason", "Give the reason for the return (at least 5 characters)")
+    data["return_reason"] = reason
+
+
+def _check_return_lines(session: Session, data: dict[str, Any], trip_id: int | None) -> None:
+    """Each item must be on the first trip. The return quantity of an item must not be more than the
+    first trip carried, less what other return trips of the same first trip bring back."""
+    if data["kind"] != "return":
+        return
+    first = get_trip(session, data["return_of_trip_id"])
+    sent: dict[int, Decimal] = {}
+    for line in first.lines:
+        sent[line.variant_id] = sent.get(line.variant_id, Decimal(0)) + line.dispatched_quantity
+    others = session.scalars(
+        select(Trip)
+        .where(Trip.return_of_trip_id == first.id, Trip.status != "cancelled")
+        .options(selectinload(Trip.lines))
+    ).all()
+    for other in others:
+        if other.id == trip_id:
+            continue
+        for line in other.lines:
+            sent[line.variant_id] = sent.get(line.variant_id, Decimal(0)) - line.dispatched_quantity
+    asked: dict[int, Decimal] = {}
+    for line in data["lines"]:
+        asked[line["variant_id"]] = asked.get(line["variant_id"], Decimal(0)) + line["dispatched_quantity"]
+    for variant_id, quantity in asked.items():
+        variant = session.get(Variant, variant_id)
+        name = variant.name if variant else f"Item {variant_id}"
+        if variant_id not in sent:
+            raise BusinessRuleError("return_item", f"{name} was not on trip {first.number}")
+        left = max(sent[variant_id], Decimal(0))
+        if quantity > left:
+            raise BusinessRuleError(
+                "return_quantity",
+                f"{name}: the return is {qty(quantity)}, but only {qty(left)} of trip {first.number} can come back",
+            )
+
+
+def return_trips_of(session: Session, trip_id: int) -> Sequence[Trip]:
+    """The return trips that bring back a load of this trip, cancelled ones too."""
+    return session.scalars(select(Trip).where(Trip.return_of_trip_id == trip_id).order_by(Trip.id)).all()
 
 
 def _check_lines(session: Session, lines: list[dict[str, Any]]) -> dict[int, Variant]:
@@ -213,6 +310,9 @@ _HEADER_FIELDS = (
     "eway_bill_number",
     "eway_bill_valid_until",
     "notes",
+    "return_of_trip_id",
+    "return_location_id",
+    "return_reason",
 )
 
 
@@ -264,7 +364,8 @@ def list_trips(
 
 
 def create_trip(session: Session, user: CurrentUser, data: dict[str, Any]) -> Trip:
-    _check_header(session, data)
+    _check_header(session, user, data)
+    _check_return_lines(session, data, None)
     trip = Trip(
         number=next_number(session, "trip", data["dispatch_date"]),
         created_by=user.id,
@@ -286,7 +387,10 @@ def _require_open(trip: Trip) -> None:
 def update_trip(session: Session, user: CurrentUser, trip_id: int, data: dict[str, Any]) -> Trip:
     trip = get_trip(session, trip_id, lock=True)
     _require_open(trip)
-    _check_header(session, data)
+    if data["kind"] != trip.kind and "return" in (data["kind"], trip.kind):
+        raise BusinessRuleError("trip_kind_change", "A return trip cannot change to another kind, or back")
+    _check_header(session, user, data)
+    _check_return_lines(session, data, trip.id)
     # The guards run before any change, so a refusal leaves the trip as it was.
     numbers = _line_numbers(data["lines"])
     given_ids = {c["id"] for c in data["charges"] if c.get("id") is not None}

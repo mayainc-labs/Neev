@@ -89,6 +89,13 @@ function TransferDetail({ transfer, canEdit }: { transfer: Transfer; canEdit: bo
         <Fact label="Date">{formatDate(transfer.transfer_date)}</Fact>
         <Fact label="From">{place(transfer.from_location_id)}</Fact>
         <Fact label="To">{place(transfer.to_location_id)}</Fact>
+        {transfer.trip_id ? (
+          <Fact label="Return trip">
+            <Link href={`/logistics/trips?id=${transfer.trip_id}`} className="font-mono font-[650] underline">
+              Open the trip
+            </Link>
+          </Fact>
+        ) : null}
         {transfer.reason ? (
           <Fact label="Reason" wide>
             {transfer.reason}

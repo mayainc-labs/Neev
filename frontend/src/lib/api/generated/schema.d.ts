@@ -3659,6 +3659,11 @@ export interface components {
              * @default
              */
             reason: string;
+            /**
+             * Trip Id
+             * @description A return trip: the transfer takes its load from in transit
+             */
+            trip_id?: number | null;
             /** Lines */
             lines: components["schemas"]["TransferLineIn"][];
         };
@@ -3709,6 +3714,8 @@ export interface components {
             reason: string;
             /** Return Reason */
             return_reason: string;
+            /** Trip Id */
+            trip_id: number | null;
             /** Lines */
             lines: components["schemas"]["TransferLineOut"][];
         };
@@ -3804,7 +3811,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "purchase" | "direct" | "transfer" | "outbound";
+            kind: "purchase" | "direct" | "transfer" | "outbound" | "return";
             /** Transporter Party Id */
             transporter_party_id?: number | null;
             /** Vehicle Id */
@@ -3838,6 +3845,15 @@ export interface components {
              * @default
              */
             notes: string;
+            /** Return Of Trip Id */
+            return_of_trip_id?: number | null;
+            /** Return Location Id */
+            return_location_id?: number | null;
+            /**
+             * Return Reason
+             * @default
+             */
+            return_reason: string;
             /** Lines */
             lines: components["schemas"]["TripLineIn"][];
             /**
@@ -3879,7 +3895,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "purchase" | "direct" | "transfer" | "outbound";
+            kind: "purchase" | "direct" | "transfer" | "outbound" | "return";
             /**
              * Status
              * @enum {string}
@@ -3896,6 +3912,10 @@ export interface components {
              * Format: date
              */
             dispatch_date: string;
+            /** Return Of Trip Id */
+            return_of_trip_id: number | null;
+            /** Return Location Id */
+            return_location_id: number | null;
         };
         /** TripOut */
         TripOut: {
@@ -3907,7 +3927,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "purchase" | "direct" | "transfer" | "outbound";
+            kind: "purchase" | "direct" | "transfer" | "outbound" | "return";
             /**
              * Status
              * @enum {string}
@@ -3924,6 +3944,10 @@ export interface components {
              * Format: date
              */
             dispatch_date: string;
+            /** Return Of Trip Id */
+            return_of_trip_id: number | null;
+            /** Return Location Id */
+            return_location_id: number | null;
             /** Vehicle Id */
             vehicle_id: number | null;
             /** Driver Id */
@@ -3940,6 +3964,13 @@ export interface components {
             locked_by_id: number | null;
             /** Notes */
             notes: string;
+            /** Return Reason */
+            return_reason: string;
+            /**
+             * Return Trips
+             * @default []
+             */
+            return_trips: components["schemas"]["TripRefOut"][];
             /** Lines */
             lines: components["schemas"]["TripLineOut"][];
             /** Charges */
@@ -3950,6 +3981,18 @@ export interface components {
             total_weight_kg: string;
             /** Total Charges */
             total_charges: string;
+        };
+        /** TripRefOut */
+        TripRefOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "locked" | "cancelled";
         };
         /** UnitIn */
         UnitIn: {
@@ -7785,7 +7828,7 @@ export interface operations {
     list_trips_api_v1_logistics_trips_get: {
         parameters: {
             query?: {
-                kind?: ("purchase" | "direct" | "transfer" | "outbound") | null;
+                kind?: ("purchase" | "direct" | "transfer" | "outbound" | "return") | null;
                 status?: ("open" | "locked" | "cancelled") | null;
                 transporter_party_id?: number | null;
                 date_from?: string | null;

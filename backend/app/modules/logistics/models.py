@@ -30,6 +30,13 @@ class Trip(Audited, Base):
             " OR (status <> 'locked' AND locked_by_type IS NULL AND locked_by_id IS NULL)",
             name="lock_columns",
         ),
+        CheckConstraint(
+            "(kind = 'return' AND return_of_trip_id IS NOT NULL AND return_location_id IS NOT NULL"
+            " AND return_reason <> '')"
+            " OR (kind <> 'return' AND return_of_trip_id IS NULL AND return_location_id IS NULL"
+            " AND return_reason = '')",
+            name="return_fields",
+        ),
         Index("ix_log_trips_dispatch_date", "dispatch_date"),
     )
 
@@ -52,6 +59,10 @@ class Trip(Audited, Base):
     locked_by_type: Mapped[str | None] = mapped_column(String(32))
     locked_by_id: Mapped[int | None]
     notes: Mapped[str] = mapped_column(Text, server_default="")
+    # Only for a return trip: the trip that took the load, the yard that gets it back, and why.
+    return_of_trip_id: Mapped[int | None] = mapped_column(ForeignKey("log_trips.id"), index=True)
+    return_location_id: Mapped[int | None] = mapped_column(ForeignKey("inv_locations.id"))
+    return_reason: Mapped[str] = mapped_column(Text, server_default="")
 
     lines: Mapped[list["TripLine"]] = relationship(order_by="TripLine.line_no", cascade="all, delete-orphan")
     charges: Mapped[list["TripCharge"]] = relationship(order_by="TripCharge.id", cascade="all, delete-orphan")
